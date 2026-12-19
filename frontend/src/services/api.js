@@ -8,14 +8,15 @@
  * - URL API diambil dari environment variable VITE_API_URL (atau override localStorage saat dev).
  */
 
+import { API_URL } from '../config';
+
 const TOKEN_KEY = 'inv_ga_token';
 const USER_KEY = 'inv_ga_user';
 const SETTINGS_KEY = 'inv_ga_settings';
 const STORAGE_MODE_KEY = 'inv_ga_remember';
 
 export function getApiUrl() {
-  const envUrl = import.meta.env.VITE_API_URL || '';
-  return envUrl.trim();
+  return API_URL;
 }
 
 export function isApiConfigured() {
