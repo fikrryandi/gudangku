@@ -177,12 +177,20 @@ export function ReportsPage() {
     }));
   };
 
-  const handleExport = (type) => {
+  const handleExport = async (type) => {
     try {
       const rows = buildExportRows();
+      const tabLabel = TABS.find((t) => t.id === tab)?.label || tab;
       const name = `Laporan_${tab}_${startDate}_sd_${endDate}`;
-      if (type === 'xlsx') exportToExcel(rows, `${name}.xlsx`, tab);
-      else exportToCSV(rows, `${name}.csv`);
+      if (type === 'xlsx') {
+        await exportToExcel(rows, `${name}.xlsx`, tabLabel, {
+          companyName: settings?.nama_perusahaan || 'INVENTORY GUDANG GA',
+          title: `Laporan ${tabLabel}${tab === 'stock_card' && stockCard?.item ? ` — ${stockCard.item.kode_barang} ${stockCard.item.nama_barang}` : ''}`,
+          period: tab === 'current_stock' ? 'Posisi Stok Terkini' : `${formatDateID(startDate)} s/d ${formatDateID(endDate)}`
+        });
+      } else {
+        exportToCSV(rows, `${name}.csv`);
+      }
       toast.success(`Laporan berhasil di-export (${rows.length} baris).`);
     } catch (err) {
       toast.error(err.message);

@@ -15,7 +15,8 @@ export default defineConfig({
         manualChunks: {
           vendor: ['react', 'react-dom'],
           charts: ['chart.js', 'react-chartjs-2'],
-          excel: ['xlsx']
+          xlsx: ['xlsx'],
+          exceljs: ['exceljs']
         }
       }
     }

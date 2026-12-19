@@ -211,7 +211,7 @@ export function ItemsPage() {
     }
   };
 
-  const handleExport = (type) => {
+  const handleExport = async (type) => {
     try {
       const rows = filtered.map((it) => ({
         'Kode Barang': it.kode_barang,
@@ -227,8 +227,14 @@ export function ItemsPage() {
         Spesifikasi: it.spesifikasi || '',
         Status: it.status
       }));
-      if (type === 'xlsx') exportToExcel(rows, 'Daftar_Barang_Gudang_GA.xlsx', 'DataBarang');
-      else exportToCSV(rows, 'Daftar_Barang_Gudang_GA.csv');
+      if (type === 'xlsx') {
+        await exportToExcel(rows, 'Daftar_Barang_Gudang_GA.xlsx', 'DataBarang', {
+          companyName: settings?.nama_perusahaan || 'INVENTORY GUDANG GA',
+          title: 'Daftar Inventaris Barang Gudang GA'
+        });
+      } else {
+        exportToCSV(rows, 'Daftar_Barang_Gudang_GA.csv');
+      }
       toast.success(`Data berhasil di-export (${rows.length} baris).`);
     } catch (err) {
       toast.error(err.message);
@@ -722,56 +728,88 @@ export function ItemsPage() {
         open={importOpen}
         onClose={() => !importing && setImportOpen(false)}
         title="Import Massal Barang (Excel / CSV)"
-        subtitle="Unduh template terlebih dahulu, isi data barang (maks 200 baris), lalu unggah kembali."
-        size="lg"
+        subtitle="Unduh template berdesain lengkap dengan Sheet Panduan Pengisian, isi data (maks 200 baris), lalu unggah."
+        size="xl"
       >
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={downloadImportTemplate} className="btn-secondary btn-sm">
-              <Download className="w-4 h-4" /> Unduh Template Excel (.xlsx)
-            </button>
-            <input
-              ref={importInputRef}
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              className="hidden"
-              onChange={handleParseImportFile}
-            />
-            <button type="button" onClick={() => importInputRef.current?.click()} className="btn-primary btn-sm">
-              <Upload className="w-4 h-4" /> Pilih File Excel / CSV
-            </button>
+          <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
+              <div className="font-bold text-indigo-900 dark:text-indigo-200">Template Excel Rapi + Panduan Kolom</div>
+              <div>Berisi header terformat otomatis & Sheet 2 berisi daftar kode kategori/satuan aktif Anda.</div>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await downloadImportTemplate(master.categories, master.units, master.locations);
+                    toast.success('Template Excel berdesain berhasil diunduh.');
+                  } catch (err) {
+                    toast.error(err.message);
+                  }
+                }}
+                className="btn-secondary btn-sm"
+              >
+                <Download className="w-4 h-4" /> Unduh Template (.xlsx)
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                className="hidden"
+                onChange={handleParseImportFile}
+              />
+              <button type="button" onClick={() => importInputRef.current?.click()} className="btn-primary btn-sm">
+                <Upload className="w-4 h-4" /> Pilih File Excel / CSV
+              </button>
+            </div>
           </div>
 
           {importRows.length > 0 && (
             <div className="space-y-3">
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                Preview ({importRows.length} baris — menampilkan 5 baris pertama):
-              </p>
-              <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  Preview Data Siap Import ({importRows.length} baris — menampilkan hingga 10 baris pertama):
+                </p>
+                <span className="badge bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  {importRows.length} Baris Valid Terbaca
+                </span>
+              </div>
+              <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl max-h-72">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-50 dark:bg-slate-800">
+                  <thead>
                     <tr>
-                      <th className="p-2">Nama Barang</th>
-                      <th className="p-2">Kategori</th>
-                      <th className="p-2">Satuan</th>
-                      <th className="p-2">Stok</th>
-                      <th className="p-2">Min</th>
+                      <th>Kode</th>
+                      <th>Nama Barang</th>
+                      <th>Kategori</th>
+                      <th>Satuan</th>
+                      <th>Lokasi</th>
+                      <th className="text-right">Stok</th>
+                      <th className="text-right">Min</th>
+                      <th className="text-right">Harga</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {importRows.slice(0, 5).map((r, i) => (
+                  <tbody>
+                    {importRows.slice(0, 10).map((r, i) => (
                       <tr key={i}>
-                        <td className="p-2 font-semibold">{r.nama_barang}</td>
-                        <td className="p-2">{r.kategori || r.kode_kategori}</td>
-                        <td className="p-2">{r.satuan || 'Pcs'}</td>
-                        <td className="p-2">{r.stok_saat_ini || 0}</td>
-                        <td className="p-2">{r.stok_minimum || 5}</td>
+                        <td className="text-slate-400">{r.kode_barang || '(Auto)'}</td>
+                        <td className="font-bold text-slate-900 dark:text-white">{r.nama_barang}</td>
+                        <td>
+                          <span className="badge bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            {r.kategori || '-'}
+                          </span>
+                        </td>
+                        <td>{r.satuan || 'Pcs'}</td>
+                        <td className="text-slate-500">{r.lokasi || '-'}</td>
+                        <td className="text-right font-semibold">{formatNumber(r.stok_saat_ini || 0)}</td>
+                        <td className="text-right">{formatNumber(r.stok_minimum || 5)}</td>
+                        <td className="text-right">{r.harga_satuan ? formatRupiah(r.harga_satuan) : '-'}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setImportRows([])} className="btn-secondary">Reset</button>
                 <button type="button" onClick={handleExecuteImport} disabled={importing} className="btn-primary">
                   {importing && <Loader2 className="w-4 h-4 animate-spin" />}
