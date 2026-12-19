@@ -12,6 +12,7 @@ import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { ImageUploader } from '../components/ui/ImageUploader';
 import { ItemPhoto } from '../components/ui/ItemPhoto';
 import { EmptyState, ErrorState, Pagination, SkeletonTable } from '../components/ui/CommonUI';
+import { FormPermintaanPrintModal } from '../components/print/FormPermintaanPrintModal';
 
 const STATUS_OPTIONS = ['ALL', 'Menunggu', 'Disetujui', 'Disetujui Sebagian', 'Diserahkan', 'Ditolak', 'Dibatalkan'];
 
@@ -376,9 +377,9 @@ export function RequestsPage() {
                     </button>
                   )}
 
-                  {(req.status === 'Disetujui' || req.status === 'Disetujui Sebagian' || req.status === 'Diserahkan') && (
+                  {req.status !== 'Dibatalkan' && (
                     <button type="button" onClick={() => setBastReq(req)} className="btn-secondary btn-sm">
-                      <Printer className="w-4 h-4" /> Cetak BAST
+                      <Printer className="w-4 h-4" /> Cetak Form A5
                     </button>
                   )}
 
@@ -568,84 +569,8 @@ export function RequestsPage() {
         </form>
       </Modal>
 
-      {/* Modal Cetak Berita Acara Serah Terima (BAST / Surat Jalan) */}
-      <Modal
-        open={Boolean(bastReq)}
-        onClose={() => setBastReq(null)}
-        title="Berita Acara Serah Terima Barang (BAST)"
-        size="lg"
-        footer={
-          <>
-            <button type="button" onClick={() => setBastReq(null)} className="btn-secondary no-print">Tutup</button>
-            <button type="button" onClick={() => window.print()} className="btn-primary no-print">
-              <Printer className="w-4 h-4" /> Cetak / Simpan PDF
-            </button>
-          </>
-        }
-      >
-        {bastReq && (
-          <div className="p-4 sm:p-6 bg-white text-slate-900 rounded-xl border border-slate-200 space-y-5">
-            <div className="flex items-center justify-between border-b-2 border-slate-900 pb-4">
-              <div>
-                <h2 className="text-lg font-extrabold uppercase">{settings?.nama_perusahaan || 'GENERAL AFFAIRS'}</h2>
-                <p className="text-xs text-slate-600">BERITA ACARA SERAH TERIMA BARANG GUDANG GA</p>
-              </div>
-              <div className="text-right text-xs">
-                <div className="font-extrabold text-sm">{bastReq.no_request}</div>
-                <div>Tanggal: {formatDateID(bastReq.tanggal_serah || bastReq.tanggal)}</div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div><span className="text-slate-500">Pemohon:</span> <b>{bastReq.nama_pemohon}</b></div>
-              <div><span className="text-slate-500">Departemen:</span> <b>{bastReq.nama_departemen}</b></div>
-              <div className="col-span-2"><span className="text-slate-500">Keperluan:</span> {bastReq.keperluan}</div>
-            </div>
-
-            <table className="w-full text-xs border border-slate-300">
-              <thead>
-                <tr className="bg-slate-100">
-                  <th className="border border-slate-300 p-2 text-center w-10">No</th>
-                  <th className="border border-slate-300 p-2 text-left">Kode</th>
-                  <th className="border border-slate-300 p-2 text-left">Nama Barang</th>
-                  <th className="border border-slate-300 p-2 text-center">Diminta</th>
-                  <th className="border border-slate-300 p-2 text-center">Diserahkan</th>
-                  <th className="border border-slate-300 p-2 text-center">Satuan</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(bastReq.items || []).map((it, idx) => (
-                  <tr key={it.id}>
-                    <td className="border border-slate-300 p-2 text-center">{idx + 1}</td>
-                    <td className="border border-slate-300 p-2">{it.kode_barang}</td>
-                    <td className="border border-slate-300 p-2 font-semibold">{it.nama_barang}</td>
-                    <td className="border border-slate-300 p-2 text-center">{it.qty_diminta}</td>
-                    <td className="border border-slate-300 p-2 text-center font-bold">{it.qty_disetujui}</td>
-                    <td className="border border-slate-300 p-2 text-center">{it.nama_satuan}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className="grid grid-cols-2 gap-8 pt-8 text-center text-xs">
-              <div>
-                <p>Diserahkan oleh (Admin GA),</p>
-                <div className="h-16" />
-                <p className="font-bold border-t border-slate-400 pt-1 inline-block min-w-[160px]">
-                  {bastReq.nama_pemroses || user?.nama_lengkap}
-                </p>
-              </div>
-              <div>
-                <p>Diterima oleh (Pemohon),</p>
-                <div className="h-16" />
-                <p className="font-bold border-t border-slate-400 pt-1 inline-block min-w-[160px]">
-                  {bastReq.nama_pemohon}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-      </Modal>
+      {/* Modal Cetak Form Permintaan Barang Resmi PT HIM (A5 Landscape) */}
+      <FormPermintaanPrintModal req={bastReq} onClose={() => setBastReq(null)} />
 
       <ConfirmModal
         open={Boolean(cancelTarget)}
