@@ -1,9 +1,11 @@
 /**
- * utils/sound.js — Sintesis Suara Notifikasi Real-Time menggunakan Web Audio API
- * Tidak memerlukan file MP3 eksternal, ringan, jernih, dan langsung bekerja di desktop & HP.
+ * utils/sound.js — Suara Notifikasi Real-Time (Web Audio API + Web Speech API Bahasa Indonesia)
+ * - Permintaan Baru: Chime singkat + suara ucapan "Permintaan Masuk"
+ * - Stok Menipis: Nada peringatan lembut
  */
 
 let audioCtx = null;
+let cachedVoices = [];
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null;
@@ -18,16 +20,29 @@ function getAudioContext() {
   return audioCtx;
 }
 
+function loadVoices() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+  cachedVoices = window.speechSynthesis.getVoices() || [];
+  return cachedVoices;
+}
+
 /**
- * Membuka izin AudioContext pada interaksi klik/sentuh pertama pengguna (aturan autoplay browser).
+ * Membuka izin AudioContext & memuat daftar suara SpeechSynthesis saat interaksi pertama.
  */
 export function initAudioUnlock() {
   if (typeof window === 'undefined') return;
+
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
   const unlock = () => {
     const ctx = getAudioContext();
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
+    loadVoices();
     window.removeEventListener('pointerdown', unlock);
     window.removeEventListener('keydown', unlock);
   };
@@ -57,20 +72,52 @@ function playTone(freq, startOffset, duration, type = 'sine', volume = 0.16) {
 }
 
 /**
- * Suara notifikasi Permintaan Barang Baru (chime 3 nada ceria naik: C5 -> E5 -> G5).
+ * Mengucapkan teks Bahasa Indonesia secara jernih menggunakan Web Speech API.
+ */
+export function speakIndonesian(text) {
+  try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'id-ID';
+    utterance.rate = 0.96;
+    utterance.pitch = 1.05;
+    utterance.volume = 1.0;
+
+    const voices = cachedVoices.length > 0 ? cachedVoices : loadVoices();
+    const idVoice =
+      voices.find((v) => v.lang && v.lang.toLowerCase() === 'id-id') ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('id'));
+    if (idVoice) {
+      utterance.voice = idVoice;
+    }
+
+    synth.speak(utterance);
+  } catch {
+    // Abaikan jika browser tidak mendukung SpeechSynthesis
+  }
+}
+
+/**
+ * Suara notifikasi Permintaan Barang Baru:
+ * Bunyi ding lembut diikuti ucapan suara "Permintaan Masuk".
  */
 export function playNewRequestSound() {
   try {
-    playTone(523.25, 0.0, 0.22, 'triangle', 0.2);
-    playTone(659.25, 0.14, 0.24, 'triangle', 0.2);
-    playTone(783.99, 0.28, 0.42, 'sine', 0.22);
+    playTone(587.33, 0.0, 0.16, 'triangle', 0.18);
+    playTone(880.0, 0.12, 0.24, 'sine', 0.2);
+    setTimeout(() => {
+      speakIndonesian('Permintaan Masuk');
+    }, 260);
   } catch {
     // Abaikan jika audio diblokir browser
   }
 }
 
 /**
- * Suara peringatan Stok Menipis / Habis (2 nada lembut peringatan: A4 -> F4 -> A4).
+ * Suara peringatan Stok Menipis / Habis (nada peringatan lembut).
  */
 export function playLowStockSound() {
   try {
@@ -83,7 +130,7 @@ export function playLowStockSound() {
 }
 
 /**
- * Suara lembut saat pembaruan status atau uji suara aktif.
+ * Suara lembut saat pembaruan status atau aktivasi suara.
  */
 export function playSoftPing() {
   try {
@@ -108,7 +155,7 @@ export function showBrowserNotification(title, body) {
       });
     }
   } catch {
-    // Abaikan jika tidak didukung
+    // Abaikan
   }
 }
 
