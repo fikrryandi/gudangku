@@ -50,7 +50,11 @@ export function SettingsPage() {
         nama_perusahaan: res.data.nama_perusahaan,
         logo_url: res.data.logo_url,
         default_stok_minimum: Number(res.data.default_stok_minimum || 5),
-        default_theme: res.data.default_theme || 'light'
+        default_theme: res.data.default_theme || 'light',
+        form_no_dokumen: res.data.form_no_dokumen ?? form.form_no_dokumen ?? 'HIM-GA-FPB-01',
+        form_revisi: res.data.form_revisi ?? form.form_revisi ?? '00',
+        form_tanggal: res.data.form_tanggal ?? form.form_tanggal ?? '',
+        form_halaman: res.data.form_halaman ?? form.form_halaman ?? '1 dari 1'
       }));
       toast.success('Pengaturan aplikasi berhasil disimpan.');
     } catch (err) {
@@ -157,6 +161,60 @@ export function SettingsPage() {
               <option value="light">Mode Terang (Light)</option>
               <option value="dark">Mode Gelap (Dark)</option>
             </select>
+          </div>
+        </div>
+
+        {/* Pengaturan Kop & Nomor Dokumen ISO Form Tanda Terima (A5) */}
+        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div>
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              Pengaturan Dokumen Form Tanda Terima / Permintaan Barang (A5)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Nilai di bawah ini otomatis muncul di pojok kanan atas kop Form Tanda Terima saat dicetak oleh semua role.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label className="label">No. Dokumen</label>
+              <input
+                type="text"
+                value={form.form_no_dokumen ?? 'HIM-GA-FPB-01'}
+                onChange={(e) => setForm({ ...form, form_no_dokumen: e.target.value })}
+                placeholder="Contoh: HIM-GA-FPB-01"
+                className="input font-semibold"
+              />
+            </div>
+            <div>
+              <label className="label">Revisi</label>
+              <input
+                type="text"
+                value={form.form_revisi ?? '00'}
+                onChange={(e) => setForm({ ...form, form_revisi: e.target.value })}
+                placeholder="Contoh: 00 atau 01"
+                className="input"
+              />
+            </div>
+            <div>
+              <label className="label">Tanggal Dokumen</label>
+              <input
+                type="text"
+                value={form.form_tanggal ?? ''}
+                onChange={(e) => setForm({ ...form, form_tanggal: e.target.value })}
+                placeholder="Kosong = tgl request (mis. 01-01-2026)"
+                className="input"
+              />
+            </div>
+            <div>
+              <label className="label">Halaman</label>
+              <input
+                type="text"
+                value={form.form_halaman ?? '1 dari 1'}
+                onChange={(e) => setForm({ ...form, form_halaman: e.target.value })}
+                placeholder="Contoh: 1 dari 1"
+                className="input"
+              />
+            </div>
           </div>
         </div>
 

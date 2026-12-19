@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Printer, FileText, Scissors } from 'lucide-react';
 import { Modal } from '../ui/Modal';
+import { useApp } from '../../context/AppContext';
 
 /**
  * Format tanggal yyyy-MM-dd -> dd-MM-yyyy sesuai format fisik Form Permintaan Barang PT HIM.
@@ -52,7 +53,7 @@ function getItemColumns(it, reqKeperluan) {
 /**
  * Menghasilkan 1 blok Form Permintaan Barang berukuran FISIK TEPAT A5 (210mm x 148mm).
  */
-function buildSingleA5Markup({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbsUrl }) {
+function buildSingleA5Markup({ req, noDokumen, revisi, tanggalDokumen, halaman, divisi, tglDiperlukan, logoAbsUrl }) {
   const rawItems = req.items || [];
   const totalRows = Math.max(10, rawItems.length);
 
@@ -82,7 +83,8 @@ function buildSingleA5Markup({ req, noDokumen, revisi, divisi, tglDiperlukan, lo
     .join('');
 
   const tglPermohonan = formatDateDash(req.tanggal);
-  const tglDokumen = formatDateDash(req.tanggal);
+  const tglDokumen = tanggalDokumen || formatDateDash(req.tanggal);
+  const halamanText = halaman || '1 dari 1';
   const tglPerlu = formatDateDash(tglDiperlukan);
   const tglPemohonShort = formatDateShort(req.tanggal);
   const tglProsesShort = req.tanggal_proses ? formatDateShort(req.tanggal_proses) : '';
@@ -113,7 +115,7 @@ function buildSingleA5Markup({ req, noDokumen, revisi, divisi, tglDiperlukan, lo
           </tr>
           <tr>
             <td class="hdr-meta-lbl">Halaman</td>
-            <td class="hdr-meta-val">1 dari 1</td>
+            <td class="hdr-meta-val">${escapeHtml(halamanText)}</td>
           </tr>
         </table>
 
@@ -449,8 +451,13 @@ function buildPrintHtml(params) {
 }
 
 export function FormPermintaanPrintModal({ req, onClose }) {
+  const { user, settings } = useApp();
+  const isSuper = user?.role === 'SUPER_ADMIN';
+
   const [noDokumen, setNoDokumen] = useState('');
   const [revisi, setRevisi] = useState('00');
+  const [tanggalDokumen, setTanggalDokumen] = useState('');
+  const [halaman, setHalaman] = useState('1 dari 1');
   const [divisi, setDivisi] = useState('');
   const [tglDiperlukan, setTglDiperlukan] = useState('');
   // Default: cetak di kertas A4 biasa, ukuran fisik tetap TEPAT A5 (setengah A4 + garis potong)
@@ -458,11 +465,13 @@ export function FormPermintaanPrintModal({ req, onClose }) {
 
   useEffect(() => {
     if (!req) return;
-    setNoDokumen(req.no_request || 'HIM-GA-FPB-01');
-    setRevisi('00');
+    setNoDokumen(settings?.form_no_dokumen || req.no_request || 'HIM-GA-FPB-01');
+    setRevisi(settings?.form_revisi !== undefined && settings?.form_revisi !== '' ? String(settings.form_revisi) : '00');
+    setTanggalDokumen(settings?.form_tanggal || formatDateDash(req.tanggal));
+    setHalaman(settings?.form_halaman || '1 dari 1');
     setDivisi('');
     setTglDiperlukan(String(req.tanggal || '').substring(0, 10));
-  }, [req]);
+  }, [req, settings]);
 
   if (!req) return null;
 
@@ -475,6 +484,8 @@ export function FormPermintaanPrintModal({ req, onClose }) {
       req,
       noDokumen,
       revisi,
+      tanggalDokumen,
+      halaman,
       divisi,
       tglDiperlukan,
       logoAbsUrl,
@@ -566,34 +577,58 @@ export function FormPermintaanPrintModal({ req, onClose }) {
           </div>
         </div>
 
-        {/* Field Tambahan Opsional sebelum Cetak */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+        {/* Field Kontrol Dokumen (Super Admin dapat mengubah langsung / atur permanen di Pengaturan Sistem) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
           <div>
             <label className="label">No. Dokumen</label>
             <input
               type="text"
+              disabled={!isSuper}
               value={noDokumen}
               onChange={(e) => setNoDokumen(e.target.value)}
-              className="input min-h-[38px] text-xs"
+              className="input min-h-[38px] text-xs disabled:opacity-70"
             />
           </div>
           <div>
             <label className="label">Revisi</label>
             <input
               type="text"
+              disabled={!isSuper}
               value={revisi}
               onChange={(e) => setRevisi(e.target.value)}
               placeholder="00"
-              className="input min-h-[38px] text-xs"
+              className="input min-h-[38px] text-xs disabled:opacity-70"
             />
           </div>
           <div>
-            <label className="label">Divisi (Opsional)</label>
+            <label className="label">Tgl Dokumen</label>
+            <input
+              type="text"
+              disabled={!isSuper}
+              value={tanggalDokumen}
+              onChange={(e) => setTanggalDokumen(e.target.value)}
+              placeholder="dd-MM-yyyy"
+              className="input min-h-[38px] text-xs disabled:opacity-70"
+            />
+          </div>
+          <div>
+            <label className="label">Halaman</label>
+            <input
+              type="text"
+              disabled={!isSuper}
+              value={halaman}
+              onChange={(e) => setHalaman(e.target.value)}
+              placeholder="1 dari 1"
+              className="input min-h-[38px] text-xs disabled:opacity-70"
+            />
+          </div>
+          <div>
+            <label className="label">Divisi</label>
             <input
               type="text"
               value={divisi}
               onChange={(e) => setDivisi(e.target.value)}
-              placeholder="Contoh: T&D / Produksi"
+              placeholder="Contoh: T&D"
               className="input min-h-[38px] text-xs"
             />
           </div>
@@ -638,11 +673,11 @@ export function FormPermintaanPrintModal({ req, onClose }) {
                   </tr>
                   <tr style={{ background: '#ffffff' }}>
                     <td className="border border-black py-0.5 px-1.5 text-[10px] bg-white text-black">Tanggal</td>
-                    <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white text-black">{formatDateDash(req.tanggal)}</td>
+                    <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white text-black">{tanggalDokumen}</td>
                   </tr>
                   <tr style={{ background: '#ffffff' }}>
                     <td className="border border-black py-0.5 px-1.5 text-[10px] bg-white text-black">Halaman</td>
-                    <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white text-black">1 dari 1</td>
+                    <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white text-black">{halaman}</td>
                   </tr>
                 </tbody>
               </table>
