@@ -1,0 +1,187 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Save, Loader2 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { useToast } from '../context/ToastContext';
+import { apiPost } from '../services/api';
+import { ImageUploader } from '../components/ui/ImageUploader';
+import { ErrorState, SkeletonCard } from '../components/ui/CommonUI';
+
+export function SettingsPage() {
+  const { setSettings } = useApp();
+  const toast = useToast();
+
+  const [form, setForm] = useState(null);
+  const [logoUpload, setLogoUpload] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await apiPost('get_settings');
+      setForm(res.data || {});
+    } catch (err) {
+      setError(err.message || 'Gagal memuat pengaturan sistem.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const payload = { ...form };
+      if (logoUpload) {
+        payload.logo_base64 = logoUpload.base64;
+        payload.logo_mime = logoUpload.mime;
+      }
+      const res = await apiPost('update_settings', payload);
+      setForm(res.data);
+      setLogoUpload(null);
+      setSettings((prev) => ({
+        ...prev,
+        nama_perusahaan: res.data.nama_perusahaan,
+        logo_url: res.data.logo_url,
+        default_stok_minimum: Number(res.data.default_stok_minimum || 5),
+        default_theme: res.data.default_theme || 'light'
+      }));
+      toast.success('Pengaturan aplikasi berhasil disimpan.');
+    } catch (err) {
+      toast.error(err.message || 'Gagal menyimpan pengaturan.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <SkeletonCard count={4} />;
+  if (error) return <ErrorState message={error} onRetry={loadSettings} />;
+  if (!form) return null;
+
+  return (
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Pengaturan Sistem</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Konfigurasi identitas perusahaan, format penomoran transaksi, batas stok default, dan keamanan sesi.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="card p-6 space-y-5">
+        <div>
+          <label className="label">Nama Perusahaan / Instansi *</label>
+          <input
+            type="text"
+            required
+            value={form.nama_perusahaan || ''}
+            onChange={(e) => setForm({ ...form, nama_perusahaan: e.target.value })}
+            className="input"
+          />
+        </div>
+
+        <ImageUploader
+          label="Logo Perusahaan (Disimpan ke Google Drive folder 'Logo')"
+          currentUrl={form.logo_url || ''}
+          value={logoUpload}
+          onChange={setLogoUpload}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div>
+            <label className="label">Prefix Barang Masuk</label>
+            <input
+              type="text"
+              maxLength={6}
+              value={form.prefix_stock_in || 'IN'}
+              onChange={(e) => setForm({ ...form, prefix_stock_in: e.target.value.toUpperCase() })}
+              className="input uppercase font-bold"
+            />
+          </div>
+          <div>
+            <label className="label">Prefix Barang Keluar</label>
+            <input
+              type="text"
+              maxLength={6}
+              value={form.prefix_stock_out || 'OUT'}
+              onChange={(e) => setForm({ ...form, prefix_stock_out: e.target.value.toUpperCase() })}
+              className="input uppercase font-bold"
+            />
+          </div>
+          <div>
+            <label className="label">Prefix Permintaan</label>
+            <input
+              type="text"
+              maxLength={6}
+              value={form.prefix_request || 'REQ'}
+              onChange={(e) => setForm({ ...form, prefix_request: e.target.value.toUpperCase() })}
+              className="input uppercase font-bold"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="label">Stok Minimum Default</label>
+            <input
+              type="number"
+              min={0}
+              value={form.default_stok_minimum || 5}
+              onChange={(e) => setForm({ ...form, default_stok_minimum: e.target.value })}
+              className="input"
+            />
+          </div>
+          <div>
+            <label className="label">Masa Berlaku Sesi (Jam)</label>
+            <input
+              type="number"
+              min={1}
+              max={168}
+              value={form.session_hours || 8}
+              onChange={(e) => setForm({ ...form, session_hours: e.target.value })}
+              className="input"
+            />
+          </div>
+          <div>
+            <label className="label">Tema Default</label>
+            <select
+              value={form.default_theme || 'light'}
+              onChange={(e) => setForm({ ...form, default_theme: e.target.value })}
+              className="input"
+            >
+              <option value="light">Mode Terang (Light)</option>
+              <option value="dark">Mode Gelap (Dark)</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div>
+            <div className="text-sm font-bold text-slate-900 dark:text-white">Notifikasi Email Otomatis (MailApp)</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">
+              Kirim email ke pemohon saat status permintaan disetujui atau ditolak (kuota Google: 100 email/hari akun gratis).
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={String(form.enable_email_notification) === 'true'}
+            onChange={(e) => setForm({ ...form, enable_email_notification: e.target.checked ? 'true' : 'false' })}
+            className="w-5 h-5 rounded text-brand-600 focus:ring-brand-500 shrink-0"
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button type="submit" disabled={saving} className="btn-primary">
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Simpan Pengaturan
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
