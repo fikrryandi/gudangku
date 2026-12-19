@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff, Lock, User, Loader2, ShieldCheck, Package, BarChart3, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Eye, EyeOff, Lock, User, Loader2, ShieldCheck, Package, BarChart3, CheckCircle2, AlertTriangle, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { apiGet, apiPost, isApiConfigured } from '../services/api';
@@ -17,7 +17,6 @@ export function LoginPage() {
 
   const apiReady = isApiConfigured();
 
-  // Muat branding publik (nama perusahaan & logo) bila API sudah dikonfigurasi
   useEffect(() => {
     if (!apiReady) return;
     apiGet('public_branding')
@@ -46,11 +45,12 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-12 bg-slate-50 dark:bg-slate-950">
-      {/* Left Hero Panel (Desktop Split Layout) */}
-      <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative overflow-hidden bg-gradient-to-br from-slate-900 via-brand-900 to-indigo-950 text-white p-12 flex-col justify-between">
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-brand-500/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
+    <div className="min-h-screen grid lg:grid-cols-12">
+      {/* Left Colorful Aurora Panel */}
+      <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative overflow-hidden bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-700 text-white p-12 flex-col justify-between">
+        <div className="absolute -top-28 -right-24 w-[440px] h-[440px] rounded-full bg-cyan-400/30 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 -left-24 w-[380px] h-[380px] rounded-full bg-pink-500/30 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-28 right-1/4 w-[360px] h-[360px] rounded-full bg-amber-400/20 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex items-center gap-3.5">
           {settings?.logo_url ? (
@@ -58,51 +58,51 @@ export function LoginPage() {
               src={settings.logo_url}
               alt="Logo"
               referrerPolicy="no-referrer"
-              className="w-11 h-11 rounded-2xl object-contain bg-white p-1"
+              className="w-12 h-12 rounded-2xl object-contain bg-white p-1 shadow-lg"
             />
           ) : (
-            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 backdrop-blur-md flex items-center justify-center font-extrabold text-lg">
+            <div className="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 backdrop-blur-md flex items-center justify-center font-extrabold text-lg shadow-lg">
               GA
             </div>
           )}
           <div>
             <div className="text-base font-extrabold tracking-tight">Sistem Inventory Gudang GA</div>
-            <div className="text-xs text-indigo-200">{settings?.nama_perusahaan || 'General Affairs Management'}</div>
+            <div className="text-xs text-indigo-100/90">{settings?.nama_perusahaan || 'General Affairs Management'}</div>
           </div>
         </div>
 
         <div className="relative z-10 max-w-xl space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-indigo-100">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold text-white backdrop-blur-sm">
+            <ShieldCheck className="w-4 h-4 text-emerald-300" />
             Terintegrasi Google Sheets & Google Drive
           </div>
           <h1 className="text-4xl xl:text-5xl font-extrabold leading-tight tracking-tight">
-            Kelola Stok Gudang GA Lebih Cepat, Akurat & Transparan.
+            Kelola Stok Gudang GA Lebih Cepat, Akurat & Estetik.
           </h1>
-          <p className="text-indigo-200/90 text-base leading-relaxed">
+          <p className="text-indigo-100/90 text-base leading-relaxed">
             Pantau stok real-time, proses permintaan barang karyawan dengan approval terstruktur, catat barang masuk & keluar,
             hingga laporan kartu stok & berita acara serah terima dalam satu dashboard modern.
           </p>
 
           <div className="grid grid-cols-3 gap-4 pt-2">
             {[
-              { icon: Package, title: 'Multi-Kategori', desc: 'ATK, APD, Kebersihan & kustom' },
-              { icon: CheckCircle2, title: 'Anti Race-Condition', desc: 'LockService stok aman' },
-              { icon: BarChart3, title: 'Laporan Instan', desc: 'Export Excel, CSV & PDF' }
+              { icon: Package, title: 'Multi-Kategori', desc: 'ATK, APD, Kebersihan & kustom', bg: 'from-sky-400/25 to-blue-500/20', iconColor: 'text-sky-200' },
+              { icon: CheckCircle2, title: 'Anti Race-Condition', desc: 'LockService stok aman', bg: 'from-emerald-400/25 to-teal-500/20', iconColor: 'text-emerald-200' },
+              { icon: BarChart3, title: 'Laporan Instan', desc: 'Export Excel, CSV & PDF', bg: 'from-amber-400/25 to-orange-500/20', iconColor: 'text-amber-200' }
             ].map((feat) => {
               const Icon = feat.icon;
               return (
-                <div key={feat.title} className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-                  <Icon className="w-5 h-5 text-indigo-300 mb-2" />
-                  <div className="text-xs font-bold text-white">{feat.title}</div>
-                  <div className="text-[11px] text-indigo-200/80 mt-0.5">{feat.desc}</div>
+                <div key={feat.title} className={`p-4 rounded-2xl bg-gradient-to-br ${feat.bg} border border-white/20 backdrop-blur-md`}>
+                  <Icon className={`w-5 h-5 ${feat.iconColor} mb-2`} />
+                  <div className="text-xs font-extrabold text-white">{feat.title}</div>
+                  <div className="text-[11px] text-indigo-100/85 mt-0.5">{feat.desc}</div>
                 </div>
               );
             })}
           </div>
         </div>
 
-        <div className="relative z-10 text-xs text-indigo-300/75">
+        <div className="relative z-10 text-xs text-indigo-100/80">
           © {new Date().getFullYear()} {settings?.nama_perusahaan || 'General Affairs'}. Seluruh aktivitas tercatat pada Audit Log.
         </div>
       </div>
@@ -110,12 +110,11 @@ export function LoginPage() {
       {/* Right Login Form */}
       <div className="lg:col-span-6 xl:col-span-5 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md space-y-6">
-          {/* Mobile brand header */}
           <div className="lg:hidden flex items-center gap-3 justify-center mb-2">
             {settings?.logo_url ? (
               <img src={settings.logo_url} alt="Logo" className="w-11 h-11 rounded-2xl object-contain bg-white border p-1" />
             ) : (
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-800 text-white font-extrabold flex items-center justify-center shadow-sm">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-extrabold flex items-center justify-center shadow-md">
                 GA
               </div>
             )}
@@ -125,96 +124,102 @@ export function LoginPage() {
             </div>
           </div>
 
-          <div className="card p-6 sm:p-8 shadow-elevated">
-            <div className="mb-6">
-              <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Masuk ke Akun</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                Gunakan username atau email perusahaan Anda untuk melanjutkan.
-              </p>
-            </div>
+          <div className="card overflow-hidden shadow-elevated border-indigo-100/90 dark:border-slate-800">
+            <div className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
+            <div className="p-6 sm:p-8">
+              <div className="mb-6">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold mb-2">
+                  <Sparkles className="w-3.5 h-3.5" /> Portal Akses Gudang
+                </span>
+                <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Masuk ke Akun</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  Gunakan username atau email perusahaan Anda untuk melanjutkan.
+                </p>
+              </div>
 
-            {!apiReady && (
-              <div className="mb-5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              {!apiReady && (
+                <div className="mb-5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold">VITE_API_URL belum diatur.</span> Salin URL Web App Apps Script (<code>/exec</code>) ke
+                    file <code>frontend/src/config.js</code> atau Environment Variable di Vercel lalu rebuild.
+                  </div>
+                </div>
+              )}
+
+              {error && (
+                <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs font-medium text-rose-700 dark:text-rose-300">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <span className="font-bold">VITE_API_URL belum diatur.</span> Salin URL Web App Apps Script (<code>/exec</code>) ke
-                  file <code>frontend/.env</code> atau Environment Variable di Vercel lalu rebuild.
+                  <label htmlFor="login-user" className="label">Username atau Email</label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-indigo-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="login-user"
+                      type="text"
+                      autoComplete="username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="misal: superadmin atau nama@perusahaan.co.id"
+                      className="input pl-10"
+                      disabled={loading}
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
 
-            {error && (
-              <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs font-medium text-rose-700 dark:text-rose-300">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="login-user" className="label">Username atau Email</label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    id="login-user"
-                    type="text"
-                    autoComplete="username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="misal: superadmin atau nama@perusahaan.co.id"
-                    className="input pl-10"
-                    disabled={loading}
-                  />
+                <div>
+                  <label htmlFor="login-pass" className="label">Password</label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-indigo-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="login-pass"
+                      type={showPwd ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Masukkan password Anda"
+                      className="input pl-10 pr-11"
+                      disabled={loading}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPwd((v) => !v)}
+                      aria-label={showPwd ? 'Sembunyikan password' : 'Lihat password'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-slate-400 hover:text-indigo-600"
+                    >
+                      {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label htmlFor="login-pass" className="label">Password</label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    id="login-pass"
-                    type={showPwd ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Masukkan password Anda"
-                    className="input pl-10 pr-11"
-                    disabled={loading}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPwd((v) => !v)}
-                    aria-label={showPwd ? 'Sembunyikan password' : 'Lihat password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                  >
-                    {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+                <div className="flex items-center justify-between pt-1">
+                  <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      onChange={(e) => setRemember(e.target.checked)}
+                      className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    Ingat sesi saya
+                  </label>
+                  <span className="text-xs text-slate-400">Lupa password? Hubungi Super Admin</span>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-between pt-1">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                  />
-                  Ingat sesi saya
-                </label>
-                <span className="text-xs text-slate-400">Lupa password? Hubungi Super Admin</span>
-              </div>
-
-              <button type="submit" disabled={loading || !apiReady} className="btn-primary w-full mt-2">
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Memverifikasi...
-                  </>
-                ) : (
-                  'Masuk Sekarang'
-                )}
-              </button>
-            </form>
+                <button type="submit" disabled={loading || !apiReady} className="btn-primary w-full mt-2">
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Memverifikasi...
+                    </>
+                  ) : (
+                    'Masuk Sekarang'
+                  )}
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
@@ -263,64 +268,47 @@ export function ForceChangePasswordScreen() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-      <div className="card max-w-md w-full p-6 sm:p-8 shadow-elevated">
-        <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
-          <Lock className="w-6 h-6" />
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="card max-w-md w-full overflow-hidden shadow-elevated">
+        <div className="h-1.5 w-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500" />
+        <div className="p-6 sm:p-8">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center mb-4 shadow-md">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Wajib Ganti Password</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Demi keamanan akun <span className="font-bold text-indigo-600 dark:text-indigo-400">{user?.username}</span>,
+            Anda harus mengganti password default sebelum mengakses dashboard.
+          </p>
+
+          {error && (
+            <div className="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4 mt-5">
+            <div>
+              <label className="label">Password Lama / Sementara</label>
+              <input type="password" value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} className="input" required />
+            </div>
+            <div>
+              <label className="label">Password Baru (min. 8 karakter, huruf & angka)</label>
+              <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="input" required />
+            </div>
+            <div>
+              <label className="label">Konfirmasi Password Baru</label>
+              <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="input" required />
+            </div>
+            <div className="flex gap-2.5 pt-2">
+              <button type="button" onClick={logout} className="btn-secondary flex-1">Keluar</button>
+              <button type="submit" disabled={loading} className="btn-primary flex-1">
+                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                Simpan Password
+              </button>
+            </div>
+          </form>
         </div>
-        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Wajib Ganti Password</h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Demi keamanan akun <span className="font-semibold text-slate-700 dark:text-slate-200">{user?.username}</span>,
-          Anda harus mengganti password default sebelum mengakses dashboard.
-        </p>
-
-        {error && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4 mt-5">
-          <div>
-            <label className="label">Password Lama / Sementara</label>
-            <input
-              type="password"
-              value={oldPassword}
-              onChange={(e) => setOldPassword(e.target.value)}
-              className="input"
-              required
-            />
-          </div>
-          <div>
-            <label className="label">Password Baru (min. 8 karakter, huruf & angka)</label>
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="input"
-              required
-            />
-          </div>
-          <div>
-            <label className="label">Konfirmasi Password Baru</label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="input"
-              required
-            />
-          </div>
-          <div className="flex gap-2.5 pt-2">
-            <button type="button" onClick={logout} className="btn-secondary flex-1">
-              Keluar
-            </button>
-            <button type="submit" disabled={loading} className="btn-primary flex-1">
-              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              Simpan Password
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   );

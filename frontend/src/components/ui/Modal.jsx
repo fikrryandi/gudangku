@@ -40,9 +40,10 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children, f
       }}
     >
       <div
-        className={`w-full ${sizeMap[size] || sizeMap.md} max-h-[92vh] sm:max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl shadow-elevated overflow-hidden animate-in`}
+        className={`w-full ${sizeMap[size] || sizeMap.md} max-h-[92vh] sm:max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-indigo-100 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl shadow-elevated overflow-hidden animate-in`}
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 shrink-0" />
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-indigo-100/80 dark:border-slate-800 bg-gradient-to-r from-indigo-50/50 via-white to-violet-50/40 dark:from-slate-900 dark:to-indigo-950/30 shrink-0">
           <div className="min-w-0">
             <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">{title}</h3>
             {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}
