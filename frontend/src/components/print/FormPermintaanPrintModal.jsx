@@ -442,8 +442,8 @@ export function FormPermintaanPrintModal({ req, onClose }) {
     <Modal
       open={Boolean(req)}
       onClose={onClose}
-      title="Cetak Form Permintaan Barang (A5 Landscape)"
-      subtitle="Format resmi PT HANDAL INDONESIA MOTOR — ukuran kertas A5 (210 × 148 mm)."
+      title="Cetak Form Tanda Terima / Permintaan Barang (A5)"
+      subtitle="Format resmi PT HANDAL INDONESIA MOTOR — ukuran kertas A5 Landscape (210 × 148 mm)."
       size="xl"
       footer={
         <>

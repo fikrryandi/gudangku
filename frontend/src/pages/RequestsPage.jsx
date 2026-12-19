@@ -262,8 +262,8 @@ export function RequestsPage() {
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             {isAdmin
-              ? 'Tinjau, setujui (penuh/sebagian), tolak, serahkan barang, dan cetak Berita Acara Serah Terima.'
-              : 'Pantau status dan riwayat pengajuan barang Anda secara real-time.'}
+              ? 'Tinjau, setujui (penuh/sebagian), tolak, serahkan barang, dan cetak Form Tanda Terima / Permintaan Barang (A5).'
+              : 'Pantau status, riwayat pengajuan, dan cetak Form Tanda Terima / Permintaan Barang (A5).'}
           </p>
         </div>
         <button type="button" onClick={() => navigate('catalog')} className="btn-primary self-start sm:self-auto shrink-0">
@@ -379,7 +379,7 @@ export function RequestsPage() {
 
                   {req.status !== 'Dibatalkan' && (
                     <button type="button" onClick={() => setBastReq(req)} className="btn-secondary btn-sm">
-                      <Printer className="w-4 h-4" /> Cetak Form A5
+                      <Printer className="w-4 h-4" /> Cetak Form Tanda Terima
                     </button>
                   )}
 
