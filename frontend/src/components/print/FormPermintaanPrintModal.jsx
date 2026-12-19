@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Printer, FileText } from 'lucide-react';
+import { Printer, FileText, Scissors } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 
 /**
@@ -30,7 +30,7 @@ function escapeHtml(str) {
 }
 
 /**
- * Helper konsisten untuk isi kolom Jumlah (angka + satuan) & Keterangan (keperluan/alasan).
+ * Isi kolom Jumlah (angka + satuan) & Keterangan (keperluan/alasan permintaan).
  */
 function getItemColumns(it, reqKeperluan) {
   const qtyNum = Number(it.qty_disetujui || 0) > 0 ? it.qty_disetujui : it.qty_diminta;
@@ -50,13 +50,11 @@ function getItemColumns(it, reqKeperluan) {
 }
 
 /**
- * Menghasilkan HTML dokumen PAS 1 halaman A5 Landscape (210mm x 148mm)
- * yang persis dengan Form Permintaan Barang resmi PT HANDAL INDONESIA MOTOR.
+ * Menghasilkan 1 blok Form Permintaan Barang berukuran FISIK TEPAT A5 (210mm x 148mm).
  */
-function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbsUrl }) {
+function buildSingleA5Markup({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbsUrl }) {
   const rawItems = req.items || [];
   const totalRows = Math.max(10, rawItems.length);
-  const isSinglePage = totalRows <= 10;
 
   const rowsHtml = Array.from({ length: totalRows })
     .map((_, idx) => {
@@ -90,15 +88,145 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
   const tglProsesShort = req.tanggal_proses ? formatDateShort(req.tanggal_proses) : '';
   const tglSerahShort = req.tanggal_serah ? formatDateShort(req.tanggal_serah) : '';
 
+  return `
+  <div class="a5-slot">
+    <div class="sheet">
+      <div>
+        <!-- Header ISO -->
+        <table class="hdr">
+          <tr>
+            <td rowspan="4" class="hdr-logo">
+              <img src="${logoAbsUrl}" alt="HIM - PT Handal Indonesia Motor" />
+            </td>
+            <td class="hdr-company">PT HANDAL INDONESIA MOTOR</td>
+            <td class="hdr-meta-lbl">No. Dokumen</td>
+            <td class="hdr-meta-val">${escapeHtml(noDokumen)}</td>
+          </tr>
+          <tr>
+            <td rowspan="3" class="hdr-title">FORM PERMINTAAN BARANG</td>
+            <td class="hdr-meta-lbl">Revisi</td>
+            <td class="hdr-meta-val">${escapeHtml(revisi)}</td>
+          </tr>
+          <tr>
+            <td class="hdr-meta-lbl">Tanggal</td>
+            <td class="hdr-meta-val">${escapeHtml(tglDokumen)}</td>
+          </tr>
+          <tr>
+            <td class="hdr-meta-lbl">Halaman</td>
+            <td class="hdr-meta-val">1 dari 1</td>
+          </tr>
+        </table>
+
+        <!-- Identitas Pemohon -->
+        <div class="meta-wrap">
+          <div class="meta-left">
+            <div class="meta-row">
+              <span class="meta-lbl">Nama Pemohon</span>
+              <span class="meta-colon">:</span>
+              <span class="meta-val">${escapeHtml(req.nama_pemohon)}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-lbl">Departemen</span>
+              <span class="meta-colon">:</span>
+              <span class="meta-val">${escapeHtml(req.nama_departemen)}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-lbl">Divisi</span>
+              <span class="meta-colon">:</span>
+              <span class="meta-val">${escapeHtml(divisi)}</span>
+            </div>
+          </div>
+          <div class="meta-right">
+            <div class="meta-row">
+              <span class="meta-lbl">Tgl Permohonan</span>
+              <span class="meta-colon">:</span>
+              <span class="meta-val">${escapeHtml(tglPermohonan)}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-lbl">Tgl Diperlukan</span>
+              <span class="meta-colon">:</span>
+              <span class="meta-val">${escapeHtml(tglPerlu)}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Barang -->
+        <table class="items">
+          <thead>
+            <tr>
+              <th class="c-no">No.</th>
+              <th class="c-code">Kode Barang</th>
+              <th class="c-name">Nama Barang</th>
+              <th class="c-qty">Jumlah</th>
+              <th class="c-ket">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Blok Tanda Tangan -->
+      <table class="sig">
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:20%;">Pemohon</th>
+            <th rowspan="2" style="width:20%;">Ka. Dept Ybs</th>
+            <th colspan="2" style="width:40%;">GA Dept</th>
+            <th rowspan="2" style="width:20%;">Diterima</th>
+          </tr>
+          <tr>
+            <th style="width:20%;">Diproses</th>
+            <th style="width:20%;">Diperiksa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="sig-foot">
+                <span>Tgl : ${escapeHtml(tglPemohonShort)}</span>
+                <span class="sig-name">${escapeHtml((req.nama_pemohon || '').split(' ')[0])}</span>
+              </div>
+            </td>
+            <td><div class="sig-foot"><span>Tgl :</span></div></td>
+            <td><div class="sig-foot"><span>Tgl : ${escapeHtml(tglProsesShort)}</span></div></td>
+            <td><div class="sig-foot"><span>Tgl :</span></div></td>
+            <td><div class="sig-foot"><span>Tgl : ${escapeHtml(tglSerahShort)}</span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/**
+ * Menghasilkan HTML cetak sesuai mode kertas:
+ * - 'a4_single': Kertas A4 Portrait (210x297mm), form terkunci PAS ukuran A5 (210x148mm) di setengah atas + garis potong tengah.
+ * - 'a4_double': Kertas A4 Portrait (210x297mm), 2 rangkap ukuran A5 (atas & bawah) dipisah garis potong tengah.
+ * - 'a5_direct': Kertas A5 Landscape (210x148mm) langsung.
+ */
+function buildPrintHtml(params) {
+  const { paperMode, req } = params;
+  const singleMarkup = buildSingleA5Markup(params);
+  const isA4 = paperMode === 'a4_single' || paperMode === 'a4_double';
+
+  const bodyContent =
+    paperMode === 'a4_double'
+      ? `<div class="a4-page">${singleMarkup}<div class="cut-line"><span>✂ Potong di sini (A4 ÷ 2 = A5)</span></div>${singleMarkup}</div>`
+      : paperMode === 'a4_single'
+      ? `<div class="a4-page">${singleMarkup}<div class="cut-line"><span>✂ Potong di sini — Batas Ukuran A5 (210 × 148 mm)</span></div></div>`
+      : singleMarkup;
+
   return `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <title>Form Tanda Terima - ${escapeHtml(req.no_request)}</title>
+  <title>Form Tanda Terima (A5) - ${escapeHtml(req.no_request)}</title>
   <style>
     @page {
-      size: 210mm 148mm;
-      margin: 5mm 6mm;
+      size: ${isA4 ? 'A4 portrait' : '210mm 148mm'};
+      margin: 0;
     }
     * {
       box-sizing: border-box;
@@ -108,23 +236,58 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
     html, body {
       margin: 0;
       padding: 0;
-      width: 198mm;
       background: #ffffff;
       color: #000000;
       font-family: Arial, Helvetica, sans-serif;
       font-size: 8.5pt;
       line-height: 1.2;
     }
-    .sheet {
-      width: 198mm;
-      ${isSinglePage ? 'height: 137mm; max-height: 137mm; overflow: hidden;' : 'min-height: 137mm;'}
+
+    /* Wadah Kertas A4 Portrait (210mm x 297mm = tepat 2 lembar A5 Landscape) */
+    .a4-page {
+      width: 210mm;
+      height: 296mm;
+      overflow: hidden;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Slot Fisik TEPAT Ukuran A5 Landscape (210mm x 147.5mm) — tidak membesar walau diprint di A4! */
+    .a5-slot {
+      width: 210mm;
+      height: 147.5mm;
+      padding: 6mm 7mm 5.5mm 7mm;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .cut-line {
+      width: 210mm;
+      height: 0;
+      border-top: 0.7pt dashed #94a3b8;
+      position: relative;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .cut-line span {
+      position: relative;
+      top: -6px;
+      background: #ffffff;
+      padding: 0 6px;
+      font-size: 6.8pt;
+      color: #64748b;
+    }
+
+    .sheet {
+      width: 196mm;
+      height: 136mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    /* === KOP ISO HEADER (~18mm) === */
+    /* === KOP ISO HEADER === */
     table.hdr {
       width: 100%;
       border-collapse: collapse;
@@ -143,7 +306,7 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
     }
     .hdr-logo img {
       max-width: 100%;
-      max-height: 14mm;
+      max-height: 13.5mm;
       object-fit: contain;
       display: block;
       margin: 0 auto;
@@ -166,7 +329,7 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
       width: 13%;
       font-size: 7.5pt;
       white-space: nowrap;
-      height: 4.1mm;
+      height: 4mm;
     }
     .hdr-meta-val {
       width: 15%;
@@ -177,21 +340,21 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
       text-overflow: ellipsis;
     }
 
-    /* === INFO PEMOHON (~15mm) === */
+    /* === INFO PEMOHON === */
     .meta-wrap {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin: 2.2mm 1px 1.8mm 1px;
-      font-size: 8.3pt;
+      margin: 2mm 1px 1.6mm 1px;
+      font-size: 8.2pt;
     }
     .meta-left { width: 57%; }
     .meta-right { width: 41%; }
     .meta-row {
       display: flex;
       align-items: baseline;
-      margin-bottom: 1mm;
+      margin-bottom: 0.9mm;
     }
     .meta-lbl {
       width: 24mm;
@@ -204,32 +367,32 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
     .meta-val {
       flex: 1;
       border-bottom: 0.8px solid #000;
-      min-height: 3.8mm;
-      padding: 0 2px 0.4mm 2px;
+      min-height: 3.7mm;
+      padding: 0 2px 0.3mm 2px;
       font-weight: 600;
     }
 
-    /* === TABEL ITEM (~70mm untuk 10 baris pas A5) === */
+    /* === TABEL ITEM === */
     table.items {
       width: 100%;
       border-collapse: collapse;
       border: 1.3px solid #000;
       table-layout: fixed;
-      margin-bottom: 2mm;
+      margin-bottom: 1.8mm;
     }
     table.items th {
       border: 0.9px solid #000;
       border-bottom: 2px double #000;
-      padding: 1.5mm 3px;
+      padding: 1.3mm 3px;
       text-align: center;
       font-weight: 700;
-      font-size: 8.2pt;
+      font-size: 8.1pt;
       background: #ffffff;
     }
     table.items td {
       border: 0.8px solid #000;
-      padding: 0.8mm 4px;
-      height: 6.1mm;
+      padding: 0.7mm 4px;
+      height: 6mm;
       font-size: 8pt;
       vertical-align: middle;
       overflow: hidden;
@@ -237,12 +400,12 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
       white-space: nowrap;
     }
     .c-no { width: 5%; text-align: center; }
-    .c-code { width: 14%; text-align: center; font-size: 7.6pt; }
+    .c-code { width: 14%; text-align: center; font-size: 7.5pt; }
     .c-name { width: 37%; text-align: left; }
     .c-qty { width: 14%; text-align: center; font-weight: 700; }
     .c-ket { width: 30%; text-align: left; font-size: 7.6pt; }
 
-    /* === BLOK TANDA TANGAN (~27mm) === */
+    /* === BLOK TANDA TANGAN === */
     table.sig {
       width: 100%;
       border-collapse: collapse;
@@ -251,14 +414,14 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
     }
     table.sig th {
       border: 0.9px solid #000;
-      padding: 1mm 3px;
+      padding: 0.9mm 3px;
       text-align: center;
       font-weight: 600;
       font-size: 8pt;
     }
     table.sig td {
       border: 0.9px solid #000;
-      height: 17.5mm;
+      height: 17mm;
       vertical-align: bottom;
       padding: 1mm 4px;
       font-size: 7.4pt;
@@ -280,113 +443,7 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
   </style>
 </head>
 <body>
-  <div class="sheet">
-    <div>
-      <!-- Header ISO -->
-      <table class="hdr">
-        <tr>
-          <td rowspan="4" class="hdr-logo">
-            <img src="${logoAbsUrl}" alt="HIM - PT Handal Indonesia Motor" />
-          </td>
-          <td class="hdr-company">PT HANDAL INDONESIA MOTOR</td>
-          <td class="hdr-meta-lbl">No. Dokumen</td>
-          <td class="hdr-meta-val">${escapeHtml(noDokumen)}</td>
-        </tr>
-        <tr>
-          <td rowspan="3" class="hdr-title">FORM PERMINTAAN BARANG</td>
-          <td class="hdr-meta-lbl">Revisi</td>
-          <td class="hdr-meta-val">${escapeHtml(revisi)}</td>
-        </tr>
-        <tr>
-          <td class="hdr-meta-lbl">Tanggal</td>
-          <td class="hdr-meta-val">${escapeHtml(tglDokumen)}</td>
-        </tr>
-        <tr>
-          <td class="hdr-meta-lbl">Halaman</td>
-          <td class="hdr-meta-val">1 dari 1</td>
-        </tr>
-      </table>
-
-      <!-- Identitas Pemohon -->
-      <div class="meta-wrap">
-        <div class="meta-left">
-          <div class="meta-row">
-            <span class="meta-lbl">Nama Pemohon</span>
-            <span class="meta-colon">:</span>
-            <span class="meta-val">${escapeHtml(req.nama_pemohon)}</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-lbl">Departemen</span>
-            <span class="meta-colon">:</span>
-            <span class="meta-val">${escapeHtml(req.nama_departemen)}</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-lbl">Divisi</span>
-            <span class="meta-colon">:</span>
-            <span class="meta-val">${escapeHtml(divisi)}</span>
-          </div>
-        </div>
-        <div class="meta-right">
-          <div class="meta-row">
-            <span class="meta-lbl">Tgl Permohonan</span>
-            <span class="meta-colon">:</span>
-            <span class="meta-val">${escapeHtml(tglPermohonan)}</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-lbl">Tgl Diperlukan</span>
-            <span class="meta-colon">:</span>
-            <span class="meta-val">${escapeHtml(tglPerlu)}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tabel Barang -->
-      <table class="items">
-        <thead>
-          <tr>
-            <th class="c-no">No.</th>
-            <th class="c-code">Kode Barang</th>
-            <th class="c-name">Nama Barang</th>
-            <th class="c-qty">Jumlah</th>
-            <th class="c-ket">Keterangan</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rowsHtml}
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Blok Tanda Tangan -->
-    <table class="sig">
-      <thead>
-        <tr>
-          <th rowspan="2" style="width:20%;">Pemohon</th>
-          <th rowspan="2" style="width:20%;">Ka. Dept Ybs</th>
-          <th colspan="2" style="width:40%;">GA Dept</th>
-          <th rowspan="2" style="width:20%;">Diterima</th>
-        </tr>
-        <tr>
-          <th style="width:20%;">Diproses</th>
-          <th style="width:20%;">Diperiksa</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <div class="sig-foot">
-              <span>Tgl : ${escapeHtml(tglPemohonShort)}</span>
-              <span class="sig-name">${escapeHtml((req.nama_pemohon || '').split(' ')[0])}</span>
-            </div>
-          </td>
-          <td><div class="sig-foot"><span>Tgl :</span></div></td>
-          <td><div class="sig-foot"><span>Tgl : ${escapeHtml(tglProsesShort)}</span></div></td>
-          <td><div class="sig-foot"><span>Tgl :</span></div></td>
-          <td><div class="sig-foot"><span>Tgl : ${escapeHtml(tglSerahShort)}</span></div></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  ${bodyContent}
 </body>
 </html>`;
 }
@@ -396,6 +453,8 @@ export function FormPermintaanPrintModal({ req, onClose }) {
   const [revisi, setRevisi] = useState('00');
   const [divisi, setDivisi] = useState('');
   const [tglDiperlukan, setTglDiperlukan] = useState('');
+  // Default: cetak di kertas A4 biasa, ukuran fisik tetap TEPAT A5 (setengah A4 + garis potong)
+  const [paperMode, setPaperMode] = useState('a4_single');
 
   useEffect(() => {
     if (!req) return;
@@ -410,10 +469,7 @@ export function FormPermintaanPrintModal({ req, onClose }) {
   const rawItems = req.items || [];
   const totalRows = Math.max(10, rawItems.length);
 
-  /**
-   * Cetak / Simpan PDF PAS 1 halaman A5 Landscape (210mm x 148mm) melalui iframe terisolasi.
-   */
-  const handlePrintA5 = () => {
+  const handlePrint = () => {
     const logoAbsUrl = `${window.location.origin}/logo-him.png`;
     const html = buildPrintHtml({
       req,
@@ -421,7 +477,8 @@ export function FormPermintaanPrintModal({ req, onClose }) {
       revisi,
       divisi,
       tglDiperlukan,
-      logoAbsUrl
+      logoAbsUrl,
+      paperMode
     });
 
     const iframe = document.createElement('iframe');
@@ -463,21 +520,52 @@ export function FormPermintaanPrintModal({ req, onClose }) {
     <Modal
       open={Boolean(req)}
       onClose={onClose}
-      title="Cetak Form Tanda Terima / Permintaan Barang (A5)"
-      subtitle="Format resmi PT HANDAL INDONESIA MOTOR — pas 1 lembar A5 Landscape (210 × 148 mm)."
+      title="Cetak Form Tanda Terima / Permintaan Barang (Ukuran A5)"
+      subtitle="Format resmi PT HANDAL INDONESIA MOTOR — ukuran fisik terkunci tepat A5 (210 × 148 mm) walau dicetak di kertas A4."
       size="xl"
       footer={
         <>
           <button type="button" onClick={onClose} className="btn-secondary">
             Tutup
           </button>
-          <button type="button" onClick={handlePrintA5} className="btn-primary">
-            <Printer className="w-4 h-4" /> Cetak / Simpan PDF (A5)
+          <button type="button" onClick={handlePrint} className="btn-primary">
+            <Printer className="w-4 h-4" /> Cetak / Simpan PDF
           </button>
         </>
       }
     >
       <div className="space-y-4">
+        {/* Pilihan Mode Kertas (Default: A4 -> Hasil Fisik Tetap A5!) */}
+        <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 space-y-2">
+          <div className="text-xs font-bold text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
+            <Scissors className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+            Mode Kertas Printer (Hasil Cetak Tetap Ukuran A5: 210 × 148 mm)
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {[
+              { id: 'a4_single', title: 'Kertas A4 → 1 Form A5 (Atas)', desc: 'Cetak di kertas A4 biasa, potong di garis tengah' },
+              { id: 'a4_double', title: 'Kertas A4 → 2 Rangkap A5', desc: '1 lembar A4 jadi 2 form A5 (Atas & Bawah)' },
+              { id: 'a5_direct', title: 'Kertas A5 Langsung', desc: 'Khusus bila printer diisi kertas A5 terpotong' }
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setPaperMode(opt.id)}
+                className={`p-2.5 rounded-xl text-left border transition ${
+                  paperMode === opt.id
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-300'
+                }`}
+              >
+                <div className="text-xs font-bold">{opt.title}</div>
+                <div className={`text-[10px] mt-0.5 ${paperMode === opt.id ? 'text-indigo-100' : 'text-slate-400'}`}>
+                  {opt.desc}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Field Tambahan Opsional sebelum Cetak */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
           <div>
@@ -659,7 +747,7 @@ export function FormPermintaanPrintModal({ req, onClose }) {
 
         <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-          Ukuran cetak sudah dikunci presisi ke <b>A5 Landscape (210 × 148 mm)</b> — pastikan pengaturan printer/PDF memilih <b>Scale: 100% / Default</b>.
+          Mode default mencetak pada <b>Kertas A4 Portrait</b> dengan ukuran fisik form terkunci tepat <b>A5 (210 × 148 mm)</b> di setengah atas kertas + garis potong tengah. Pastikan <b>Scale: Default / 100%</b> dan <b>Margins: None / Default</b>.
         </p>
       </div>
     </Modal>
