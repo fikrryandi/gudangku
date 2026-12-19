@@ -30,12 +30,34 @@ function escapeHtml(str) {
 }
 
 /**
- * Menghasilkan HTML lengkap dokumen A5 Landscape (210mm x 148mm)
- * yang 100% identik dengan Form Permintaan Barang resmi PT HANDAL INDONESIA MOTOR.
+ * Helper konsisten untuk isi kolom Jumlah (angka + satuan) & Keterangan (keperluan/alasan).
+ */
+function getItemColumns(it, reqKeperluan) {
+  const qtyNum = Number(it.qty_disetujui || 0) > 0 ? it.qty_disetujui : it.qty_diminta;
+  const satuan = it.nama_satuan || '';
+  const jumlahText = satuan ? `${qtyNum} ${satuan}` : String(qtyNum);
+
+  const itemNote = String(it.catatan || '').trim();
+  const headerNote = String(reqKeperluan || '').trim();
+  let keteranganText = headerNote;
+  if (itemNote && headerNote && itemNote.toLowerCase() !== headerNote.toLowerCase()) {
+    keteranganText = `${headerNote} — ${itemNote}`;
+  } else if (itemNote) {
+    keteranganText = itemNote;
+  }
+
+  return { jumlahText, keteranganText };
+}
+
+/**
+ * Menghasilkan HTML dokumen PAS 1 halaman A5 Landscape (210mm x 148mm)
+ * yang persis dengan Form Permintaan Barang resmi PT HANDAL INDONESIA MOTOR.
  */
 function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbsUrl }) {
   const rawItems = req.items || [];
   const totalRows = Math.max(10, rawItems.length);
+  const isSinglePage = totalRows <= 10;
+
   const rowsHtml = Array.from({ length: totalRows })
     .map((_, idx) => {
       const it = rawItems[idx];
@@ -49,15 +71,14 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
             <td class="c-ket">&nbsp;</td>
           </tr>`;
       }
-      const qty = Number(it.qty_disetujui || 0) > 0 ? it.qty_disetujui : it.qty_diminta;
-      const ket = it.catatan ? `${it.nama_satuan} (${it.catatan})` : (it.nama_satuan || '');
+      const { jumlahText, keteranganText } = getItemColumns(it, req.keperluan);
       return `
         <tr>
           <td class="c-no">${idx + 1}.</td>
           <td class="c-code">${escapeHtml(it.kode_barang)}</td>
           <td class="c-name">${escapeHtml(it.nama_barang)}</td>
-          <td class="c-qty">${escapeHtml(qty)}</td>
-          <td class="c-ket">${escapeHtml(ket)}</td>
+          <td class="c-qty">${escapeHtml(jumlahText)}</td>
+          <td class="c-ket">${escapeHtml(keteranganText)}</td>
         </tr>`;
     })
     .join('');
@@ -73,11 +94,11 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <title>Form Permintaan Barang - ${escapeHtml(req.no_request)}</title>
+  <title>Form Tanda Terima - ${escapeHtml(req.no_request)}</title>
   <style>
     @page {
-      size: A5 landscape;
-      margin: 6mm 7mm;
+      size: 210mm 148mm;
+      margin: 5mm 6mm;
     }
     * {
       box-sizing: border-box;
@@ -87,41 +108,42 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
     html, body {
       margin: 0;
       padding: 0;
+      width: 198mm;
       background: #ffffff;
       color: #000000;
       font-family: Arial, Helvetica, sans-serif;
-      font-size: 9pt;
-      line-height: 1.25;
+      font-size: 8.5pt;
+      line-height: 1.2;
     }
     .sheet {
-      width: 196mm;
-      min-height: 134mm;
+      width: 198mm;
+      ${isSinglePage ? 'height: 137mm; max-height: 137mm; overflow: hidden;' : 'min-height: 137mm;'}
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    /* === KOP ISO HEADER === */
+    /* === KOP ISO HEADER (~18mm) === */
     table.hdr {
       width: 100%;
       border-collapse: collapse;
-      border: 1.4px solid #000;
+      border: 1.3px solid #000;
       table-layout: fixed;
     }
     table.hdr td {
-      border: 1px solid #000;
-      padding: 2px 5px;
+      border: 0.9px solid #000;
+      padding: 1.5px 4px;
       vertical-align: middle;
     }
     .hdr-logo {
       width: 21%;
       text-align: center;
-      padding: 4px 6px !important;
+      padding: 3px 5px !important;
     }
     .hdr-logo img {
       max-width: 100%;
-      max-height: 44px;
+      max-height: 14mm;
       object-fit: contain;
       display: block;
       margin: 0 auto;
@@ -130,116 +152,116 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
       width: 51%;
       text-align: center;
       font-weight: 700;
-      font-size: 9.5pt;
-      letter-spacing: 0.3px;
-      height: 18px;
+      font-size: 9pt;
+      letter-spacing: 0.25px;
+      height: 4.8mm;
     }
     .hdr-title {
       text-align: center;
       font-weight: 800;
-      font-size: 13pt;
-      letter-spacing: 0.4px;
+      font-size: 12.5pt;
+      letter-spacing: 0.35px;
     }
     .hdr-meta-lbl {
       width: 13%;
-      font-size: 8pt;
+      font-size: 7.5pt;
       white-space: nowrap;
-      height: 15px;
+      height: 4.1mm;
     }
     .hdr-meta-val {
       width: 15%;
-      font-size: 8pt;
+      font-size: 7.5pt;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* === INFO PEMOHON === */
+    /* === INFO PEMOHON (~15mm) === */
     .meta-wrap {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
-      margin: 7px 2px 6px 2px;
-      font-size: 8.8pt;
+      gap: 10px;
+      margin: 2.2mm 1px 1.8mm 1px;
+      font-size: 8.3pt;
     }
     .meta-left { width: 57%; }
     .meta-right { width: 41%; }
     .meta-row {
       display: flex;
       align-items: baseline;
-      margin-bottom: 3px;
+      margin-bottom: 1mm;
     }
     .meta-lbl {
-      width: 96px;
+      width: 24mm;
       flex-shrink: 0;
     }
     .meta-colon {
-      width: 10px;
+      width: 2.5mm;
       flex-shrink: 0;
     }
     .meta-val {
       flex: 1;
       border-bottom: 0.8px solid #000;
-      min-height: 14px;
-      padding: 0 3px 1px 3px;
+      min-height: 3.8mm;
+      padding: 0 2px 0.4mm 2px;
       font-weight: 600;
     }
 
-    /* === TABEL ITEM === */
+    /* === TABEL ITEM (~70mm untuk 10 baris pas A5) === */
     table.items {
       width: 100%;
       border-collapse: collapse;
-      border: 1.4px solid #000;
+      border: 1.3px solid #000;
       table-layout: fixed;
-      margin-bottom: 6px;
+      margin-bottom: 2mm;
     }
     table.items th {
-      border: 1px solid #000;
+      border: 0.9px solid #000;
       border-bottom: 2px double #000;
-      padding: 3.5px 4px;
+      padding: 1.5mm 3px;
       text-align: center;
       font-weight: 700;
-      font-size: 8.5pt;
+      font-size: 8.2pt;
       background: #ffffff;
     }
     table.items td {
-      border: 0.9px solid #000;
-      padding: 2.5px 5px;
-      height: 19px;
-      font-size: 8.5pt;
+      border: 0.8px solid #000;
+      padding: 0.8mm 4px;
+      height: 6.1mm;
+      font-size: 8pt;
       vertical-align: middle;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .c-no { width: 6%; text-align: center; }
-    .c-code { width: 17%; text-align: center; font-size: 8pt; }
-    .c-name { width: 45%; text-align: left; }
-    .c-qty { width: 11%; text-align: center; font-weight: 700; }
-    .c-ket { width: 21%; text-align: left; }
+    .c-no { width: 5%; text-align: center; }
+    .c-code { width: 14%; text-align: center; font-size: 7.6pt; }
+    .c-name { width: 37%; text-align: left; }
+    .c-qty { width: 14%; text-align: center; font-weight: 700; }
+    .c-ket { width: 30%; text-align: left; font-size: 7.6pt; }
 
-    /* === TANDA TANGAN === */
+    /* === BLOK TANDA TANGAN (~27mm) === */
     table.sig {
       width: 100%;
       border-collapse: collapse;
-      border: 1.4px solid #000;
+      border: 1.3px solid #000;
       table-layout: fixed;
     }
     table.sig th {
-      border: 1px solid #000;
-      padding: 2.5px 4px;
+      border: 0.9px solid #000;
+      padding: 1mm 3px;
       text-align: center;
       font-weight: 600;
-      font-size: 8.5pt;
+      font-size: 8pt;
     }
     table.sig td {
-      border: 1px solid #000;
-      height: 58px;
+      border: 0.9px solid #000;
+      height: 17.5mm;
       vertical-align: bottom;
-      padding: 3px 5px;
-      font-size: 7.8pt;
+      padding: 1mm 4px;
+      font-size: 7.4pt;
     }
     .sig-foot {
       display: flex;
@@ -249,7 +271,7 @@ function buildPrintHtml({ req, noDokumen, revisi, divisi, tglDiperlukan, logoAbs
     }
     .sig-name {
       font-weight: 700;
-      font-size: 7.5pt;
+      font-size: 7.2pt;
       max-width: 55%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -389,8 +411,7 @@ export function FormPermintaanPrintModal({ req, onClose }) {
   const totalRows = Math.max(10, rawItems.length);
 
   /**
-   * Cetak / Simpan PDF persis A5 Landscape melalui iframe terisolasi
-   * (anti popup-blocker, tanpa gangguan elemen navbar/modal).
+   * Cetak / Simpan PDF PAS 1 halaman A5 Landscape (210mm x 148mm) melalui iframe terisolasi.
    */
   const handlePrintA5 = () => {
     const logoAbsUrl = `${window.location.origin}/logo-him.png`;
@@ -443,7 +464,7 @@ export function FormPermintaanPrintModal({ req, onClose }) {
       open={Boolean(req)}
       onClose={onClose}
       title="Cetak Form Tanda Terima / Permintaan Barang (A5)"
-      subtitle="Format resmi PT HANDAL INDONESIA MOTOR — ukuran kertas A5 Landscape (210 × 148 mm)."
+      subtitle="Format resmi PT HANDAL INDONESIA MOTOR — pas 1 lembar A5 Landscape (210 × 148 mm)."
       size="xl"
       footer={
         <>
@@ -499,114 +520,115 @@ export function FormPermintaanPrintModal({ req, onClose }) {
           </div>
         </div>
 
-        {/* Live Preview Proporsional A5 Landscape */}
+        {/* Live Preview Proporsional Persis A5 Landscape (210:148) */}
         <div className="overflow-x-auto pb-2">
-          <div className="mx-auto bg-white text-black border border-slate-300 shadow-md p-5 min-w-[680px] max-w-[780px] font-sans">
-            {/* Kop Header */}
-            <table className="w-full border-collapse border-[1.5px] border-black table-fixed">
-              <tbody>
-                <tr>
-                  <td rowSpan={4} className="w-[21%] border border-black p-2 text-center align-middle bg-white">
-                    <img
-                      src="/logo-him.png"
-                      alt="HIM PT Handal Indonesia Motor"
-                      className="max-h-11 max-w-full mx-auto object-contain"
-                    />
-                  </td>
-                  <td className="w-[51%] border border-black py-1 px-2 text-center font-bold text-xs tracking-wide bg-white">
-                    PT HANDAL INDONESIA MOTOR
-                  </td>
-                  <td className="w-[13%] border border-black py-0.5 px-1.5 text-[10px] bg-white">No. Dokumen</td>
-                  <td className="w-[15%] border border-black py-0.5 px-1.5 text-[10px] font-semibold truncate bg-white">{noDokumen}</td>
-                </tr>
-                <tr>
-                  <td rowSpan={3} className="border border-black py-1 px-2 text-center font-extrabold text-base tracking-wide bg-white">
-                    FORM PERMINTAAN BARANG
-                  </td>
-                  <td className="border border-black py-0.5 px-1.5 text-[10px] bg-white">Revisi</td>
-                  <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white">{revisi}</td>
-                </tr>
-                <tr>
-                  <td className="border border-black py-0.5 px-1.5 text-[10px] bg-white">Tanggal</td>
-                  <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white">{formatDateDash(req.tanggal)}</td>
-                </tr>
-                <tr>
-                  <td className="border border-black py-0.5 px-1.5 text-[10px] bg-white">Halaman</td>
-                  <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white">1 dari 1</td>
-                </tr>
-              </tbody>
-            </table>
+          <div className="mx-auto bg-white text-black border border-slate-300 shadow-md p-4 w-[740px] min-h-[521px] flex flex-col justify-between font-sans">
+            <div>
+              {/* Kop Header */}
+              <table className="w-full border-collapse border-[1.5px] border-black table-fixed">
+                <tbody>
+                  <tr style={{ background: '#ffffff' }}>
+                    <td rowSpan={4} className="w-[21%] border border-black p-1.5 text-center align-middle bg-white">
+                      <img
+                        src="/logo-him.png"
+                        alt="HIM PT Handal Indonesia Motor"
+                        className="max-h-11 max-w-full mx-auto object-contain"
+                      />
+                    </td>
+                    <td className="w-[51%] border border-black py-0.5 px-2 text-center font-bold text-xs tracking-wide bg-white text-black">
+                      PT HANDAL INDONESIA MOTOR
+                    </td>
+                    <td className="w-[13%] border border-black py-0.5 px-1.5 text-[10px] bg-white text-black">No. Dokumen</td>
+                    <td className="w-[15%] border border-black py-0.5 px-1.5 text-[10px] font-semibold truncate bg-white text-black">{noDokumen}</td>
+                  </tr>
+                  <tr style={{ background: '#ffffff' }}>
+                    <td rowSpan={3} className="border border-black py-1 px-2 text-center font-extrabold text-base tracking-wide bg-white text-black">
+                      FORM PERMINTAAN BARANG
+                    </td>
+                    <td className="border border-black py-0.5 px-1.5 text-[10px] bg-white text-black">Revisi</td>
+                    <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white text-black">{revisi}</td>
+                  </tr>
+                  <tr style={{ background: '#ffffff' }}>
+                    <td className="border border-black py-0.5 px-1.5 text-[10px] bg-white text-black">Tanggal</td>
+                    <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white text-black">{formatDateDash(req.tanggal)}</td>
+                  </tr>
+                  <tr style={{ background: '#ffffff' }}>
+                    <td className="border border-black py-0.5 px-1.5 text-[10px] bg-white text-black">Halaman</td>
+                    <td className="border border-black py-0.5 px-1.5 text-[10px] font-semibold bg-white text-black">1 dari 1</td>
+                  </tr>
+                </tbody>
+              </table>
 
-            {/* Identitas Pemohon */}
-            <div className="flex justify-between gap-4 my-2.5 px-0.5 text-[11px]">
-              <div className="w-[57%] space-y-1">
-                <div className="flex items-baseline">
-                  <span className="w-24 shrink-0">Nama Pemohon</span>
-                  <span className="w-3 shrink-0">:</span>
-                  <span className="flex-1 border-b border-black px-1 font-semibold">{req.nama_pemohon}</span>
+              {/* Identitas Pemohon */}
+              <div className="flex justify-between gap-4 my-2 px-0.5 text-[11px]">
+                <div className="w-[57%] space-y-0.5">
+                  <div className="flex items-baseline">
+                    <span className="w-24 shrink-0">Nama Pemohon</span>
+                    <span className="w-3 shrink-0">:</span>
+                    <span className="flex-1 border-b border-black px-1 font-semibold">{req.nama_pemohon}</span>
+                  </div>
+                  <div className="flex items-baseline">
+                    <span className="w-24 shrink-0">Departemen</span>
+                    <span className="w-3 shrink-0">:</span>
+                    <span className="flex-1 border-b border-black px-1 font-semibold">{req.nama_departemen}</span>
+                  </div>
+                  <div className="flex items-baseline">
+                    <span className="w-24 shrink-0">Divisi</span>
+                    <span className="w-3 shrink-0">:</span>
+                    <span className="flex-1 border-b border-black px-1 font-semibold min-h-[15px]">{divisi}</span>
+                  </div>
                 </div>
-                <div className="flex items-baseline">
-                  <span className="w-24 shrink-0">Departemen</span>
-                  <span className="w-3 shrink-0">:</span>
-                  <span className="flex-1 border-b border-black px-1 font-semibold">{req.nama_departemen}</span>
-                </div>
-                <div className="flex items-baseline">
-                  <span className="w-24 shrink-0">Divisi</span>
-                  <span className="w-3 shrink-0">:</span>
-                  <span className="flex-1 border-b border-black px-1 font-semibold min-h-[16px]">{divisi}</span>
+                <div className="w-[41%] space-y-0.5">
+                  <div className="flex items-baseline">
+                    <span className="w-24 shrink-0">Tgl Permohonan</span>
+                    <span className="w-3 shrink-0">:</span>
+                    <span className="flex-1 border-b border-black px-1 font-semibold">{formatDateDash(req.tanggal)}</span>
+                  </div>
+                  <div className="flex items-baseline">
+                    <span className="w-24 shrink-0">Tgl Diperlukan</span>
+                    <span className="w-3 shrink-0">:</span>
+                    <span className="flex-1 border-b border-black px-1 font-semibold min-h-[15px]">{formatDateDash(tglDiperlukan)}</span>
+                  </div>
                 </div>
               </div>
-              <div className="w-[41%] space-y-1">
-                <div className="flex items-baseline">
-                  <span className="w-24 shrink-0">Tgl Permohonan</span>
-                  <span className="w-3 shrink-0">:</span>
-                  <span className="flex-1 border-b border-black px-1 font-semibold">{formatDateDash(req.tanggal)}</span>
-                </div>
-                <div className="flex items-baseline">
-                  <span className="w-24 shrink-0">Tgl Diperlukan</span>
-                  <span className="w-3 shrink-0">:</span>
-                  <span className="flex-1 border-b border-black px-1 font-semibold min-h-[16px]">{formatDateDash(tglDiperlukan)}</span>
-                </div>
-              </div>
+
+              {/* Tabel Item (Jumlah + Satuan | Keterangan = Keperluan/Alasan) */}
+              <table className="w-full border-collapse border-[1.5px] border-black table-fixed mb-2 text-[11px]">
+                <thead>
+                  <tr style={{ background: '#ffffff' }}>
+                    <th className="w-[5%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">No.</th>
+                    <th className="w-[14%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">Kode Barang</th>
+                    <th className="w-[37%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">Nama Barang</th>
+                    <th className="w-[14%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">Jumlah</th>
+                    <th className="w-[30%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from({ length: totalRows }).map((_, idx) => {
+                    const it = rawItems[idx];
+                    const cols = it ? getItemColumns(it, req.keperluan) : { jumlahText: '', keteranganText: '' };
+                    return (
+                      <tr key={idx} style={{ background: '#ffffff' }}>
+                        <td className="border border-black py-0.5 px-1 text-center h-[23px] text-black">{it ? `${idx + 1}.` : ''}</td>
+                        <td className="border border-black py-0.5 px-1 text-center h-[23px] text-[10px] text-black">{it?.kode_barang || ''}</td>
+                        <td className="border border-black py-0.5 px-1.5 text-left h-[23px] truncate text-black">{it?.nama_barang || ''}</td>
+                        <td className="border border-black py-0.5 px-1 text-center h-[23px] font-bold text-black">{cols.jumlahText}</td>
+                        <td className="border border-black py-0.5 px-1.5 text-left h-[23px] truncate text-[10px] text-black">{cols.keteranganText}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-
-            {/* Tabel Item */}
-            <table className="w-full border-collapse border-[1.5px] border-black table-fixed mb-2.5 text-[11px]">
-              <thead>
-                <tr style={{ background: '#ffffff' }}>
-                  <th className="w-[6%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">No.</th>
-                  <th className="w-[17%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">Kode Barang</th>
-                  <th className="w-[45%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">Nama Barang</th>
-                  <th className="w-[11%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">Jumlah</th>
-                  <th className="w-[21%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">Keterangan</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: totalRows }).map((_, idx) => {
-                  const it = rawItems[idx];
-                  const qty = it ? (Number(it.qty_disetujui || 0) > 0 ? it.qty_disetujui : it.qty_diminta) : '';
-                  const ket = it ? (it.catatan ? `${it.nama_satuan} (${it.catatan})` : (it.nama_satuan || '')) : '';
-                  return (
-                    <tr key={idx} style={{ background: '#ffffff' }}>
-                      <td className="border border-black py-0.5 px-1.5 text-center h-6 text-black">{it ? `${idx + 1}.` : ''}</td>
-                      <td className="border border-black py-0.5 px-1.5 text-center h-6 text-[10px] text-black">{it?.kode_barang || ''}</td>
-                      <td className="border border-black py-0.5 px-1.5 text-left h-6 truncate text-black">{it?.nama_barang || ''}</td>
-                      <td className="border border-black py-0.5 px-1.5 text-center h-6 font-bold text-black">{qty}</td>
-                      <td className="border border-black py-0.5 px-1.5 text-left h-6 truncate text-black">{ket}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
 
             {/* Blok Tanda Tangan */}
             <table className="w-full border-collapse border-[1.5px] border-black table-fixed text-[11px]">
               <thead>
                 <tr style={{ background: '#ffffff' }}>
-                  <th rowSpan={2} className="w-[20%] border border-black py-1 text-center font-semibold text-black normal-case">Pemohon</th>
-                  <th rowSpan={2} className="w-[20%] border border-black py-1 text-center font-semibold text-black normal-case">Ka. Dept Ybs</th>
+                  <th rowSpan={2} className="w-[20%] border border-black py-0.5 text-center font-semibold text-black normal-case">Pemohon</th>
+                  <th rowSpan={2} className="w-[20%] border border-black py-0.5 text-center font-semibold text-black normal-case">Ka. Dept Ybs</th>
                   <th colSpan={2} className="w-[40%] border border-black py-0.5 text-center font-semibold text-black normal-case">GA Dept</th>
-                  <th rowSpan={2} className="w-[20%] border border-black py-1 text-center font-semibold text-black normal-case">Diterima</th>
+                  <th rowSpan={2} className="w-[20%] border border-black py-0.5 text-center font-semibold text-black normal-case">Diterima</th>
                 </tr>
                 <tr style={{ background: '#ffffff' }}>
                   <th className="w-[20%] border border-black py-0.5 text-center font-semibold text-black normal-case">Diproses</th>
@@ -637,7 +659,7 @@ export function FormPermintaanPrintModal({ req, onClose }) {
 
         <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-          Tips cetak: Pada jendela print browser, pastikan pilihan <b>Paper size: A5</b> & <b>Layout: Landscape</b> (sudah diatur otomatis lewat CSS <code>@page</code>).
+          Ukuran cetak sudah dikunci presisi ke <b>A5 Landscape (210 × 148 mm)</b> — pastikan pengaturan printer/PDF memilih <b>Scale: 100% / Default</b>.
         </p>
       </div>
     </Modal>
