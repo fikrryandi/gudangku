@@ -191,14 +191,14 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-white via-blue-50/40 to-indigo-50/35 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/25 no-print">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Laporan & Kartu Stok</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Laporan & Kartu Stok</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Analisis pergerakan stok, pemakaian departemen/kategori, dan export ke Excel, CSV, atau PDF cetak.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 shrink-0">
           <button type="button" onClick={loadTab} className="btn-secondary btn-sm">
             <RefreshCw className="w-4 h-4" /> Muat Ulang
           </button>

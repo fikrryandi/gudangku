@@ -16,7 +16,10 @@ import { EmptyState, ErrorState, Pagination, SkeletonTable } from '../components
 const STATUS_OPTIONS = ['ALL', 'Menunggu', 'Disetujui', 'Disetujui Sebagian', 'Diserahkan', 'Ditolak', 'Dibatalkan'];
 
 export function RequestsPage() {
-  const { user, master, settings, pageParams, navigate, refreshNotifications } = useApp();
+  const {
+    user, master, settings, pageParams, navigate,
+    refreshNotifications, liveTick, liveEnabled, triggerLiveRefreshNow
+  } = useApp();
   const toast = useToast();
 
   const isAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN_GA';
@@ -52,9 +55,11 @@ export function RequestsPage() {
   // BAST Print Modal
   const [bastReq, setBastReq] = useState(null);
 
-  const loadRequests = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const loadRequests = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
       const res = await apiPost('list_requests', {
         status: statusFilter,
@@ -64,15 +69,22 @@ export function RequestsPage() {
       });
       setRequests(res.data || []);
     } catch (err) {
-      setError(err.message || 'Gagal memuat daftar permintaan.');
+      if (!silent) setError(err.message || 'Gagal memuat daftar permintaan.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [statusFilter, deptFilter, startDate, endDate]);
 
   useEffect(() => {
-    loadRequests();
+    loadRequests(false);
   }, [loadRequests]);
+
+  // Sinkronisasi LIVE daftar permintaan secara otomatis
+  useEffect(() => {
+    if (liveTick > 0 && !selectedReq && !deliverReq) {
+      loadRequests(true);
+    }
+  }, [liveTick, selectedReq, deliverReq, loadRequests]);
 
   useEffect(() => {
     if (pageParams?.statusFilter) setStatusFilter(pageParams.statusFilter);
@@ -154,7 +166,7 @@ export function RequestsPage() {
       toast.success(`Permintaan ${deliverReq.no_request} berhasil ditandai Diserahkan & stok otomatis berkurang!`);
       setDeliverReq(null);
       setSelectedReq(null);
-      await Promise.all([loadRequests(), refreshNotifications()]);
+      await Promise.all([loadRequests(true), triggerLiveRefreshNow()]);
     } catch (err) {
       toast.error(err.message || 'Gagal memproses penyerahan.');
     } finally {
@@ -235,18 +247,25 @@ export function RequestsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-amber-50/40 to-indigo-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/20">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {isAdmin ? 'Manajemen Permintaan Barang' : 'Permintaan Barang Saya'}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              {isAdmin ? 'Manajemen Permintaan Barang' : 'Permintaan Barang Saya'}
+            </h1>
+            {liveEnabled && (
+              <span className="live-pill">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live + Suara
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             {isAdmin
               ? 'Tinjau, setujui (penuh/sebagian), tolak, serahkan barang, dan cetak Berita Acara Serah Terima.'
               : 'Pantau status dan riwayat pengajuan barang Anda secara real-time.'}
           </p>
         </div>
-        <button type="button" onClick={() => navigate('catalog')} className="btn-primary self-start sm:self-auto">
+        <button type="button" onClick={() => navigate('catalog')} className="btn-primary self-start sm:self-auto shrink-0">
           <Plus className="w-4 h-4" /> Buat Permintaan Baru
         </button>
       </div>

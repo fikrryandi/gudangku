@@ -15,7 +15,7 @@ import { Modal } from '../components/ui/Modal';
 
 export function CatalogPage() {
   const {
-    user, master, pageParams, navigate,
+    user, master, pageParams, navigate, liveTick, liveEnabled,
     cart, cartCount, addToCart, updateCartItem, removeFromCart, clearCart, refreshNotifications
   } = useApp();
   const toast = useToast();
@@ -32,22 +32,29 @@ export function CatalogPage() {
 
   const debouncedSearch = useDebounce(search, 220);
 
-  const loadCatalog = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const loadCatalog = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
       const res = await apiPost('list_items', { status: 'Aktif' });
       setItems(res.data || []);
     } catch (err) {
-      setError(err.message || 'Gagal memuat katalog barang.');
+      if (!silent) setError(err.message || 'Gagal memuat katalog barang.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadCatalog();
+    loadCatalog(false);
   }, [loadCatalog]);
+
+  // Sinkronisasi ketersediaan stok katalog secara live
+  useEffect(() => {
+    if (liveTick > 0) loadCatalog(true);
+  }, [liveTick, loadCatalog]);
 
   useEffect(() => {
     if (pageParams?.openCart) setCartOpen(true);
@@ -107,23 +114,30 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Header Bersih & Modern */}
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-indigo-50/35 to-fuchsia-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Katalog Barang Gudang GA</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Katalog Barang Gudang GA</h1>
+            {liveEnabled && (
+              <span className="live-pill">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Stok Live
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Pilih barang yang dibutuhkan ke keranjang lalu ajukan permintaan dalam 1 formulir.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="btn-primary relative self-start sm:self-auto"
+          className="btn-primary relative self-start sm:self-auto shrink-0"
         >
           <ShoppingCart className="w-4 h-4" />
           Keranjang Permintaan
           {cartCount > 0 && (
-            <span className="ml-1 px-2 py-0.5 rounded-full bg-white text-brand-700 text-xs font-extrabold">
+            <span className="ml-1 px-2 py-0.5 rounded-full bg-white text-indigo-700 text-xs font-extrabold">
               {cartCount}
             </span>
           )}

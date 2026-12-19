@@ -10,7 +10,7 @@ import { Modal } from '../components/ui/Modal';
 import { EmptyState, ErrorState, Pagination, SkeletonTable } from '../components/ui/CommonUI';
 
 export function StockInPage() {
-  const { master, pageParams } = useApp();
+  const { master, pageParams, liveTick, liveEnabled, triggerLiveRefreshNow } = useApp();
   const toast = useToast();
 
   const [history, setHistory] = useState([]);
@@ -34,9 +34,11 @@ export function StockInPage() {
   const [buktiUpload, setBuktiUpload] = useState(null);
   const [lines, setLines] = useState([{ item_id: '', qty: 1, harga_satuan: '' }]);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
       const [histRes, itemRes] = await Promise.all([
         apiPost('list_stock_in', { start_date: startDate, end_date: endDate }),
@@ -45,15 +47,22 @@ export function StockInPage() {
       setHistory(histRes.data || []);
       setItems(itemRes.data || []);
     } catch (err) {
-      setError(err.message || 'Gagal memuat riwayat barang masuk.');
+      if (!silent) setError(err.message || 'Gagal memuat riwayat barang masuk.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [startDate, endDate]);
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, [loadData]);
+
+  // Sinkronisasi LIVE Barang Masuk otomatis
+  useEffect(() => {
+    if (liveTick > 0 && !formOpen) {
+      loadData(true);
+    }
+  }, [liveTick, formOpen, loadData]);
 
   useEffect(() => {
     if (pageParams?.openForm) {
@@ -123,7 +132,8 @@ export function StockInPage() {
       setNoDokumen('');
       setKeterangan('');
       setBuktiUpload(null);
-      loadData();
+      loadData(true);
+      triggerLiveRefreshNow();
     } catch (err) {
       toast.error(err.message || 'Gagal mencatat barang masuk.');
     } finally {
@@ -144,14 +154,21 @@ export function StockInPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-emerald-50/40 to-teal-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/25">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Masuk (Restock)</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Catat penerimaan barang dari supplier (mendukung multi-item). Stok bertambah otomatis.
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Masuk (Restock)</h1>
+            {liveEnabled && (
+              <span className="live-pill">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live Realtime
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Catat penerimaan barang dari supplier (multi-item). Stok & riwayat diperbarui secara real-time.
           </p>
         </div>
-        <button type="button" onClick={() => setFormOpen(true)} className="btn-primary self-start sm:self-auto">
+        <button type="button" onClick={() => setFormOpen(true)} className="btn-success self-start sm:self-auto shrink-0">
           <Plus className="w-4 h-4" /> Catat Barang Masuk
         </button>
       </div>

@@ -62,9 +62,9 @@ export function ProfilePage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Profil Saya</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Kelola informasi pribadi, foto profil, dan keamanan kata sandi Anda.</p>
+      <div className="card p-5 bg-gradient-to-r from-white via-indigo-50/40 to-sky-50/35 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/25">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Profil Saya</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Kelola informasi pribadi, foto profil, dan keamanan kata sandi Anda.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

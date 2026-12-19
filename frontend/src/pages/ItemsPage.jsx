@@ -33,7 +33,7 @@ const EMPTY_ITEM = {
 };
 
 export function ItemsPage() {
-  const { master, settings, pageParams, refreshMaster } = useApp();
+  const { master, settings, pageParams, refreshMaster, liveTick, liveEnabled } = useApp();
   const toast = useToast();
 
   const [items, setItems] = useState([]);
@@ -72,22 +72,31 @@ export function ItemsPage() {
   const [qrItem, setQrItem] = useState(null);
   const [qrDataUrl, setQrDataUrl] = useState('');
 
-  const loadItems = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const loadItems = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
       const res = await apiPost('list_items', { status: 'ALL' });
       setItems(res.data || []);
     } catch (err) {
-      setError(err.message || 'Gagal memuat daftar barang.');
+      if (!silent) setError(err.message || 'Gagal memuat daftar barang.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadItems();
+    loadItems(false);
   }, [loadItems]);
+
+  // Sinkronisasi LIVE stok barang otomatis
+  useEffect(() => {
+    if (liveTick > 0 && !formOpen && !importOpen) {
+      loadItems(true);
+    }
+  }, [liveTick, formOpen, importOpen, loadItems]);
 
   useEffect(() => {
     if (pageParams?.initialSearch) setSearch(pageParams.initialSearch);
@@ -275,15 +284,22 @@ export function ItemsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* Header Bersih & Modern */}
+      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-white via-sky-50/40 to-indigo-50/35 dark:from-slate-900 dark:via-slate-900 dark:to-sky-950/25">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Barang</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Barang</h1>
+            {liveEnabled && (
+              <span className="live-pill">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Stok Live
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Kelola katalog inventaris gudang GA, foto produk, batas stok minimum, dan label QR rak.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button type="button" onClick={() => setImportOpen(true)} className="btn-secondary btn-sm">
             <Upload className="w-4 h-4" /> Import Excel/CSV
           </button>

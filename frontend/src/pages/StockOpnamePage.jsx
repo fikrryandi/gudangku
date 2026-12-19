@@ -109,14 +109,14 @@ export function StockOpnamePage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-cyan-50/40 to-teal-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-cyan-950/25">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Stock Opname & Penyesuaian</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Stock Opname & Penyesuaian</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Cocokkan stok fisik gudang dengan stok sistem. Selisih dihitung otomatis dan tercatat di Audit Log.
           </p>
         </div>
-        <button type="button" onClick={() => setFormOpen(true)} className="btn-primary self-start sm:self-auto">
+        <button type="button" onClick={() => setFormOpen(true)} className="btn-primary self-start sm:self-auto shrink-0">
           <Plus className="w-4 h-4" /> Input Stock Opname
         </button>
       </div>

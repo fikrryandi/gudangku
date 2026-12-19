@@ -33,27 +33,37 @@ import { ItemPhoto } from '../components/ui/ItemPhoto';
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, PointElement, LineElement, Tooltip, Legend, Filler);
 
 export function DashboardPage() {
-  const { user, theme, navigate, addToCart } = useApp();
+  const { user, theme, navigate, addToCart, liveTick, liveEnabled } = useApp();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const loadDashboard = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
       const res = await apiPost('dashboard');
       setData(res.data);
+      if (silent) setError('');
     } catch (err) {
-      setError(err.message || 'Gagal memuat data dashboard.');
+      if (!silent) setError(err.message || 'Gagal memuat data dashboard.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadDashboard();
+    loadDashboard(false);
   }, [loadDashboard]);
+
+  // Sinkronisasi LIVE otomatis tanpa flicker loading
+  useEffect(() => {
+    if (liveTick > 0) {
+      loadDashboard(true);
+    }
+  }, [liveTick, loadDashboard]);
 
   if (loading) {
     return (
@@ -381,42 +391,50 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner Estetik Berwarna */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-7 bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-600 text-white shadow-lg shadow-indigo-500/20">
-        <div className="absolute -top-20 -right-16 w-72 h-72 rounded-full bg-fuchsia-400/25 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none" />
+      {/* Welcome Banner Estetik Bersih & Modern */}
+      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 dark:from-indigo-950 dark:via-slate-900 dark:to-violet-950 text-white shadow-elevated border border-indigo-500/20">
+        <div className="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-indigo-500/25 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-sky-400/20 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Sistem Manajemen Inventaris Real-Time
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">
-              Selamat Datang, {user?.nama_lengkap}
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-indigo-100">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Panel {user?.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin GA'}
+              </span>
+              {liveEnabled && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-bold text-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  Live Update Aktif
+                </span>
+              )}
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2.5">
+              Halo, {user?.nama_lengkap}
             </h1>
-            <p className="text-sm text-indigo-100/95 mt-1">
-              Pantau stok kritis, setujui permintaan karyawan, dan kendalikan arus keluar-masuk gudang GA.
+            <p className="text-sm text-indigo-200/90 mt-1">
+              Pantau stok kritis, proses permintaan karyawan, dan kendalikan keluar-masuk gudang secara real-time.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={loadDashboard}
-              className="btn btn-sm bg-white/15 hover:bg-white/25 text-white border border-white/25"
+              onClick={() => loadDashboard(false)}
+              className="btn btn-sm bg-white/10 hover:bg-white/20 text-white border border-white/15"
             >
               <RefreshCw className="w-4 h-4" /> Segarkan
             </button>
             <button
               type="button"
               onClick={() => navigate('stock_in', { openForm: true })}
-              className="btn btn-sm bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold shadow-md"
+              className="btn btn-sm bg-emerald-500 hover:bg-emerald-400 text-white font-bold shadow-sm"
             >
               <ArrowDownToLine className="w-4 h-4" /> Barang Masuk
             </button>
             <button
               type="button"
               onClick={() => navigate('stock_out', { openForm: true })}
-              className="btn btn-sm bg-white text-indigo-700 hover:bg-indigo-50 font-bold shadow-md"
+              className="btn btn-sm bg-white text-slate-900 hover:bg-indigo-50 font-bold shadow-sm"
             >
               <ArrowUpFromLine className="w-4 h-4" /> Barang Keluar
             </button>

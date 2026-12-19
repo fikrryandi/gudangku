@@ -10,7 +10,7 @@ import { Modal } from '../components/ui/Modal';
 import { EmptyState, ErrorState, Pagination, SkeletonTable } from '../components/ui/CommonUI';
 
 export function StockOutPage() {
-  const { master, pageParams } = useApp();
+  const { master, pageParams, liveTick, liveEnabled, triggerLiveRefreshNow } = useApp();
   const toast = useToast();
 
   const [history, setHistory] = useState([]);
@@ -34,9 +34,11 @@ export function StockOutPage() {
   const [buktiUpload, setBuktiUpload] = useState(null);
   const [lines, setLines] = useState([{ item_id: '', qty: 1 }]);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
       const [histRes, itemRes] = await Promise.all([
         apiPost('list_stock_out', { start_date: startDate, end_date: endDate, departemen_id: deptFilter }),
@@ -45,15 +47,22 @@ export function StockOutPage() {
       setHistory(histRes.data || []);
       setItems(itemRes.data || []);
     } catch (err) {
-      setError(err.message || 'Gagal memuat riwayat barang keluar.');
+      if (!silent) setError(err.message || 'Gagal memuat riwayat barang keluar.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [startDate, endDate, deptFilter]);
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, [loadData]);
+
+  // Sinkronisasi LIVE Barang Keluar otomatis
+  useEffect(() => {
+    if (liveTick > 0 && !formOpen) {
+      loadData(true);
+    }
+  }, [liveTick, formOpen, loadData]);
 
   useEffect(() => {
     if (pageParams?.openForm) setFormOpen(true);
@@ -117,7 +126,8 @@ export function StockOutPage() {
       setPenerima('');
       setKeterangan('');
       setBuktiUpload(null);
-      loadData();
+      loadData(true);
+      triggerLiveRefreshNow();
     } catch (err) {
       toast.error(err.message || 'Gagal mencatat barang keluar.');
     } finally {
@@ -138,14 +148,21 @@ export function StockOutPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/40 to-pink-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/25">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Keluar</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Catat pengeluaran barang langsung (tanpa permintaan) dan pantau pengeluaran otomatis dari permintaan diserahkan.
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Keluar</h1>
+            {liveEnabled && (
+              <span className="live-pill">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live Realtime
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Catat pengeluaran langsung dan pantau serah terima permintaan secara real-time dengan peringatan stok otomatis.
           </p>
         </div>
-        <button type="button" onClick={() => setFormOpen(true)} className="btn-primary self-start sm:self-auto">
+        <button type="button" onClick={() => setFormOpen(true)} className="btn-primary self-start sm:self-auto shrink-0">
           <Plus className="w-4 h-4" /> Catat Barang Keluar Langsung
         </button>
       </div>

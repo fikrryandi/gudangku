@@ -66,9 +66,9 @@ export function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Pengaturan Sistem</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+      <div className="card p-5 bg-gradient-to-r from-white via-indigo-50/40 to-slate-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/25">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Pengaturan Sistem</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
           Konfigurasi identitas perusahaan, format penomoran transaksi, batas stok default, dan keamanan sesi.
         </p>
       </div>

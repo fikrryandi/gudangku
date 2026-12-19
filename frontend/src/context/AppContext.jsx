@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   apiPost,
   clearSession,
@@ -11,10 +11,20 @@ import {
   updateStoredUser
 } from '../services/api';
 import { useToast } from './ToastContext';
+import {
+  initAudioUnlock,
+  playLowStockSound,
+  playNewRequestSound,
+  playSoftPing,
+  showBrowserNotification
+} from '../utils/sound';
 
 const AppContext = createContext(null);
 const THEME_KEY = 'inv_ga_theme';
 const CART_KEY = 'inv_ga_cart';
+const SOUND_KEY = 'inv_ga_sound_enabled';
+const LIVE_KEY = 'inv_ga_live_enabled';
+const LIVE_INTERVAL_MS = 12000; // Sinkronisasi realtime tiap 12 detik saat tab aktif
 
 export function AppProvider({ children }) {
   const toast = useToast();
@@ -30,8 +40,35 @@ export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'light';
   });
+
+  // Pengaturan Live Realtime & Suara Notifikasi
+  const [liveEnabled, setLiveEnabled] = useState(() => localStorage.getItem(LIVE_KEY) !== '0');
+  const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem(SOUND_KEY) !== '0');
+  const [liveTick, setLiveTick] = useState(0);
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [lowStockSummary, setLowStockSummary] = useState({ count: 0, items: [] });
+
+  // Refs untuk mendeteksi item/notifikasi BARU secara akurat tanpa duplikasi bunyi
+  const seenNotifIdsRef = useRef(new Set());
+  const notifInitializedRef = useRef(false);
+  const seenLowStockIdsRef = useRef(new Set());
+  const lowStockInitializedRef = useRef(false);
+  const soundEnabledRef = useRef(soundEnabled);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+    localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0');
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    localStorage.setItem(LIVE_KEY, liveEnabled ? '1' : '0');
+  }, [liveEnabled]);
+
+  useEffect(() => {
+    initAudioUnlock();
+  }, []);
 
   // Cache data master di memori frontend
   const [master, setMaster] = useState({
@@ -46,7 +83,7 @@ export function AppProvider({ children }) {
   // Notifikasi in-app
   const [notifications, setNotifications] = useState([]);
 
-  // Keranjang permintaan barang (persisted di localStorage)
+  // Keranjang permintaan barang
   const [cart, setCart] = useState(() => {
     try {
       const saved = localStorage.getItem(CART_KEY);
@@ -56,7 +93,6 @@ export function AppProvider({ children }) {
     }
   });
 
-  // Navigasi halaman aktif & parameter lintas halaman (misal tombol Restock dari Dashboard)
   const [activePage, setActivePage] = useState('dashboard');
   const [pageParams, setPageParams] = useState({});
 
@@ -66,14 +102,10 @@ export function AppProvider({ children }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Sinkronisasi kelas dark mode ke <html>
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    if (theme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
@@ -81,17 +113,40 @@ export function AppProvider({ children }) {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  // Sinkronisasi keranjang ke localStorage
+  const toggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        playSoftPing();
+        toast.success('Suara notifikasi diaktifkan.');
+      } else {
+        toast.info('Suara notifikasi dibisukan.');
+      }
+      return next;
+    });
+  }, [toast]);
+
+  const toggleLive = useCallback(() => {
+    setLiveEnabled((prev) => {
+      const next = !prev;
+      toast.info(next ? 'Mode Live Realtime aktif (update otomatis).' : 'Mode Live Realtime dijeda.');
+      return next;
+    });
+  }, [toast]);
+
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
   }, [cart]);
 
-  // Handler auto-logout saat sesi kadaluarsa di backend
   useEffect(() => {
     setUnauthorizedHandler((msg) => {
       setUser(null);
       setMasterLoaded(false);
       setNotifications([]);
+      notifInitializedRef.current = false;
+      seenNotifIdsRef.current.clear();
+      lowStockInitializedRef.current = false;
+      seenLowStockIdsRef.current.clear();
       toast.warning(msg || 'Sesi berakhir. Silakan login kembali.');
     });
   }, [toast]);
@@ -107,15 +162,97 @@ export function AppProvider({ children }) {
     }
   }, []);
 
-  const refreshNotifications = useCallback(async () => {
+  /**
+   * Memuat notifikasi dan otomatis membunyikan suara + toast + browser notification
+   * bila muncul permintaan baru, peringatan stok menipis, atau update status.
+   */
+  const refreshNotifications = useCallback(async (isLivePoll = false) => {
     if (!getStoredToken()) return;
     try {
-      const res = await apiPost('list_notifications');
-      setNotifications(res.data || []);
+      const res = await apiPost('list_notifications', {}, { timeoutMs: 25000 });
+      const list = res.data || [];
+      setNotifications(list);
+
+      if (!notifInitializedRef.current) {
+        list.forEach((n) => seenNotifIdsRef.current.add(n.id));
+        notifInitializedRef.current = true;
+        return;
+      }
+
+      const freshUnread = list.filter((n) => !n.is_read && !seenNotifIdsRef.current.has(n.id));
+      if (freshUnread.length > 0) {
+        freshUnread.forEach((n) => seenNotifIdsRef.current.add(n.id));
+
+        const hasNewRequest = freshUnread.some((n) => /permintaan baru/i.test(n.judul || ''));
+        const hasLowStock = freshUnread.some((n) => /stok menipis|stok habis/i.test(n.judul || ''));
+
+        if (soundEnabledRef.current) {
+          if (hasNewRequest) playNewRequestSound();
+          else if (hasLowStock) playLowStockSound();
+          else playSoftPing();
+        }
+
+        // Tampilkan toast & notifikasi desktop untuk maksimal 2 notifikasi terbaru
+        freshUnread.slice(0, 2).forEach((n) => {
+          if (/stok menipis|stok habis/i.test(n.judul || '')) {
+            toast.warning(`${n.judul}: ${n.pesan}`);
+          } else if (/permintaan baru/i.test(n.judul || '')) {
+            toast.info(`🔔 ${n.judul} — ${n.pesan}`);
+          } else {
+            toast.success(`${n.judul} — ${n.pesan}`);
+          }
+          showBrowserNotification(n.judul, n.pesan);
+        });
+      }
+
+      if (isLivePoll) {
+        setLastSyncedAt(new Date());
+      }
     } catch {
-      // Abaikan kegagalan background polling
+      // Abaikan kegagalan polling latar belakang
     }
-  }, []);
+  }, [toast]);
+
+  /**
+   * Memeriksa kondisi stok menipis/habis secara realtime untuk Admin GA & Super Admin.
+   */
+  const checkLowStockLive = useCallback(async (isLivePoll = false) => {
+    if (!getStoredToken()) return;
+    const currentUser = getStoredUser();
+    if (!currentUser || currentUser.role === 'PEMOHON') return;
+
+    try {
+      const res = await apiPost('list_items', { status: 'Aktif' }, { timeoutMs: 25000 });
+      const allItems = res.data || [];
+      const critical = allItems.filter((it) => it.stock_status === 'Menipis' || it.stock_status === 'Habis');
+      setLowStockSummary({ count: critical.length, items: critical });
+
+      if (!lowStockInitializedRef.current) {
+        critical.forEach((it) => seenLowStockIdsRef.current.add(`${it.id}:${it.stok_saat_ini}`));
+        lowStockInitializedRef.current = true;
+        // Saat pertama kali masuk, beri 1 toast pengingat halus jika ada barang menipis/habis
+        if (critical.length > 0 && !isLivePoll) {
+          const sampleNames = critical.slice(0, 2).map((i) => `${i.nama_barang} (${i.stok_saat_ini})`).join(', ');
+          toast.warning(`Perhatian: ${critical.length} barang stok menipis/habis (${sampleNames}${critical.length > 2 ? ', dll.' : ''}).`);
+        }
+        return;
+      }
+
+      // Deteksi barang baru yang turun ke kondisi menipis/habis
+      const newlyCritical = critical.filter((it) => !seenLowStockIdsRef.current.has(`${it.id}:${it.stok_saat_ini}`));
+      if (newlyCritical.length > 0) {
+        newlyCritical.forEach((it) => seenLowStockIdsRef.current.add(`${it.id}:${it.stok_saat_ini}`));
+        if (soundEnabledRef.current) {
+          playLowStockSound();
+        }
+        const names = newlyCritical.slice(0, 2).map((i) => `${i.nama_barang} (sisa ${i.stok_saat_ini})`).join(', ');
+        toast.warning(`⚠️ Stok Menipis! ${names}`);
+        showBrowserNotification('Peringatan Stok Menipis', `${names} perlu segera di-restock.`);
+      }
+    } catch {
+      // Abaikan error polling latar belakang
+    }
+  }, [toast]);
 
   // Verifikasi token tersimpan saat aplikasi pertama dibuka
   useEffect(() => {
@@ -135,7 +272,8 @@ export function AppProvider({ children }) {
           setSettings(res.data.settings);
           updateStoredSettings(res.data.settings);
         }
-        await Promise.all([refreshMaster(), refreshNotifications()]);
+        setLastSyncedAt(new Date());
+        await Promise.all([refreshMaster(), refreshNotifications(false), checkLowStockLive(false)]);
       } catch {
         if (!mounted) return;
         clearSession();
@@ -145,13 +283,54 @@ export function AppProvider({ children }) {
       }
     })();
     return () => { mounted = false; };
-  }, [refreshMaster, refreshNotifications]);
+  }, [refreshMaster, refreshNotifications, checkLowStockLive]);
 
-  // Login
+  // Mesin Live Polling Realtime (otomatis jeda saat tab tidak aktif)
+  useEffect(() => {
+    if (!user || user.must_change_password || !liveEnabled) return;
+
+    const runSync = async () => {
+      if (document.visibilityState !== 'visible') return;
+      await refreshNotifications(true);
+      setLiveTick((t) => t + 1);
+      setLastSyncedAt(new Date());
+      // Cek stok menipis setiap 2 siklus polling (~24 detik) untuk hemat kuota Apps Script
+      if (user.role !== 'PEMOHON') {
+        checkLowStockLive(true);
+      }
+    };
+
+    const intervalId = setInterval(runSync, LIVE_INTERVAL_MS);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        runSync();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [user, liveEnabled, refreshNotifications, checkLowStockLive]);
+
+  const triggerLiveRefreshNow = useCallback(async () => {
+    await refreshNotifications(true);
+    if (user && user.role !== 'PEMOHON') {
+      await checkLowStockLive(true);
+    }
+    setLiveTick((t) => t + 1);
+    setLastSyncedAt(new Date());
+  }, [user, refreshNotifications, checkLowStockLive]);
+
   const login = useCallback(async (username, password, remember = true) => {
     const res = await apiPost('login', { username, password }, { skipAuth: true });
     const { token, user: loggedUser, settings: appSettings } = res.data;
     saveSession(token, loggedUser, appSettings, remember);
+    notifInitializedRef.current = false;
+    seenNotifIdsRef.current.clear();
+    lowStockInitializedRef.current = false;
+    seenLowStockIdsRef.current.clear();
     setUser(loggedUser);
     if (appSettings) {
       setSettings(appSettings);
@@ -160,27 +339,31 @@ export function AppProvider({ children }) {
       }
     }
     setActivePage('dashboard');
-    await Promise.all([refreshMaster(), refreshNotifications()]);
+    setLastSyncedAt(new Date());
+    await Promise.all([refreshMaster(), refreshNotifications(false), checkLowStockLive(false)]);
     return loggedUser;
-  }, [refreshMaster, refreshNotifications]);
+  }, [refreshMaster, refreshNotifications, checkLowStockLive]);
 
-  // Logout
   const logout = useCallback(async () => {
     try {
       await apiPost('logout');
     } catch {
-      // Tetap hapus sesi lokal meski jaringan error
+      // Tetap hapus sesi lokal
     }
     clearSession();
     setUser(null);
     setMasterLoaded(false);
     setNotifications([]);
+    setLowStockSummary({ count: 0, items: [] });
+    notifInitializedRef.current = false;
+    seenNotifIdsRef.current.clear();
+    lowStockInitializedRef.current = false;
+    seenLowStockIdsRef.current.clear();
     setCart([]);
     setActivePage('dashboard');
     toast.info('Anda telah keluar dari sistem.');
   }, [toast]);
 
-  // Helper Keranjang Permintaan
   const addToCart = useCallback((item, qty = 1) => {
     setCart((prev) => {
       const existing = prev.find((c) => c.item_id === item.id);
@@ -249,6 +432,14 @@ export function AppProvider({ children }) {
     logout,
     theme,
     toggleTheme,
+    liveEnabled,
+    toggleLive,
+    soundEnabled,
+    toggleSound,
+    liveTick,
+    lastSyncedAt,
+    triggerLiveRefreshNow,
+    lowStockSummary,
     master,
     masterLoaded,
     refreshMaster,

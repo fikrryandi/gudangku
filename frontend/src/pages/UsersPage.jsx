@@ -126,17 +126,17 @@ export function UsersPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-violet-50/40 to-fuchsia-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-violet-950/25">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Pengguna</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Pengguna</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Kelola akun Super Admin, Admin GA, dan Pemohon, atur role, reset password, serta pantau last login.
           </p>
         </div>
         <button
           type="button"
           onClick={() => { setForm(EMPTY_USER); setFormOpen(true); }}
-          className="btn-primary self-start sm:self-auto"
+          className="btn-primary self-start sm:self-auto shrink-0"
         >
           <Plus className="w-4 h-4" /> Tambah Pengguna
         </button>
