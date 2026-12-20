@@ -46,11 +46,11 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-12">
-      {/* Left Colorful Aurora Panel */}
-      <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative overflow-hidden bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-700 text-white p-12 flex-col justify-between">
-        <div className="absolute -top-28 -right-24 w-[440px] h-[440px] rounded-full bg-cyan-400/30 blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 -left-24 w-[380px] h-[380px] rounded-full bg-pink-500/30 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-28 right-1/4 w-[360px] h-[360px] rounded-full bg-amber-400/20 blur-3xl pointer-events-none" />
+      {/* Left Cute Pastel Pink-Lavender-Peach Aurora Panel */}
+      <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative overflow-hidden bg-gradient-to-br from-pink-500 via-fuchsia-500 to-purple-600 text-white p-12 flex-col justify-between">
+        <div className="absolute -top-28 -right-24 w-[440px] h-[440px] rounded-full bg-rose-300/35 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 -left-24 w-[380px] h-[380px] rounded-full bg-amber-300/30 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-28 right-1/4 w-[360px] h-[360px] rounded-full bg-violet-300/30 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex items-center gap-3.5">
           {settings?.logo_url ? (
@@ -124,11 +124,11 @@ export function LoginPage() {
             </div>
           </div>
 
-          <div className="card overflow-hidden shadow-elevated border-indigo-100/90 dark:border-slate-800">
-            <div className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
+          <div className="card overflow-hidden shadow-elevated border-pink-200/80 dark:border-pink-900/50">
+            <div className="h-1.5 w-full bg-gradient-to-r from-pink-400 via-rose-500 to-purple-500" />
             <div className="p-6 sm:p-8">
               <div className="mb-6">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold mb-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 text-[11px] font-bold mb-2 border border-pink-200/70 dark:border-pink-800/50">
                   <Sparkles className="w-3.5 h-3.5" /> Portal Akses Gudang
                 </span>
                 <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Masuk ke Akun</h2>

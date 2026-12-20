@@ -114,8 +114,8 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header Bersih & Modern */}
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-indigo-50/35 to-fuchsia-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30">
+      {/* Header Bersih & Cute Pastel Pink */}
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-pink-50/60 to-fuchsia-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/30">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Katalog Barang Gudang GA</h1>

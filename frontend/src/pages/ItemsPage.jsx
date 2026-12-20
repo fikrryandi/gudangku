@@ -290,8 +290,8 @@ export function ItemsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header Bersih & Modern */}
-      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-white via-sky-50/40 to-indigo-50/35 dark:from-slate-900 dark:via-slate-900 dark:to-sky-950/25">
+      {/* Header Bersih & Pastel Pink-Lavender */}
+      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-white via-pink-50/55 to-purple-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Barang</h1>

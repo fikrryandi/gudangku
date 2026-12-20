@@ -4,8 +4,8 @@
   "description": "Aplikasi Manajemen Stok Gudang General Affairs (GA)",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#4338ca",
+  "background_color": "#fdf2f8",
+  "theme_color": "#ec4899",
   "orientation": "portrait-primary",
   "icons": [
     {
