@@ -55,12 +55,17 @@ export function AuditLogPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/35 to-indigo-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/20">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Audit Log Sistem</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Jejak rekam lengkap setiap perubahan data, login, transaksi stok, dan persetujuan.
-          </p>
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/50 to-pink-50/45 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/20">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-red-500 text-white flex items-center justify-center shadow-md shadow-rose-500/25 shrink-0">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Audit Log Sistem</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Jejak rekam lengkap setiap perubahan data, login, transaksi stok, dan persetujuan.
+            </p>
+          </div>
         </div>
         <button type="button" onClick={loadLogs} className="btn-secondary btn-sm self-start sm:self-auto shrink-0">
           <RefreshCw className="w-4 h-4" /> Segarkan

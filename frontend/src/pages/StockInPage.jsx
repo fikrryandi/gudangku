@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, Loader2, ArrowDownToLine, Search, ExternalLink } from 'lucide-react';
+import { Plus, Trash2, Loader2, ArrowDownToLine, Search, ExternalLink, FileSpreadsheet } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { apiPost } from '../services/api';
 import { formatDateID, formatNumber, formatRupiah, todayInputDate } from '../utils/format';
+import { exportToExcel } from '../utils/excel';
 import { SearchableSelect } from '../components/ui/SearchableSelect';
 import { ImageUploader } from '../components/ui/ImageUploader';
 import { Modal } from '../components/ui/Modal';
 import { EmptyState, ErrorState, Pagination, SkeletonTable } from '../components/ui/CommonUI';
 
 export function StockInPage() {
-  const { master, pageParams, liveTick, liveEnabled, triggerLiveRefreshNow } = useApp();
+  const { master, settings, pageParams, liveTick, liveEnabled, triggerLiveRefreshNow } = useApp();
   const toast = useToast();
 
   const [history, setHistory] = useState([]);
@@ -152,25 +153,62 @@ export function StockInPage() {
   const pageSize = 15;
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
+  const handleExportExcel = async () => {
+    try {
+      const rows = filtered.map((r) => ({
+        'No Transaksi': r.no_transaksi,
+        Tanggal: formatDateID(r.tanggal),
+        'Kode Barang': r.kode_barang,
+        'Nama Barang': r.nama_barang,
+        Qty: r.qty,
+        Satuan: r.nama_satuan,
+        Supplier: r.nama_supplier,
+        'No Dokumen': r.no_dokumen || '-',
+        'Harga Satuan': r.harga_satuan || 0,
+        'Total Nilai': r.total_nilai || 0,
+        Petugas: r.created_by_name
+      }));
+      await exportToExcel(rows, 'Riwayat_Barang_Masuk_GA.xlsx', 'BarangMasuk', {
+        companyName: settings?.nama_perusahaan || 'PT HANDAL INDONESIA MOTOR — GA',
+        title: 'Riwayat Barang Masuk Gudang GA'
+      });
+      toast.success(`Export Excel berhasil (${rows.length} baris).`);
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-emerald-50/40 to-teal-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/25">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Masuk (Restock)</h1>
-            {liveEnabled && (
-              <span className="live-pill">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live Realtime
-              </span>
-            )}
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-emerald-50/50 to-pink-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/25">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-teal-500/25 shrink-0">
+            <ArrowDownToLine className="w-6 h-6" />
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Catat penerimaan barang dari supplier (multi-item). Stok & riwayat diperbarui secara real-time.
-          </p>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Masuk (Restock)</h1>
+              {liveEnabled && (
+                <span className="live-pill">
+                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Live Realtime
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Catat penerimaan barang dari supplier (multi-item). Stok & riwayat diperbarui secara real-time.
+            </p>
+          </div>
         </div>
-        <button type="button" onClick={() => setFormOpen(true)} className="btn-success self-start sm:self-auto shrink-0">
-          <Plus className="w-4 h-4" /> Catat Barang Masuk
-        </button>
+        <div className="flex flex-wrap gap-2 self-start sm:self-auto shrink-0">
+          {filtered.length > 0 && (
+            <button type="button" onClick={handleExportExcel} className="btn-secondary btn-sm">
+              <FileSpreadsheet className="w-4 h-4 text-emerald-500" /> Export Excel
+            </button>
+          )}
+          <button type="button" onClick={() => setFormOpen(true)} className="btn-success btn-sm">
+            <Plus className="w-4 h-4" /> Catat Barang Masuk
+          </button>
+        </div>
       </div>
 
       {/* Filter Bar */}

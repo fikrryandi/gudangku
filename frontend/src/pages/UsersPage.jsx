@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, KeyRound, UserX, Loader2, Search, LockOpen } from 'lucide-react';
+import { Plus, Pencil, KeyRound, UserX, Loader2, Search, LockOpen, Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { apiPost } from '../services/api';
@@ -127,11 +127,16 @@ export function UsersPage() {
   return (
     <div className="space-y-5">
       <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-fuchsia-50/55 to-pink-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-fuchsia-950/25">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Pengguna</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Kelola akun Super Admin, Admin GA, dan Pemohon, atur role, reset password, serta pantau last login.
-          </p>
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-md shadow-fuchsia-500/25 shrink-0">
+            <Users className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Pengguna</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Kelola akun Super Admin, Admin GA, dan Pemohon, atur role, reset password, serta pantau last login.
+            </p>
+          </div>
         </div>
         <button
           type="button"

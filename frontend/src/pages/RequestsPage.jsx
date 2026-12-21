@@ -249,22 +249,27 @@ export function RequestsPage() {
   return (
     <div className="space-y-5">
       <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/55 to-pink-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/25">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {isAdmin ? 'Manajemen Permintaan Barang' : 'Permintaan Barang Saya'}
-            </h1>
-            {liveEnabled && (
-              <span className="live-pill">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live + Suara
-              </span>
-            )}
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-400 via-pink-500 to-orange-400 text-white flex items-center justify-center shadow-md shadow-rose-500/25 shrink-0">
+            <ClipboardList className="w-6 h-6" />
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            {isAdmin
-              ? 'Tinjau, setujui (penuh/sebagian), tolak, serahkan barang, dan cetak Form Tanda Terima / Permintaan Barang (A5).'
-              : 'Pantau status, riwayat pengajuan, dan cetak Form Tanda Terima / Permintaan Barang (A5).'}
-          </p>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                {isAdmin ? 'Manajemen Permintaan Barang' : 'Permintaan Barang Saya'}
+              </h1>
+              {liveEnabled && (
+                <span className="live-pill">
+                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Live + Suara
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              {isAdmin
+                ? 'Tinjau, setujui (penuh/sebagian), tolak, serahkan barang, dan cetak Form Tanda Terima / Permintaan Barang (A5).'
+                : 'Pantau status, riwayat pengajuan, dan cetak Form Tanda Terima / Permintaan Barang (A5).'}
+            </p>
+          </div>
         </div>
         <button type="button" onClick={() => navigate('catalog')} className="btn-primary self-start sm:self-auto shrink-0">
           <Plus className="w-4 h-4" /> Buat Permintaan Baru

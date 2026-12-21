@@ -97,33 +97,46 @@
     @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gradient-to-r from-pink-50 to-fuchsia-50 text-pink-700 dark:from-pink-950/60 dark:to-purple-950/60 dark:text-pink-300 border border-pink-200/90 dark:border-pink-800/60;
   }
 
-  /* Desain tabel estetik bernuansa blush pink & lavender */
-  table {
+  /* Desain tabel estetik bernuansa blush pink & lavender (kecuali tabel form cetak resmi PT HIM) */
+  table:not(.him-form-table) {
     @apply w-full border-collapse;
   }
 
-  table thead tr {
+  table:not(.him-form-table) thead tr {
     @apply bg-gradient-to-r from-pink-50 via-fuchsia-50/70 to-purple-50/80 dark:from-pink-950/55 dark:via-purple-950/50 dark:to-slate-900 border-b-2 border-pink-200/75 dark:border-pink-900/50;
   }
 
-  table thead th {
+  table:not(.him-form-table) thead th {
     @apply text-[11px] font-extrabold uppercase tracking-wider text-pink-900/75 dark:text-pink-200/90 py-3.5 px-4 whitespace-nowrap;
   }
 
-  table tbody tr {
-    @apply transition-colors duration-150 bg-white/75 dark:bg-slate-900/50;
+  table:not(.him-form-table) tbody tr {
+    @apply transition-colors duration-150 bg-white/80 dark:bg-slate-900/50;
   }
 
-  table tbody tr:nth-child(even) {
+  table:not(.him-form-table) tbody tr:nth-child(even) {
     @apply bg-pink-50/30 dark:bg-pink-950/15;
   }
 
-  table tbody tr:hover {
+  table:not(.him-form-table) tbody tr:hover {
     @apply bg-pink-100/45 dark:bg-pink-950/35;
   }
 
-  table tbody td {
+  table:not(.him-form-table) tbody td {
     @apply py-3.5 px-4 align-middle border-b border-pink-100/80 dark:border-pink-950/40 tabular-nums;
+  }
+
+  /* Isolasi total Form Tanda Terima PT HIM agar SEMUA garis 100% hitam pekat & latar putih bersih */
+  table.him-form-table,
+  table.him-form-table thead,
+  table.him-form-table tbody,
+  table.him-form-table tr,
+  table.him-form-table th,
+  table.him-form-table td {
+    border-color: #000000 !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
   }
 }
 

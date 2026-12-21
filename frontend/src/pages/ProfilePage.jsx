@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Save, Lock, Loader2 } from 'lucide-react';
+import { Save, Lock, Loader2, UserCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { apiPost } from '../services/api';
@@ -62,9 +62,14 @@ export function ProfilePage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <div className="card p-5 bg-gradient-to-r from-white via-pink-50/60 to-fuchsia-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Profil Saya</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Kelola informasi pribadi, foto profil, dan keamanan kata sandi Anda.</p>
+      <div className="card p-5 flex items-center gap-3.5 bg-gradient-to-r from-white via-pink-50/60 to-fuchsia-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-400 via-fuchsia-500 to-purple-500 text-white flex items-center justify-center shadow-md shadow-pink-500/25 shrink-0">
+          <UserCircle className="w-6 h-6" />
+        </div>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Profil Saya</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Kelola informasi pribadi, foto profil, dan keamanan kata sandi Anda.</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

@@ -1,28 +1,29 @@
 /**
- * utils/excel.js — Export Excel (.xlsx) Berdesain Profesional (ExcelJS),
- * Export CSV Rapi (UTF-8 BOM), Template Import Berdesain + Panduan, & Smart Parser
+ * utils/excel.js — Export Excel (.xlsx) Berdesain Rapi & Berwarna (ExcelJS),
+ * Export CSV Rapi (UTF-8 BOM), Template Import Berdesain + Dropdown Validasi Excel + Panduan, & Smart Parser
  */
 import ExcelJS from 'exceljs';
 import * as XLSX from 'xlsx';
 
 const COLORS = {
-  bannerBg: '1E1B4B',     // Deep Indigo
+  bannerBg: '9D174D',     // Deep Berry Rose
   bannerText: 'FFFFFF',
-  subtitleBg: 'EEF2FF',   // Soft Indigo
-  subtitleText: '3730A3',
-  headerBg: '4338CA',     // Brand Indigo
+  subtitleBg: 'FDF2F8',   // Soft Blush Pink
+  subtitleText: '9D174D',
+  headerBg: 'DB2777',     // Vibrant Rose Pink
+  headerBorder: '831843', // Dark Rose
   headerText: 'FFFFFF',
-  zebraBg: 'F8FAFC',      // Slate 50
+  zebraBg: 'FFF5F8',      // Ultra-soft Blush Zebra
   white: 'FFFFFF',
-  totalBg: 'E0E7FF',      // Indigo 100
-  totalText: '1E1B4B',
-  border: 'CBD5E1',       // Slate 300
-  borderSoft: 'E2E8F0',   // Slate 200
+  totalBg: 'FCE7F3',      // Pink 100
+  totalText: '831843',
+  border: 'CBD5E1',       // Crisp Slate Border
+  borderData: 'E2E8F0',   // Clean Cell Grid Border
   textDark: '0F172A'
 };
 
 const CURRENCY_KEYS = /harga|nilai|total nilai|estimasi|rupiah/i;
-const NUMBER_KEYS = /^(stok|stok saat ini|stok minimum|minimum|qty|qty diminta|qty disetujui|masuk|keluar|saldo|jumlah|total unit|jumlah transaksi|jumlah jenis)$/i;
+const NUMBER_KEYS = /^(no|stok|stok saat ini|stok minimum|minimum|qty|qty diminta|qty disetujui|masuk|keluar|saldo|jumlah|total unit|jumlah transaksi|jumlah jenis|selisih|stok sistem|stok fisik)$/i;
 const STATUS_KEYS = /status/i;
 
 function triggerDownload(blob, fileName) {
@@ -44,100 +45,120 @@ function nowFormattedID() {
 }
 
 /**
- * Export data array of objects ke file Excel (.xlsx) dengan desain profesional:
- * - Kop judul perusahaan & subjudul laporan
- * - Header tabel indigo berdesain + AutoFilter + Freeze Header
- * - Border tipis rapi, warna baris selang-seling (zebra), format angka & Rupiah asli Excel
- * - Pewarnaan otomatis sel Status (Aman/Menipis/Habis/Diserahkan/Ditolak)
- * - Auto-fit lebar kolom + baris ringkasan Total otomatis
+ * Export data ke file Excel (.xlsx) super rapi & profesional:
+ * - Kop judul perusahaan (Deep Berry) + subjudul info export (Soft Blush)
+ * - Kolom nomor urut (No) otomatis di paling kiri
+ * - Kepala tabel berwarna Rose Pink + huruf putih tebal + Freeze Header + AutoFilter
+ * - Border rapi tiap sel, warna baris selang-seling, auto-fit lebar kolom & tinggi baris dinamis
+ * - Format angka & Rupiah asli Excel ("Rp "#,##0) + pewarnaan sel Status + baris TOTAL otomatis
  */
 export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName = 'Laporan', meta = {}) {
   if (!rows || rows.length === 0) {
     throw new Error('Tidak ada data untuk di-export.');
   }
 
-  const headers = Object.keys(rows[0]);
+  // Tambahkan kolom "No" di paling kiri bila belum ada
+  const hasNo = Object.keys(rows[0]).some((k) => k.toLowerCase() === 'no' || k.toLowerCase() === 'no.');
+  const normalizedRows = hasNo
+    ? rows
+    : rows.map((r, i) => ({ No: i + 1, ...r }));
+
+  const headers = Object.keys(normalizedRows[0]);
   const colCount = headers.length;
-  const companyName = (meta.companyName || 'SISTEM INVENTORY GUDANG GA').toUpperCase();
-  const reportTitle = meta.title || sheetName || 'Laporan Data Gudang';
-  const periodText = meta.period ? `Periode: ${meta.period}  |  ` : '';
+  const companyName = (meta.companyName || 'PT HANDAL INDONESIA MOTOR — GENERAL AFFAIRS').toUpperCase();
+  const reportTitle = meta.title || sheetName || 'Laporan Data Gudang GA';
+  const periodText = meta.period ? `Periode: ${meta.period}   •   ` : '';
 
   const workbook = new ExcelJS.Workbook();
   workbook.creator = companyName;
   workbook.created = new Date();
 
   const ws = workbook.addWorksheet(String(sheetName || 'Data').substring(0, 31), {
-    views: [{ state: 'frozen', ySplit: 4 }],
-    pageSetup: { orientation: colCount > 6 ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1 }
+    views: [{ state: 'frozen', ySplit: 4, showGridLines: true }],
+    pageSetup: {
+      paperSize: 9, // A4
+      orientation: colCount > 6 ? 'landscape' : 'portrait',
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 0
+    }
   });
 
-  // Baris 1: Kop Judul Perusahaan
+  // Baris 1: Kop Perusahaan & Nama Laporan
   ws.mergeCells(1, 1, 1, colCount);
   const titleCell = ws.getCell(1, 1);
   titleCell.value = `${companyName} — ${reportTitle.toUpperCase()}`;
   titleCell.font = { name: 'Calibri', size: 13, bold: true, color: { argb: COLORS.bannerText } };
   titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
   titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.bannerBg } };
-  ws.getRow(1).height = 30;
+  ws.getRow(1).height = 32;
 
   // Baris 2: Subjudul Periode & Waktu Export
   ws.mergeCells(2, 1, 2, colCount);
   const subCell = ws.getCell(2, 1);
-  subCell.value = `${periodText}Total Data: ${rows.length} baris  |  Diekspor pada: ${nowFormattedID()}`;
+  subCell.value = `${periodText}Total Data: ${normalizedRows.length} baris   •   Diekspor pada: ${nowFormattedID()}`;
   subCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: COLORS.subtitleText } };
   subCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
   subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.subtitleBg } };
-  ws.getRow(2).height = 22;
+  subCell.border = { bottom: { style: 'thin', color: { argb: 'F9A8D4' } } };
+  ws.getRow(2).height = 23;
 
   // Baris 3: Spacer
   ws.getRow(3).height = 8;
 
-  // Baris 4: Header Tabel Berdesain
+  // Baris 4: Kepala Tabel Berwarna
   const headerRow = ws.getRow(4);
-  headerRow.height = 28;
+  headerRow.height = 30;
   headers.forEach((h, idx) => {
     const cell = headerRow.getCell(idx + 1);
     cell.value = h;
     cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLORS.headerText } };
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.headerBg } };
+    const isNoCol = h.toLowerCase() === 'no' || h.toLowerCase() === 'no.';
     cell.alignment = {
       vertical: 'middle',
-      horizontal: CURRENCY_KEYS.test(h) || NUMBER_KEYS.test(h) ? 'right' : STATUS_KEYS.test(h) ? 'center' : 'left',
+      horizontal: isNoCol || STATUS_KEYS.test(h) ? 'center' : (CURRENCY_KEYS.test(h) || NUMBER_KEYS.test(h)) ? 'right' : 'left',
       wrapText: true
     };
     cell.border = {
-      top: { style: 'thin', color: { argb: COLORS.bannerBg } },
-      bottom: { style: 'medium', color: { argb: COLORS.bannerBg } },
-      left: { style: 'thin', color: { argb: '6366F1' } },
-      right: { style: 'thin', color: { argb: '6366F1' } }
+      top: { style: 'medium', color: { argb: COLORS.headerBorder } },
+      bottom: { style: 'medium', color: { argb: COLORS.headerBorder } },
+      left: { style: 'thin', color: { argb: 'F472B6' } },
+      right: { style: 'thin', color: { argb: 'F472B6' } }
     };
   });
 
-  // Aktifkan AutoFilter di header tabel
+  // Aktifkan AutoFilter pada kepala tabel
   ws.autoFilter = {
     from: { row: 4, column: 1 },
-    to: { row: 4 + rows.length, column: colCount }
+    to: { row: 4 + normalizedRows.length, column: colCount }
   };
 
-  // Hitung lebar kolom maksimal & akumulasi total untuk kolom numerik
-  const colMaxWidths = headers.map((h) => Math.max(String(h).length + 4, 12));
+  const colMaxWidths = headers.map((h) => {
+    if (h.toLowerCase() === 'no' || h.toLowerCase() === 'no.') return 6;
+    return Math.max(String(h).length + 5, 13);
+  });
   const numericTotals = new Array(colCount).fill(null);
 
   // Baris Data
-  rows.forEach((rowObj, rIdx) => {
+  normalizedRows.forEach((rowObj, rIdx) => {
     const excelRow = ws.getRow(5 + rIdx);
-    excelRow.height = 22;
     const isEven = rIdx % 2 === 1;
+    let maxTextLines = 1;
 
     headers.forEach((h, cIdx) => {
       const cell = excelRow.getCell(cIdx + 1);
       const rawVal = rowObj[h];
+      const isNoCol = h.toLowerCase() === 'no' || h.toLowerCase() === 'no.';
       const isCurrency = CURRENCY_KEYS.test(h);
-      const isNumber = NUMBER_KEYS.test(h);
+      const isNumber = !isNoCol && NUMBER_KEYS.test(h);
       const isStatus = STATUS_KEYS.test(h);
 
       let displayStr = String(rawVal ?? '');
-      if ((isCurrency || isNumber) && rawVal !== '' && rawVal !== null && rawVal !== undefined && !isNaN(Number(rawVal))) {
+      if (isNoCol) {
+        cell.value = Number(rawVal) || (rIdx + 1);
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      } else if ((isCurrency || isNumber) && rawVal !== '' && rawVal !== null && rawVal !== undefined && !isNaN(Number(rawVal))) {
         const numVal = Number(rawVal);
         cell.value = numVal;
         cell.numFmt = isCurrency ? '"Rp "#,##0' : '#,##0';
@@ -147,6 +168,9 @@ export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName =
       } else {
         cell.value = rawVal ?? '';
         cell.alignment = { vertical: 'middle', horizontal: isStatus ? 'center' : 'left', wrapText: true };
+        if (displayStr.length > 36) {
+          maxTextLines = Math.max(maxTextLines, Math.min(3, Math.ceil(displayStr.length / 36)));
+        }
       }
 
       cell.font = { name: 'Calibri', size: 10.5, color: { argb: COLORS.textDark } };
@@ -156,13 +180,13 @@ export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName =
         fgColor: { argb: isEven ? COLORS.zebraBg : COLORS.white }
       };
       cell.border = {
-        top: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        bottom: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        left: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        right: { style: 'thin', color: { argb: COLORS.borderSoft } }
+        top: { style: 'thin', color: { argb: COLORS.borderData } },
+        bottom: { style: 'thin', color: { argb: COLORS.borderData } },
+        left: { style: 'thin', color: { argb: COLORS.borderData } },
+        right: { style: 'thin', color: { argb: COLORS.borderData } }
       };
 
-      // Pewarnaan khusus untuk sel Status
+      // Pewarnaan sel Status otomatis
       if (isStatus && typeof rawVal === 'string') {
         const st = rawVal.toLowerCase();
         if (st === 'aman' || st === 'aktif' || st === 'diserahkan') {
@@ -180,21 +204,27 @@ export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName =
         }
       }
 
-      colMaxWidths[cIdx] = Math.min(48, Math.max(colMaxWidths[cIdx], displayStr.length + 4));
+      if (!isNoCol) {
+        colMaxWidths[cIdx] = Math.min(44, Math.max(colMaxWidths[cIdx], displayStr.length + 5));
+      }
     });
+
+    excelRow.height = maxTextLines > 1 ? 18 * maxTextLines : 23;
   });
 
-  // Baris Ringkasan TOTAL (jika ada kolom angka/rupiah yang layak dijumlahkan)
-  const hasAnyTotal = numericTotals.some((v, idx) => v !== null && !/harga satuan|minimum|saldo/i.test(headers[idx]));
+  // Baris Ringkasan TOTAL
+  const hasAnyTotal = numericTotals.some((v, idx) => v !== null && !/harga satuan|minimum|saldo|stok sistem|stok fisik/i.test(headers[idx]));
   if (hasAnyTotal) {
-    const totalRow = ws.getRow(5 + rows.length);
-    totalRow.height = 26;
+    const totalRow = ws.getRow(5 + normalizedRows.length);
+    totalRow.height = 27;
     headers.forEach((h, cIdx) => {
       const cell = totalRow.getCell(cIdx + 1);
       const isCurrency = CURRENCY_KEYS.test(h);
-      const allowSum = numericTotals[cIdx] !== null && !/harga satuan|minimum|saldo/i.test(h);
+      const allowSum = numericTotals[cIdx] !== null && !/harga satuan|minimum|saldo|stok sistem|stok fisik/i.test(h);
 
       if (cIdx === 0) {
+        cell.value = '';
+      } else if (cIdx === 1) {
         cell.value = 'TOTAL';
         cell.alignment = { vertical: 'middle', horizontal: 'left' };
       } else if (allowSum) {
@@ -210,13 +240,12 @@ export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName =
       cell.border = {
         top: { style: 'medium', color: { argb: COLORS.headerBg } },
         bottom: { style: 'double', color: { argb: COLORS.headerBg } },
-        left: { style: 'thin', color: { argb: COLORS.border } },
-        right: { style: 'thin', color: { argb: COLORS.border } }
+        left: { style: 'thin', color: { argb: 'F9A8D4' } },
+        right: { style: 'thin', color: { argb: 'F9A8D4' } }
       };
     });
   }
 
-  // Terapkan auto-fit lebar kolom
   colMaxWidths.forEach((w, idx) => {
     ws.getColumn(idx + 1).width = w;
   });
@@ -229,13 +258,16 @@ export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName =
 }
 
 /**
- * Export CSV rapi (UTF-8 BOM agar Excel Windows membaca karakter & kolom secara sempurna).
+ * Export CSV rapi (UTF-8 BOM + nomor urut otomatis agar terbaca rapi di Excel Windows).
  */
 export function exportToCSV(rows, fileName = 'laporan.csv') {
   if (!rows || rows.length === 0) {
     throw new Error('Tidak ada data untuk di-export.');
   }
-  const headers = Object.keys(rows[0]);
+  const hasNo = Object.keys(rows[0]).some((k) => k.toLowerCase() === 'no' || k.toLowerCase() === 'no.');
+  const normalizedRows = hasNo ? rows : rows.map((r, i) => ({ No: i + 1, ...r }));
+  const headers = Object.keys(normalizedRows[0]);
+
   const escapeCsv = (val) => {
     const str = String(val ?? '').replace(/\r?\n/g, ' ');
     if (/[",;\n]/.test(str)) {
@@ -245,40 +277,44 @@ export function exportToCSV(rows, fileName = 'laporan.csv') {
   };
   const lines = [
     headers.map(escapeCsv).join(','),
-    ...rows.map((r) => headers.map((h) => escapeCsv(r[h])).join(','))
+    ...normalizedRows.map((r) => headers.map((h) => escapeCsv(r[h])).join(','))
   ];
   const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
   triggerDownload(blob, fileName.endsWith('.csv') ? fileName : `${fileName}.csv`);
 }
 
 /**
- * Mengunduh Template Import Barang (.xlsx) berdesain profesional + Sheet 2 Panduan Pengisian.
+ * Template Import Barang (.xlsx) super rapi:
+ * - Kepala tabel berwarna Rose Pink + border + Freeze Header + AutoFilter
+ * - Baris 2–50 sudah diformat border rapi + format angka & Rupiah
+ * - Dropdown validasi Excel otomatis untuk kolom kategori, satuan, dan lokasi
+ * - Sheet 2 "Panduan Pengisian" berdesain rapi
  */
 export async function downloadImportTemplate(categories = [], units = [], locations = []) {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'Sistem Inventory Gudang GA';
   workbook.created = new Date();
 
-  // === SHEET 1: DATA IMPORT ===
   const ws = workbook.addWorksheet('TemplateBarang', {
-    views: [{ state: 'frozen', ySplit: 1 }]
+    views: [{ state: 'frozen', ySplit: 1, showGridLines: true }]
   });
 
   const columns = [
     { key: 'kode_barang', label: 'kode_barang', width: 16 },
     { key: 'nama_barang', label: 'nama_barang', width: 34 },
-    { key: 'kategori', label: 'kategori', width: 14 },
-    { key: 'satuan', label: 'satuan', width: 12 },
-    { key: 'lokasi', label: 'lokasi', width: 26 },
+    { key: 'kategori', label: 'kategori', width: 15 },
+    { key: 'satuan', label: 'satuan', width: 14 },
+    { key: 'lokasi', label: 'lokasi', width: 28 },
     { key: 'stok_saat_ini', label: 'stok_saat_ini', width: 15 },
     { key: 'stok_minimum', label: 'stok_minimum', width: 15 },
-    { key: 'harga_satuan', label: 'harga_satuan', width: 16 },
-    { key: 'deskripsi', label: 'deskripsi', width: 30 },
-    { key: 'spesifikasi', label: 'spesifikasi', width: 28 }
+    { key: 'harga_satuan', label: 'harga_satuan', width: 18 },
+    { key: 'deskripsi', label: 'deskripsi', width: 32 },
+    { key: 'spesifikasi', label: 'spesifikasi', width: 30 }
   ];
 
+  // Header berwarna Rose Pink
   const headerRow = ws.getRow(1);
-  headerRow.height = 28;
+  headerRow.height = 30;
   columns.forEach((col, idx) => {
     const cell = headerRow.getCell(idx + 1);
     cell.value = col.label;
@@ -286,21 +322,27 @@ export async function downloadImportTemplate(categories = [], units = [], locati
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.headerBg } };
     cell.alignment = { vertical: 'middle', horizontal: 'center' };
     cell.border = {
-      top: { style: 'thin', color: { argb: COLORS.bannerBg } },
-      bottom: { style: 'medium', color: { argb: COLORS.bannerBg } },
-      left: { style: 'thin', color: { argb: '6366F1' } },
-      right: { style: 'thin', color: { argb: '6366F1' } }
+      top: { style: 'medium', color: { argb: COLORS.headerBorder } },
+      bottom: { style: 'medium', color: { argb: COLORS.headerBorder } },
+      left: { style: 'thin', color: { argb: 'F472B6' } },
+      right: { style: 'thin', color: { argb: 'F472B6' } }
     };
     ws.getColumn(idx + 1).width = col.width;
   });
+
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 50, column: columns.length } };
+
+  const activeCats = categories.filter((c) => c.status !== 'Nonaktif');
+  const activeUnits = units.filter((u) => u.status !== 'Nonaktif');
+  const activeLocs = locations.filter((l) => l.status !== 'Nonaktif');
 
   const sampleRows = [
     {
       kode_barang: '',
       nama_barang: 'Amplop Coklat A4 Isi 100',
-      kategori: categories[0]?.kode_kategori || 'ATK',
-      satuan: 'Pak',
-      lokasi: locations[0]?.nama_lokasi || 'Gudang Utama - Rak A1',
+      kategori: activeCats[0]?.kode_kategori || 'ATK',
+      satuan: activeUnits.find((u) => u.nama_satuan === 'Pak')?.nama_satuan || 'Pak',
+      lokasi: activeLocs[0]?.nama_lokasi || 'Gudang Utama - Rak A1',
       stok_saat_ini: 15,
       stok_minimum: 5,
       harga_satuan: 42000,
@@ -310,9 +352,9 @@ export async function downloadImportTemplate(categories = [], units = [], locati
     {
       kode_barang: '',
       nama_barang: 'Masker Medis 3 Ply Earloop',
-      kategori: categories[1]?.kode_kategori || 'APD',
-      satuan: 'Box',
-      lokasi: locations[2]?.nama_lokasi || 'Gudang Safety - Rak B1',
+      kategori: activeCats[1]?.kode_kategori || 'APD',
+      satuan: activeUnits.find((u) => u.nama_satuan === 'Box')?.nama_satuan || 'Box',
+      lokasi: activeLocs[2]?.nama_lokasi || activeLocs[0]?.nama_lokasi || 'Gudang Safety - Rak B1',
       stok_saat_ini: 25,
       stok_minimum: 10,
       harga_satuan: 25000,
@@ -321,17 +363,26 @@ export async function downloadImportTemplate(categories = [], units = [], locati
     }
   ];
 
-  sampleRows.forEach((rowObj, rIdx) => {
+  // Format 50 baris siap isi (baris 2-3 contoh, baris 4-51 kosong rapi siap ketik)
+  const catListStr = (activeCats.length > 0 ? activeCats.map((c) => c.kode_kategori) : ['ATK', 'APD', 'KBR', 'ELK', 'LNL']).join(',');
+  const unitListStr = (activeUnits.length > 0 ? activeUnits.map((u) => u.nama_satuan) : ['Pcs', 'Box', 'Rim', 'Pak', 'Unit', 'Set', 'Pasang', 'Botol']).join(',');
+
+  for (let rIdx = 0; rIdx < 50; rIdx++) {
     const r = ws.getRow(2 + rIdx);
     r.height = 22;
+    const rowObj = sampleRows[rIdx] || null;
+    const isEven = rIdx % 2 === 1;
+
     columns.forEach((col, cIdx) => {
       const cell = r.getCell(cIdx + 1);
-      cell.value = rowObj[col.key];
+      if (rowObj) {
+        cell.value = rowObj[col.key];
+      }
       cell.font = { name: 'Calibri', size: 10.5, color: { argb: COLORS.textDark } };
       cell.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: rIdx % 2 === 1 ? COLORS.zebraBg : COLORS.white }
+        fgColor: { argb: isEven ? COLORS.zebraBg : COLORS.white }
       };
       if (col.key === 'harga_satuan') {
         cell.numFmt = '"Rp "#,##0';
@@ -339,17 +390,27 @@ export async function downloadImportTemplate(categories = [], units = [], locati
       } else if (col.key === 'stok_saat_ini' || col.key === 'stok_minimum') {
         cell.numFmt = '#,##0';
         cell.alignment = { vertical: 'middle', horizontal: 'right' };
+      } else if (col.key === 'kategori' || col.key === 'satuan') {
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
       } else {
         cell.alignment = { vertical: 'middle', horizontal: 'left' };
       }
       cell.border = {
-        top: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        bottom: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        left: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        right: { style: 'thin', color: { argb: COLORS.borderSoft } }
+        top: { style: 'thin', color: { argb: COLORS.borderData } },
+        bottom: { style: 'thin', color: { argb: COLORS.borderData } },
+        left: { style: 'thin', color: { argb: COLORS.borderData } },
+        right: { style: 'thin', color: { argb: COLORS.borderData } }
       };
+
+      // Dropdown Validasi Excel untuk kategori & satuan (jika panjang daftar <= 240 char)
+      if (col.key === 'kategori' && catListStr.length <= 240) {
+        cell.dataValidation = { type: 'list', allowBlank: true, formulae: [`"${catListStr}"`] };
+      }
+      if (col.key === 'satuan' && unitListStr.length <= 240) {
+        cell.dataValidation = { type: 'list', allowBlank: true, formulae: [`"${unitListStr}"`] };
+      }
     });
-  });
+  }
 
   // === SHEET 2: PANDUAN PENGISIAN ===
   const guide = workbook.addWorksheet('Panduan Pengisian');
@@ -359,32 +420,40 @@ export async function downloadImportTemplate(categories = [], units = [], locati
   gTitle.font = { name: 'Calibri', size: 12, bold: true, color: { argb: COLORS.bannerText } };
   gTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.bannerBg } };
   gTitle.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-  guide.getRow(1).height = 28;
+  guide.getRow(1).height = 30;
 
-  const guideHeaders = ['Nama Kolom', 'Wajib?', 'Aturan & Contoh Pengisian'];
   const gH = guide.getRow(3);
-  gH.height = 24;
-  guideHeaders.forEach((h, i) => {
+  gH.height = 26;
+  ['Nama Kolom', 'Wajib?', 'Aturan & Contoh Pengisian'].forEach((h, i) => {
     const c = gH.getCell(i + 1);
     c.value = h;
-    c.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: COLORS.headerText } };
+    c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLORS.headerText } };
     c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.headerBg } };
     c.alignment = { vertical: 'middle', horizontal: i === 1 ? 'center' : 'left' };
+    c.border = {
+      top: { style: 'medium', color: { argb: COLORS.headerBorder } },
+      bottom: { style: 'medium', color: { argb: COLORS.headerBorder } },
+      left: { style: 'thin', color: { argb: 'F472B6' } },
+      right: { style: 'thin', color: { argb: 'F472B6' } }
+    };
   });
 
-  const validCats = categories.length > 0
-    ? categories.map((c) => `${c.kode_kategori} (${c.nama_kategori})`).join(', ')
+  const validCats = activeCats.length > 0
+    ? activeCats.map((c) => `${c.kode_kategori} (${c.nama_kategori})`).join(', ')
     : 'ATK, APD, KBR, ELK, LNL';
-  const validUnits = units.length > 0
-    ? units.map((u) => u.nama_satuan).join(', ')
+  const validUnits = activeUnits.length > 0
+    ? activeUnits.map((u) => u.nama_satuan).join(', ')
     : 'Pcs, Box, Rim, Pak, Lusin, Unit, Set, Pasang, Botol';
+  const validLocs = activeLocs.length > 0
+    ? activeLocs.map((l) => l.nama_lokasi).join(', ')
+    : 'Gudang Utama - Rak A1';
 
   const rules = [
     ['kode_barang', 'Opsional', 'Kosongkan agar sistem membuat kode otomatis berdasarkan kategori (misal: ATK-0006).'],
     ['nama_barang', 'WAJIB', 'Nama barang lengkap & jelas (maksimal 150 karakter).'],
-    ['kategori', 'WAJIB', `Isi kode singkat atau nama kategori terdaftar: ${validCats}`],
+    ['kategori', 'WAJIB', `Pilih dari dropdown atau ketik kode kategori aktif: ${validCats}`],
     ['satuan', 'Opsional', `Default "Pcs". Pilihan terdaftar: ${validUnits}`],
-    ['lokasi', 'Opsional', 'Nama lokasi/rak sesuai Master Lokasi (misal: Gudang Utama - Rak A1).'],
+    ['lokasi', 'Opsional', `Nama lokasi/rak terdaftar: ${validLocs}`],
     ['stok_saat_ini', 'Opsional', 'Angka stok awal (bilangan >= 0).'],
     ['stok_minimum', 'Opsional', 'Batas peringatan stok menipis (default mengikuti Pengaturan Sistem).'],
     ['harga_satuan', 'Opsional', 'Angka harga satuan dalam Rupiah tanpa titik/simbol (contoh: 42000).'],
@@ -394,24 +463,31 @@ export async function downloadImportTemplate(categories = [], units = [], locati
 
   rules.forEach((r, idx) => {
     const row = guide.getRow(4 + idx);
-    row.height = 22;
+    row.height = 24;
+    const isEven = idx % 2 === 1;
     r.forEach((val, ci) => {
       const c = row.getCell(ci + 1);
       c.value = val;
-      c.font = { name: 'Calibri', size: 10, bold: ci === 0 || (ci === 1 && val === 'WAJIB'), color: { argb: ci === 1 && val === 'WAJIB' ? 'B91C1C' : COLORS.textDark } };
+      c.font = {
+        name: 'Calibri',
+        size: 10.5,
+        bold: ci === 0 || (ci === 1 && val === 'WAJIB'),
+        color: { argb: ci === 1 && val === 'WAJIB' ? 'BE123C' : COLORS.textDark }
+      };
+      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isEven ? COLORS.zebraBg : COLORS.white } };
       c.alignment = { vertical: 'middle', horizontal: ci === 1 ? 'center' : 'left', wrapText: true };
       c.border = {
-        top: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        bottom: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        left: { style: 'thin', color: { argb: COLORS.borderSoft } },
-        right: { style: 'thin', color: { argb: COLORS.borderSoft } }
+        top: { style: 'thin', color: { argb: COLORS.borderData } },
+        bottom: { style: 'thin', color: { argb: COLORS.borderData } },
+        left: { style: 'thin', color: { argb: COLORS.borderData } },
+        right: { style: 'thin', color: { argb: COLORS.borderData } }
       };
     });
   });
 
   guide.getColumn(1).width = 18;
   guide.getColumn(2).width = 12;
-  guide.getColumn(3).width = 75;
+  guide.getColumn(3).width = 78;
 
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
@@ -422,8 +498,7 @@ export async function downloadImportTemplate(categories = [], units = [], locati
 
 /**
  * Membaca file Excel (.xlsx/.xls) atau CSV menjadi array objek ter-normalisasi.
- * Otomatis mengenali baik nama kolom teknis (nama_barang) maupun ramah baca (Nama Barang)
- * dan melewati baris kosong.
+ * Otomatis mengenali header teknis maupun header ramah baca dan melewati baris kosong.
  */
 export async function parseSpreadsheetFile(file) {
   const buffer = await file.arrayBuffer();

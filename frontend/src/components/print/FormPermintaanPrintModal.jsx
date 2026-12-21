@@ -648,7 +648,7 @@ export function FormPermintaanPrintModal({ req, onClose }) {
           <div className="mx-auto bg-white text-black border border-slate-300 shadow-md p-4 w-[740px] min-h-[521px] flex flex-col justify-between font-sans">
             <div>
               {/* Kop Header */}
-              <table className="w-full border-collapse border-[1.5px] border-black table-fixed">
+              <table className="him-form-table w-full border-collapse border-[1.5px] border-black table-fixed">
                 <tbody>
                   <tr style={{ background: '#ffffff' }}>
                     <td rowSpan={4} className="w-[21%] border border-black p-1.5 text-center align-middle bg-white">
@@ -716,7 +716,7 @@ export function FormPermintaanPrintModal({ req, onClose }) {
               </div>
 
               {/* Tabel Item (Jumlah + Satuan | Keterangan = Keperluan/Alasan) */}
-              <table className="w-full border-collapse border-[1.5px] border-black table-fixed mb-2 text-[11px]">
+              <table className="him-form-table w-full border-collapse border-[1.5px] border-black table-fixed mb-2 text-[11px]">
                 <thead>
                   <tr style={{ background: '#ffffff' }}>
                     <th className="w-[5%] border border-black border-b-2 py-1 px-1 text-center font-bold text-black normal-case">No.</th>
@@ -745,7 +745,7 @@ export function FormPermintaanPrintModal({ req, onClose }) {
             </div>
 
             {/* Blok Tanda Tangan */}
-            <table className="w-full border-collapse border-[1.5px] border-black table-fixed text-[11px]">
+            <table className="him-form-table w-full border-collapse border-[1.5px] border-black table-fixed text-[11px]">
               <thead>
                 <tr style={{ background: '#ffffff' }}>
                   <th rowSpan={2} className="w-[20%] border border-black py-0.5 text-center font-semibold text-black normal-case">Pemohon</th>

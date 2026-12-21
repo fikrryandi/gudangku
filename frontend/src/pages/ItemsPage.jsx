@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import QRCode from 'qrcode';
 import {
   Plus, Search, LayoutGrid, List, Pencil, Trash2, Eye, Download,
-  Upload, QrCode, ArrowUpDown, Loader2, Package, Printer, FileSpreadsheet
+  Upload, QrCode, ArrowUpDown, Loader2, Package, Printer, FileSpreadsheet,
+  CheckCircle2, AlertTriangle, XCircle, Layers
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
@@ -292,34 +293,97 @@ export function ItemsPage() {
     <div className="space-y-5">
       {/* Header Bersih & Pastel Pink-Lavender */}
       <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-white via-pink-50/55 to-purple-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Barang</h1>
-            {liveEnabled && (
-              <span className="live-pill">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Stok Live
-              </span>
-            )}
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 via-fuchsia-500 to-pink-500 text-white flex items-center justify-center shadow-md shadow-pink-500/25 shrink-0">
+            <Package className="w-6 h-6" />
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Kelola katalog inventaris gudang GA, foto produk, batas stok minimum, dan label QR rak.
-          </p>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Barang</h1>
+              {liveEnabled && (
+                <span className="live-pill">
+                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Stok Live
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Kelola katalog inventaris gudang GA, foto produk, batas stok minimum, dan label QR rak.
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button type="button" onClick={() => setImportOpen(true)} className="btn-secondary btn-sm">
-            <Upload className="w-4 h-4" /> Import Excel/CSV
+            <Upload className="w-4 h-4 text-purple-500" /> Import Excel/CSV
           </button>
           <button type="button" onClick={() => handleExport('xlsx')} className="btn-secondary btn-sm">
-            <FileSpreadsheet className="w-4 h-4" /> Export Excel
+            <FileSpreadsheet className="w-4 h-4 text-emerald-500" /> Export Excel
           </button>
           <button type="button" onClick={() => handleExport('csv')} className="btn-secondary btn-sm">
-            <Download className="w-4 h-4" /> CSV
+            <Download className="w-4 h-4 text-pink-500" /> CSV
           </button>
           <button type="button" onClick={openCreate} className="btn-primary btn-sm">
             <Plus className="w-4 h-4" /> Tambah Barang
           </button>
         </div>
       </div>
+
+      {/* Ringkasan Mini Stok Berwarna */}
+      {!loading && !error && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            {
+              label: 'Total Barang Aktif',
+              val: items.filter((i) => i.status === 'Aktif').length,
+              icon: Layers,
+              grad: 'from-pink-400 to-fuchsia-500',
+              tint: 'from-pink-50/80 to-fuchsia-50/50 dark:from-pink-950/35 dark:to-fuchsia-950/20 border-pink-200/70 dark:border-pink-900/40',
+              click: () => setFilterStock('')
+            },
+            {
+              label: 'Stok Aman',
+              val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Aman').length,
+              icon: CheckCircle2,
+              grad: 'from-emerald-400 to-teal-500',
+              tint: 'from-emerald-50/80 to-teal-50/50 dark:from-emerald-950/35 dark:to-teal-950/20 border-emerald-200/70 dark:border-emerald-900/40',
+              click: () => setFilterStock('Aman')
+            },
+            {
+              label: 'Stok Menipis',
+              val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Menipis').length,
+              icon: AlertTriangle,
+              grad: 'from-amber-400 to-orange-500',
+              tint: 'from-amber-50/85 to-orange-50/50 dark:from-amber-950/35 dark:to-orange-950/20 border-amber-200/70 dark:border-amber-900/40',
+              click: () => setFilterStock('Menipis')
+            },
+            {
+              label: 'Stok Habis',
+              val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Habis').length,
+              icon: XCircle,
+              grad: 'from-rose-500 to-pink-600',
+              tint: 'from-rose-50/85 to-pink-50/50 dark:from-rose-950/35 dark:to-pink-950/20 border-rose-200/70 dark:border-rose-900/40',
+              click: () => setFilterStock('Habis')
+            }
+          ].map((s) => {
+            const Icon = s.icon;
+            return (
+              <button
+                key={s.label}
+                type="button"
+                onClick={s.click}
+                className={`rounded-2xl border p-3.5 bg-gradient-to-br flex items-center justify-between gap-3 text-left transition hover:-translate-y-0.5 hover:shadow-soft ${s.tint}`}
+              >
+                <div>
+                  <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">{s.label}</div>
+                  <div className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">{formatNumber(s.val)}</div>
+                </div>
+                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${s.grad} text-white flex items-center justify-center shadow-sm shrink-0`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Filter Bar */}
       <div className="card p-4 space-y-3">

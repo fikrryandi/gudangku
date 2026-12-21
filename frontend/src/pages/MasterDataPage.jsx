@@ -82,12 +82,17 @@ export function MasterDataPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-teal-50/40 to-emerald-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/25">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Master Data</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Kelola data referensi Satuan, Supplier, Lokasi/Rak, dan Departemen.
-          </p>
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-teal-50/45 to-pink-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/25">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400 via-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-teal-500/25 shrink-0">
+            <Database className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Master Data</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Kelola data referensi Satuan, Supplier, Lokasi/Rak, dan Departemen.
+            </p>
+          </div>
         </div>
         {currentTabObj?.canEdit && (
           <button type="button" onClick={openCreate} className="btn-primary self-start sm:self-auto shrink-0">

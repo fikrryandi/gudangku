@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Save, Loader2 } from 'lucide-react';
+import { Save, Loader2, Settings } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { apiPost } from '../services/api';
@@ -70,11 +70,16 @@ export function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="card p-5 bg-gradient-to-r from-white via-pink-50/60 to-purple-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Pengaturan Sistem</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Konfigurasi identitas perusahaan, format penomoran transaksi, batas stok default, dan keamanan sesi.
-        </p>
+      <div className="card p-5 flex items-center gap-3.5 bg-gradient-to-r from-white via-pink-50/60 to-purple-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-400 to-purple-500 text-white flex items-center justify-center shadow-md shadow-pink-500/25 shrink-0">
+          <Settings className="w-6 h-6" />
+        </div>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Pengaturan Sistem</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Konfigurasi identitas perusahaan, nomor dokumen Form A5, batas stok default, dan keamanan sesi.
+          </p>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="card p-6 space-y-5">

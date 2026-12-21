@@ -116,18 +116,23 @@ export function CatalogPage() {
     <div className="space-y-5">
       {/* Header Bersih & Cute Pastel Pink */}
       <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-pink-50/60 to-fuchsia-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/30">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Katalog Barang Gudang GA</h1>
-            {liveEnabled && (
-              <span className="live-pill">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Stok Live
-              </span>
-            )}
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-pink-500 to-rose-400 text-white flex items-center justify-center shadow-md shadow-pink-500/25 shrink-0">
+            <ShoppingCart className="w-6 h-6" />
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Pilih barang yang dibutuhkan ke keranjang lalu ajukan permintaan dalam 1 formulir.
-          </p>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Katalog Barang Gudang GA</h1>
+              {liveEnabled && (
+                <span className="live-pill">
+                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Stok Live
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Pilih barang yang dibutuhkan ke keranjang lalu ajukan permintaan dalam 1 formulir.
+            </p>
+          </div>
         </div>
         <button
           type="button"
@@ -137,7 +142,7 @@ export function CatalogPage() {
           <ShoppingCart className="w-4 h-4" />
           Keranjang Permintaan
           {cartCount > 0 && (
-            <span className="ml-1 px-2 py-0.5 rounded-full bg-white text-indigo-700 text-xs font-extrabold">
+            <span className="ml-1 px-2 py-0.5 rounded-full bg-white text-pink-600 text-xs font-extrabold">
               {cartCount}
             </span>
           )}

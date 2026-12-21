@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, Loader2, ArrowUpFromLine, Search, ExternalLink, AlertCircle } from 'lucide-react';
+import { Plus, Trash2, Loader2, ArrowUpFromLine, Search, ExternalLink, AlertCircle, FileSpreadsheet } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { apiPost } from '../services/api';
 import { formatDateID, formatNumber, todayInputDate } from '../utils/format';
+import { exportToExcel } from '../utils/excel';
 import { SearchableSelect } from '../components/ui/SearchableSelect';
 import { ImageUploader } from '../components/ui/ImageUploader';
 import { Modal } from '../components/ui/Modal';
 import { EmptyState, ErrorState, Pagination, SkeletonTable } from '../components/ui/CommonUI';
 
 export function StockOutPage() {
-  const { master, pageParams, liveTick, liveEnabled, triggerLiveRefreshNow } = useApp();
+  const { master, settings, pageParams, liveTick, liveEnabled, triggerLiveRefreshNow } = useApp();
   const toast = useToast();
 
   const [history, setHistory] = useState([]);
@@ -146,25 +147,61 @@ export function StockOutPage() {
   const pageSize = 15;
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
+  const handleExportExcel = async () => {
+    try {
+      const rows = filtered.map((r) => ({
+        'No Transaksi': r.no_transaksi,
+        Tanggal: formatDateID(r.tanggal),
+        'Kode Barang': r.kode_barang,
+        'Nama Barang': r.nama_barang,
+        Qty: r.qty,
+        Satuan: r.nama_satuan,
+        Penerima: r.penerima,
+        Departemen: r.nama_departemen,
+        Sumber: r.sumber,
+        Petugas: r.created_by_name
+      }));
+      await exportToExcel(rows, 'Riwayat_Barang_Keluar_GA.xlsx', 'BarangKeluar', {
+        companyName: settings?.nama_perusahaan || 'PT HANDAL INDONESIA MOTOR — GA',
+        title: 'Riwayat Barang Keluar Gudang GA'
+      });
+      toast.success(`Export Excel berhasil (${rows.length} baris).`);
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/40 to-pink-50/30 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/25">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Keluar</h1>
-            {liveEnabled && (
-              <span className="live-pill">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live Realtime
-              </span>
-            )}
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/55 to-pink-50/45 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/25">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-amber-400 text-white flex items-center justify-center shadow-md shadow-rose-500/25 shrink-0">
+            <ArrowUpFromLine className="w-6 h-6" />
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Catat pengeluaran langsung dan pantau serah terima permintaan secara real-time dengan peringatan stok otomatis.
-          </p>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Keluar</h1>
+              {liveEnabled && (
+                <span className="live-pill">
+                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Live Realtime
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Catat pengeluaran langsung dan pantau serah terima permintaan secara real-time dengan peringatan stok otomatis.
+            </p>
+          </div>
         </div>
-        <button type="button" onClick={() => setFormOpen(true)} className="btn-primary self-start sm:self-auto shrink-0">
-          <Plus className="w-4 h-4" /> Catat Barang Keluar Langsung
-        </button>
+        <div className="flex flex-wrap gap-2 self-start sm:self-auto shrink-0">
+          {filtered.length > 0 && (
+            <button type="button" onClick={handleExportExcel} className="btn-secondary btn-sm">
+              <FileSpreadsheet className="w-4 h-4 text-emerald-500" /> Export Excel
+            </button>
+          )}
+          <button type="button" onClick={() => setFormOpen(true)} className="btn-primary btn-sm">
+            <Plus className="w-4 h-4" /> Catat Barang Keluar
+          </button>
+        </div>
       </div>
 
       {/* Filter Bar */}
