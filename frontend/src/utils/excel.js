@@ -6,17 +6,19 @@ import ExcelJS from 'exceljs';
 import * as XLSX from 'xlsx';
 
 const COLORS = {
-  bannerBg: '9D174D',     // Deep Berry Rose
+  bannerBg: '0F2A4A',     // Corporate Navy
   bannerText: 'FFFFFF',
-  subtitleBg: 'FDF2F8',   // Soft Blush Pink
-  subtitleText: '9D174D',
-  headerBg: 'DB2777',     // Vibrant Rose Pink
-  headerBorder: '831843', // Dark Rose
+  subtitleBg: 'EFF6FF',   // Primary Soft Blue
+  subtitleText: '1E40AF', // Primary Active Blue
+  headerBg: '2563EB',     // Primary Blue
+  headerBorder: '1E40AF', // Dark Blue Border
   headerText: 'FFFFFF',
-  zebraBg: 'FFF5F8',      // Ultra-soft Blush Zebra
+  headerInnerBorder: '60A5FA',
+  zebraBg: 'F8FAFC',      // Neutral Slate 50
   white: 'FFFFFF',
-  totalBg: 'FCE7F3',      // Pink 100
-  totalText: '831843',
+  totalBg: 'EFF6FF',      // Soft Blue Total
+  totalText: '0F2A4A',
+  accentBorder: 'BFDBFE',
   border: 'CBD5E1',       // Crisp Slate Border
   borderData: 'E2E8F0',   // Clean Cell Grid Border
   textDark: '0F172A'
@@ -46,9 +48,9 @@ function nowFormattedID() {
 
 /**
  * Export data ke file Excel (.xlsx) super rapi & profesional:
- * - Kop judul perusahaan (Deep Berry) + subjudul info export (Soft Blush)
+ * - Kop judul perusahaan (Corporate Navy) + subjudul info export (Soft Blue)
  * - Kolom nomor urut (No) otomatis di paling kiri
- * - Kepala tabel berwarna Rose Pink + huruf putih tebal + Freeze Header + AutoFilter
+ * - Kepala tabel berwarna Primary Blue + huruf putih tebal + Freeze Header + AutoFilter
  * - Border rapi tiap sel, warna baris selang-seling, auto-fit lebar kolom & tinggi baris dinamis
  * - Format angka & Rupiah asli Excel ("Rp "#,##0) + pewarnaan sel Status + baris TOTAL otomatis
  */
@@ -100,7 +102,7 @@ export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName =
   subCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: COLORS.subtitleText } };
   subCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
   subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.subtitleBg } };
-  subCell.border = { bottom: { style: 'thin', color: { argb: 'F9A8D4' } } };
+  subCell.border = { bottom: { style: 'thin', color: { argb: COLORS.accentBorder } } };
   ws.getRow(2).height = 23;
 
   // Baris 3: Spacer
@@ -123,8 +125,8 @@ export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName =
     cell.border = {
       top: { style: 'medium', color: { argb: COLORS.headerBorder } },
       bottom: { style: 'medium', color: { argb: COLORS.headerBorder } },
-      left: { style: 'thin', color: { argb: 'F472B6' } },
-      right: { style: 'thin', color: { argb: 'F472B6' } }
+      left: { style: 'thin', color: { argb: COLORS.headerInnerBorder } },
+      right: { style: 'thin', color: { argb: COLORS.headerInnerBorder } }
     };
   });
 
@@ -240,8 +242,8 @@ export async function exportToExcel(rows, fileName = 'laporan.xlsx', sheetName =
       cell.border = {
         top: { style: 'medium', color: { argb: COLORS.headerBg } },
         bottom: { style: 'double', color: { argb: COLORS.headerBg } },
-        left: { style: 'thin', color: { argb: 'F9A8D4' } },
-        right: { style: 'thin', color: { argb: 'F9A8D4' } }
+        left: { style: 'thin', color: { argb: COLORS.accentBorder } },
+        right: { style: 'thin', color: { argb: COLORS.accentBorder } }
       };
     });
   }
@@ -285,7 +287,7 @@ export function exportToCSV(rows, fileName = 'laporan.csv') {
 
 /**
  * Template Import Barang (.xlsx) super rapi:
- * - Kepala tabel berwarna Rose Pink + border + Freeze Header + AutoFilter
+ * - Kepala tabel berwarna Primary Blue + border + Freeze Header + AutoFilter
  * - Baris 2–50 sudah diformat border rapi + format angka & Rupiah
  * - Dropdown validasi Excel otomatis untuk kolom kategori, satuan, dan lokasi
  * - Sheet 2 "Panduan Pengisian" berdesain rapi
@@ -312,7 +314,7 @@ export async function downloadImportTemplate(categories = [], units = [], locati
     { key: 'spesifikasi', label: 'spesifikasi', width: 30 }
   ];
 
-  // Header berwarna Rose Pink
+  // Header berwarna Primary Blue
   const headerRow = ws.getRow(1);
   headerRow.height = 30;
   columns.forEach((col, idx) => {
@@ -324,8 +326,8 @@ export async function downloadImportTemplate(categories = [], units = [], locati
     cell.border = {
       top: { style: 'medium', color: { argb: COLORS.headerBorder } },
       bottom: { style: 'medium', color: { argb: COLORS.headerBorder } },
-      left: { style: 'thin', color: { argb: 'F472B6' } },
-      right: { style: 'thin', color: { argb: 'F472B6' } }
+      left: { style: 'thin', color: { argb: COLORS.headerInnerBorder } },
+      right: { style: 'thin', color: { argb: COLORS.headerInnerBorder } }
     };
     ws.getColumn(idx + 1).width = col.width;
   });
@@ -433,8 +435,8 @@ export async function downloadImportTemplate(categories = [], units = [], locati
     c.border = {
       top: { style: 'medium', color: { argb: COLORS.headerBorder } },
       bottom: { style: 'medium', color: { argb: COLORS.headerBorder } },
-      left: { style: 'thin', color: { argb: 'F472B6' } },
-      right: { style: 'thin', color: { argb: 'F472B6' } }
+      left: { style: 'thin', color: { argb: COLORS.headerInnerBorder } },
+      right: { style: 'thin', color: { argb: COLORS.headerInnerBorder } }
     };
   });
 
@@ -472,7 +474,7 @@ export async function downloadImportTemplate(categories = [], units = [], locati
         name: 'Calibri',
         size: 10.5,
         bold: ci === 0 || (ci === 1 && val === 'WAJIB'),
-        color: { argb: ci === 1 && val === 'WAJIB' ? 'BE123C' : COLORS.textDark }
+        color: { argb: ci === 1 && val === 'WAJIB' ? 'B91C1C' : COLORS.textDark }
       };
       c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isEven ? COLORS.zebraBg : COLORS.white } };
       c.alignment = { vertical: 'middle', horizontal: ci === 1 ? 'center' : 'left', wrapText: true };

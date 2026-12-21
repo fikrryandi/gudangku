@@ -3,13 +3,6 @@ import { Camera, Upload, Trash2, Loader2, Image as ImageIcon } from 'lucide-reac
 import { compressImageFile } from '../../utils/image';
 import { useToast } from '../../context/ToastContext';
 
-/**
- * Komponen Upload Gambar dengan:
- * - Drag & Drop
- * - Ambil foto langsung dari kamera HP (capture="environment")
- * - Kompresi otomatis sisi klien (maks 1280px, kualitas 0.8, <= 2MB)
- * - Preview sebelum upload
- */
 export function ImageUploader({
   label = 'Upload Gambar',
   currentUrl = '',
@@ -53,10 +46,10 @@ export function ImageUploader({
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`relative rounded-2xl border-2 border-dashed p-4 transition ${
+        className={`relative rounded-xl border-2 border-dashed p-4 transition ${
           dragging
-            ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-950/30'
-            : 'border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/50'
+            ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]'
+            : 'border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)]'
         }`}
       >
         <input
@@ -82,8 +75,8 @@ export function ImageUploader({
         />
 
         {processing ? (
-          <div className="py-8 flex flex-col items-center justify-center gap-2 text-slate-500">
-            <Loader2 className="w-7 h-7 animate-spin text-brand-600" />
+          <div className="py-8 flex flex-col items-center justify-center gap-2 text-[var(--color-text-secondary)]">
+            <Loader2 className="w-7 h-7 animate-spin text-[var(--color-primary)]" />
             <span className="text-xs font-medium">Mengompres gambar...</span>
           </div>
         ) : previewSrc ? (
@@ -91,13 +84,13 @@ export function ImageUploader({
             <img
               src={previewSrc}
               alt="Preview"
-              className="w-28 h-28 object-cover rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shrink-0"
+              className="w-28 h-28 object-cover rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shrink-0"
             />
             <div className="flex-1 text-center sm:text-left">
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <p className="text-xs font-semibold text-[var(--color-text)]">
                 {value ? `Siap upload (${value.sizeKB} KB)` : 'Gambar tersimpan'}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">{helperText}</p>
+              <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">{helperText}</p>
               <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
                 <button type="button" onClick={() => fileRef.current?.click()} className="btn-secondary btn-sm">
                   <Upload className="w-3.5 h-3.5" /> Ganti File
@@ -109,7 +102,7 @@ export function ImageUploader({
                   <button
                     type="button"
                     onClick={() => onChange?.(null)}
-                    className="btn-ghost btn-sm text-rose-600 hover:text-rose-700"
+                    className="btn-ghost btn-sm text-[var(--color-danger)]"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Batal
                   </button>
@@ -119,13 +112,13 @@ export function ImageUploader({
           </div>
         ) : (
           <div className="py-4 flex flex-col items-center text-center">
-            <div className="w-11 h-11 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-2.5">
+            <div className="w-11 h-11 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center mb-2.5">
               <ImageIcon className="w-5 h-5" />
             </div>
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+            <p className="text-sm font-medium text-[var(--color-text)]">
               Tarik & lepas gambar di sini, atau pilih tombol di bawah
             </p>
-            <p className="text-xs text-slate-400 mt-1">{helperText}</p>
+            <p className="text-xs text-[var(--color-text-secondary)] mt-1">{helperText}</p>
             <div className="flex flex-wrap justify-center gap-2 mt-3.5">
               <button type="button" onClick={() => fileRef.current?.click()} className="btn-secondary btn-sm">
                 <Upload className="w-3.5 h-3.5" /> Pilih Galeri / File

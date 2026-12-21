@@ -62,13 +62,13 @@ export function ProfilePage() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="card p-5 flex items-center gap-3.5 bg-gradient-to-r from-white via-pink-50/60 to-fuchsia-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-400 via-fuchsia-500 to-purple-500 text-white flex items-center justify-center shadow-md shadow-pink-500/25 shrink-0">
+      <div className="card p-5 flex items-center gap-3.5">
+        <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
           <UserCircle className="w-6 h-6" />
         </div>
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Profil Saya</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Kelola informasi pribadi, foto profil, dan keamanan kata sandi Anda.</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Profil Saya</h1>
+          <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">Kelola informasi pribadi, foto profil, dan keamanan kata sandi Anda.</p>
         </div>
       </div>
 
@@ -110,9 +110,9 @@ export function ProfilePage() {
         </form>
 
         <form onSubmit={handleChangePassword} className="card p-6 lg:col-span-5 space-y-4 self-start">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
-            <Lock className="w-4 h-4 text-brand-600" />
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Ganti Password</h2>
+          <div className="flex items-center gap-2 pb-3 border-b border-[var(--color-border)]">
+            <Lock className="w-4 h-4 text-[var(--color-primary)]" />
+            <h2 className="text-base font-bold text-[var(--color-text)]">Ganti Password</h2>
           </div>
 
           <div>

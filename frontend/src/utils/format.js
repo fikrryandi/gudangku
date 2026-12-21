@@ -1,5 +1,5 @@
 /**
- * utils/format.js — Pemformatan Locale Indonesia (tanggal dd/MM/yyyy, Rupiah, angka, status)
+ * utils/format.js — Pemformatan Locale Indonesia (tanggal dd/MM/yyyy, Rupiah, angka, status WCAG AA)
  */
 
 export function formatRupiah(amount) {
@@ -62,19 +62,19 @@ export function getRoleLabel(role) {
 }
 
 export function getStockBadgeClass(status) {
-  if (status === 'Habis') return 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
-  if (status === 'Menipis') return 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300';
-  return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+  if (status === 'Habis') return 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]';
+  if (status === 'Menipis') return 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]';
+  return 'bg-[var(--color-success-soft)] text-[var(--color-success)]';
 }
 
 export function getRequestBadgeClass(status) {
   const map = {
-    Menunggu: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
-    Disetujui: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
-    'Disetujui Sebagian': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
-    Diserahkan: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
-    Ditolak: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
-    Dibatalkan: 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+    Menunggu: 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
+    Disetujui: 'bg-[var(--color-info-soft)] text-[var(--color-info)]',
+    'Disetujui Sebagian': 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]',
+    Diserahkan: 'bg-[var(--color-success-soft)] text-[var(--color-success)]',
+    Ditolak: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
+    Dibatalkan: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
   };
-  return map[status] || 'bg-slate-100 text-slate-700';
+  return map[status] || 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
 }

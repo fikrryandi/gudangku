@@ -547,9 +547,9 @@ export function FormPermintaanPrintModal({ req, onClose }) {
     >
       <div className="space-y-4">
         {/* Pilihan Mode Kertas (Default: A4 -> Hasil Fisik Tetap A5!) */}
-        <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 space-y-2">
-          <div className="text-xs font-bold text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
-            <Scissors className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+        <div className="p-3.5 rounded-xl bg-[var(--color-primary-soft)] border border-[var(--color-primary-border)] space-y-2">
+          <div className="text-xs font-bold text-[var(--color-text)] flex items-center gap-1.5">
+            <Scissors className="w-3.5 h-3.5 text-[var(--color-primary)]" />
             Mode Kertas Printer (Hasil Cetak Tetap Ukuran A5: 210 × 148 mm)
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -564,12 +564,12 @@ export function FormPermintaanPrintModal({ req, onClose }) {
                 onClick={() => setPaperMode(opt.id)}
                 className={`p-2.5 rounded-xl text-left border transition ${
                   paperMode === opt.id
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-300'
+                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)] shadow-sm'
+                    : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary-border)]'
                 }`}
               >
                 <div className="text-xs font-bold">{opt.title}</div>
-                <div className={`text-[10px] mt-0.5 ${paperMode === opt.id ? 'text-indigo-100' : 'text-slate-400'}`}>
+                <div className={`text-[10px] mt-0.5 ${paperMode === opt.id ? 'opacity-85' : 'text-[var(--color-text-secondary)]'}`}>
                   {opt.desc}
                 </div>
               </button>
@@ -780,8 +780,8 @@ export function FormPermintaanPrintModal({ req, onClose }) {
           </div>
         </div>
 
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-          <FileText className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+        <p className="text-[11px] text-[var(--color-text-secondary)] flex items-center gap-1.5">
+          <FileText className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
           Mode default mencetak pada <b>Kertas A4 Portrait</b> dengan ukuran fisik form terkunci tepat <b>A5 (210 × 148 mm)</b> di setengah atas kertas + garis potong tengah. Pastikan <b>Scale: Default / 100%</b> dan <b>Margins: None / Default</b>.
         </p>
       </div>

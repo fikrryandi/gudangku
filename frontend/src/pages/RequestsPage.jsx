@@ -219,26 +219,26 @@ export function RequestsPage() {
       }
     ];
     return (
-      <div className="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)]">
         {steps.map((st, idx) => (
           <React.Fragment key={st.label}>
             <div className="flex flex-col items-center text-center flex-1">
               <div
                 className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
                   st.rejected
-                    ? 'bg-rose-600 text-white'
+                    ? 'bg-[var(--color-danger)] text-white'
                     : st.done
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                    ? 'bg-[var(--color-success)] text-white'
+                    : 'bg-[var(--color-border)] text-[var(--color-text-secondary)]'
                 }`}
               >
                 {idx + 1}
               </div>
-              <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 mt-1">{st.label}</div>
-              <div className="text-[10px] text-slate-400">{st.time ? formatDateTimeID(st.time) : '-'}</div>
+              <div className="text-[11px] font-bold text-[var(--color-text)] mt-1">{st.label}</div>
+              <div className="text-[10px] text-[var(--color-text-secondary)]">{st.time ? formatDateTimeID(st.time) : '-'}</div>
             </div>
             {idx < steps.length - 1 && (
-              <div className={`h-0.5 flex-1 ${st.done && !st.rejected ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-800'}`} />
+              <div className={`h-0.5 flex-1 ${st.done && !st.rejected ? 'bg-[var(--color-success)]' : 'bg-[var(--color-border)]'}`} />
             )}
           </React.Fragment>
         ))}
@@ -248,23 +248,23 @@ export function RequestsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/55 to-pink-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/25">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-400 via-pink-500 to-orange-400 text-white flex items-center justify-center shadow-md shadow-rose-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <ClipboardList className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">
                 {isAdmin ? 'Manajemen Permintaan Barang' : 'Permintaan Barang Saya'}
               </h1>
               {liveEnabled && (
                 <span className="live-pill">
-                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Live + Suara
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] animate-pulse" /> Live + Suara
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               {isAdmin
                 ? 'Tinjau, setujui (penuh/sebagian), tolak, serahkan barang, dan cetak Form Tanda Terima / Permintaan Barang (A5).'
                 : 'Pantau status, riwayat pengajuan, dan cetak Form Tanda Terima / Permintaan Barang (A5).'}
@@ -286,8 +286,8 @@ export function RequestsPage() {
               onClick={() => { setStatusFilter(st); setPage(1); }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[36px] border ${
                 statusFilter === st
-                  ? 'bg-brand-600 text-white border-brand-600'
-                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                  ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)]'
+                  : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
               }`}
             >
               {st === 'ALL' ? 'Semua Status' : st}
@@ -338,7 +338,7 @@ export function RequestsPage() {
       ) : (
         <div className="space-y-3">
           {paginated.map((req) => (
-            <div key={req.id} className="card p-4 sm:p-5 hover:border-brand-300 dark:hover:border-brand-700 transition">
+            <div key={req.id} className="card p-4 sm:p-5 hover:border-[var(--color-primary)] transition">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2.5 flex-wrap">
@@ -392,7 +392,7 @@ export function RequestsPage() {
                     <button
                       type="button"
                       onClick={() => setCancelTarget(req)}
-                      className="btn-ghost btn-sm text-rose-600 hover:text-rose-700"
+                      className="btn-ghost btn-sm text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]"
                     >
                       <Ban className="w-4 h-4" /> Batalkan
                     </button>
@@ -427,8 +427,8 @@ export function RequestsPage() {
               )}
               {selectedReq.bukti_serah_url && (
                 <div>
-                  <span className="text-slate-400">Bukti Serah Terima:</span>{' '}
-                  <a href={selectedReq.bukti_serah_url} target="_blank" rel="noreferrer" className="text-brand-600 font-bold hover:underline inline-flex items-center gap-1">
+                  <span className="text-[var(--color-text-secondary)]">Bukti Serah Terima:</span>{' '}
+                  <a href={selectedReq.bukti_serah_url} target="_blank" rel="noreferrer" className="text-[var(--color-primary)] font-bold hover:underline inline-flex items-center gap-1">
                     Lihat Foto <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
@@ -474,7 +474,7 @@ export function RequestsPage() {
                             className="w-20 px-2 py-1.5 text-center font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                           />
                         ) : (
-                          <span className="font-extrabold text-brand-600 dark:text-brand-400">
+                          <span className="font-extrabold text-[var(--color-primary)]">
                             {it.qty_disetujui} {it.nama_satuan}
                           </span>
                         )}
@@ -522,7 +522,7 @@ export function RequestsPage() {
               </div>
             ) : (
               selectedReq.catatan_admin && (
-                <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
+                <div className="p-3.5 rounded-xl bg-[var(--color-warning-soft)] border border-[var(--color-warning)]/30 text-xs text-[var(--color-warning)]">
                   <b>Catatan Admin GA:</b> {selectedReq.catatan_admin}
                 </div>
               )

@@ -2,9 +2,7 @@ import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 /**
- * Modal responsif:
- * - Di desktop: centered dialog dengan backdrop blur.
- * - Di mobile: bottom sheet / full-height panel yang nyaman disentuh.
+ * Modal responsif dengan token tema biru netral.
  */
 export function Modal({ open, onClose, title, subtitle, size = 'md', children, footer }) {
   useEffect(() => {
@@ -40,20 +38,19 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children, f
       }}
     >
       <div
-        className={`w-full ${sizeMap[size] || sizeMap.md} max-h-[92vh] sm:max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-pink-200/80 dark:border-pink-900/50 rounded-t-3xl sm:rounded-3xl shadow-elevated overflow-hidden animate-in`}
+        className={`w-full ${sizeMap[size] || sizeMap.md} max-h-[92vh] sm:max-h-[90vh] flex flex-col bg-[var(--color-surface)] border border-[var(--color-border)] rounded-t-2xl sm:rounded-2xl shadow-elevated overflow-hidden`}
       >
-        <div className="h-1.5 w-full bg-gradient-to-r from-pink-400 via-fuchsia-500 to-purple-500 shrink-0" />
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-pink-100/90 dark:border-pink-950/60 bg-gradient-to-r from-pink-50/70 via-white to-purple-50/60 dark:from-slate-900 dark:to-pink-950/30 shrink-0">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] shrink-0">
           <div className="min-w-0">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">{title}</h3>
-            {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}
+            <h3 className="text-base sm:text-lg font-bold text-[var(--color-text)] truncate">{title}</h3>
+            {subtitle && <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{subtitle}</p>}
           </div>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
               aria-label="Tutup modal"
-              className="p-2 -mr-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 min-w-[40px] min-h-[40px] flex items-center justify-center"
+              className="p-2 -mr-1.5 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] min-w-[40px] min-h-[40px] flex items-center justify-center"
             >
               <X className="w-5 h-5" />
             </button>
@@ -63,7 +60,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children, f
         <div className="p-5 overflow-y-auto flex-1">{children}</div>
 
         {footer && (
-          <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex flex-wrap items-center justify-end gap-2.5 shrink-0 pb-safe">
+          <div className="px-5 py-3.5 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] flex flex-wrap items-center justify-end gap-2.5 shrink-0 pb-safe">
             {footer}
           </div>
         )}

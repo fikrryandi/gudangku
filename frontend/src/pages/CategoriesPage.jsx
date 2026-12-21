@@ -1,17 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Loader2, Tags, Package } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, Tags, Package, CheckCircle2, XCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { apiPost } from '../services/api';
+import { CATEGORY_PALETTE, getCategoryColor, getNextCategoryColor } from '../utils/theme';
 import { CATEGORY_ICONS, CategoryIcon } from '../components/ui/CategoryIcon';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { EmptyState, ErrorState, SkeletonCard } from '../components/ui/CommonUI';
-
-const COLOR_PRESETS = [
-  '#2563EB', '#4F46E5', '#7C3AED', '#059669', '#0D9488',
-  '#D97706', '#EA580C', '#DC2626', '#DB2777', '#475569'
-];
 
 const EMPTY_FORM = {
   id: '',
@@ -19,7 +15,7 @@ const EMPTY_FORM = {
   kode_kategori: '',
   deskripsi: '',
   ikon: 'Package',
-  warna: '#2563EB',
+  warna: CATEGORY_PALETTE[0],
   status: 'Aktif'
 };
 
@@ -54,18 +50,21 @@ export function CategoriesPage() {
   }, [loadData]);
 
   const openCreate = () => {
-    setForm(EMPTY_FORM);
+    setForm({
+      ...EMPTY_FORM,
+      warna: getNextCategoryColor(list.length)
+    });
     setModalOpen(true);
   };
 
-  const openEdit = (cat) => {
+  const openEdit = (cat, idx) => {
     setForm({
       id: cat.id,
       nama_kategori: cat.nama_kategori,
       kode_kategori: cat.kode_kategori,
       deskripsi: cat.deskripsi || '',
       ikon: cat.ikon || 'Package',
-      warna: cat.warna || '#2563EB',
+      warna: getCategoryColor(cat.warna, idx),
       status: cat.status || 'Aktif'
     });
     setModalOpen(true);
@@ -103,14 +102,14 @@ export function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-violet-50/50 to-pink-50/45 dark:from-slate-900 dark:via-slate-900 dark:to-violet-950/25">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 text-white flex items-center justify-center shadow-md shadow-purple-500/25 shrink-0">
-            <Tags className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+            <Tags className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Kategori Barang</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Manajemen Kategori Barang</h1>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               Tambah atau sesuaikan kategori secara dinamis. Kategori baru langsung muncul di filter, katalog, dan laporan.
             </p>
           </div>
@@ -137,67 +136,71 @@ export function CategoriesPage() {
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {list.map((cat) => (
-            <div key={cat.id} className="card p-5 flex flex-col justify-between gap-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-xs shrink-0"
-                    style={{ backgroundColor: cat.warna || '#2563EB' }}
-                  >
-                    <CategoryIcon name={cat.ikon} className="w-6 h-6" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                        {cat.kode_kategori}
-                      </span>
-                      <span
-                        className={`badge ${
-                          cat.status === 'Aktif'
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                            : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                        }`}
-                      >
-                        {cat.status}
-                      </span>
+          {list.map((cat, idx) => {
+            const safeColor = getCategoryColor(cat.warna, idx);
+            return (
+              <div key={cat.id} className="card p-5 flex flex-col justify-between gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div
+                      className="w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0"
+                      style={{ backgroundColor: safeColor }}
+                    >
+                      <CategoryIcon name={cat.ikon} className="w-6 h-6" />
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1 truncate">
-                      {cat.nama_kategori}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                      {cat.deskripsi || 'Tidak ada deskripsi'}
-                    </p>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)]">
+                          {cat.kode_kategori}
+                        </span>
+                        <span
+                          className={`badge ${
+                            cat.status === 'Aktif'
+                              ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
+                              : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                          }`}
+                        >
+                          {cat.status === 'Aktif' ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+                          {cat.status}
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-[var(--color-text)] mt-1 truncate">
+                        {cat.nama_kategori}
+                      </h3>
+                      <p className="text-xs text-[var(--color-text-secondary)] mt-1 line-clamp-2">
+                        {cat.deskripsi || 'Tidak ada deskripsi'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-secondary)]">
+                    <Package className="w-4 h-4 text-[var(--color-text-muted)]" />
+                    {cat.jumlah_barang || 0} barang aktif
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(cat, idx)}
+                      aria-label="Edit kategori"
+                      className="btn-ghost btn-sm"
+                    >
+                      <Pencil className="w-3.5 h-3.5" /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(cat)}
+                      aria-label="Hapus atau nonaktifkan kategori"
+                      className="btn-ghost btn-sm text-[var(--color-danger)]"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               </div>
-
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  <Package className="w-4 h-4 text-slate-400" />
-                  {cat.jumlah_barang || 0} barang aktif
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(cat)}
-                    aria-label="Edit kategori"
-                    className="btn-ghost btn-sm"
-                  >
-                    <Pencil className="w-3.5 h-3.5" /> Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(cat)}
-                    aria-label="Hapus atau nonaktifkan kategori"
-                    className="btn-ghost btn-sm text-rose-600 hover:text-rose-700"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -247,16 +250,16 @@ export function CategoriesPage() {
           </div>
 
           <div>
-            <label className="label">Warna Label</label>
+            <label className="label">Warna Label (Palet Resmi)</label>
             <div className="flex flex-wrap gap-2">
-              {COLOR_PRESETS.map((hex) => (
+              {CATEGORY_PALETTE.map((hex) => (
                 <button
                   key={hex}
                   type="button"
                   onClick={() => setForm({ ...form, warna: hex })}
                   aria-label={`Pilih warna ${hex}`}
                   className={`w-8 h-8 rounded-full transition transform ${
-                    form.warna === hex ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white scale-110' : 'opacity-80 hover:opacity-100'
+                    form.warna === hex ? 'ring-2 ring-offset-2 ring-[var(--color-text)] scale-110' : 'opacity-85 hover:opacity-100'
                   }`}
                   style={{ backgroundColor: hex }}
                 />
@@ -275,8 +278,8 @@ export function CategoriesPage() {
                   title={iconName}
                   className={`p-2.5 rounded-xl border flex items-center justify-center transition ${
                     form.ikon === iconName
-                      ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-300'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
+                      : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]'
                   }`}
                 >
                   <CategoryIcon name={iconName} className="w-4 h-4" />
@@ -299,7 +302,7 @@ export function CategoriesPage() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border)]">
             <button type="button" onClick={() => setModalOpen(false)} disabled={saving} className="btn-secondary">
               Batal
             </button>

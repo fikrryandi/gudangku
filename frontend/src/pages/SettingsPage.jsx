@@ -70,13 +70,13 @@ export function SettingsPage() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="card p-5 flex items-center gap-3.5 bg-gradient-to-r from-white via-pink-50/60 to-purple-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-400 to-purple-500 text-white flex items-center justify-center shadow-md shadow-pink-500/25 shrink-0">
+      <div className="card p-5 flex items-center gap-3.5">
+        <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
           <Settings className="w-6 h-6" />
         </div>
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Pengaturan Sistem</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Pengaturan Sistem</h1>
+          <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
             Konfigurasi identitas perusahaan, nomor dokumen Form A5, batas stok default, dan keamanan sesi.
           </p>
         </div>
@@ -234,7 +234,7 @@ export function SettingsPage() {
             type="checkbox"
             checked={String(form.enable_email_notification) === 'true'}
             onChange={(e) => setForm({ ...form, enable_email_notification: e.target.checked ? 'true' : 'false' })}
-            className="w-5 h-5 rounded text-brand-600 focus:ring-brand-500 shrink-0"
+            className="w-5 h-5 rounded accent-[var(--color-primary)] shrink-0"
           />
         </div>
 

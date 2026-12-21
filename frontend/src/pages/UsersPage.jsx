@@ -126,14 +126,14 @@ export function UsersPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-fuchsia-50/55 to-pink-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-fuchsia-950/25">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-md shadow-fuchsia-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Pengguna</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Manajemen Pengguna</h1>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               Kelola akun Super Admin, Admin GA, dan Pemohon, atur role, reset password, serta pantau last login.
             </p>
           </div>
@@ -190,36 +190,36 @@ export function UsersPage() {
                         <span
                           className={`badge ${
                             u.role === 'SUPER_ADMIN'
-                              ? 'bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'
+                              ? 'bg-[#0F2A4A] text-white dark:bg-[#1E3A8A] dark:text-[#E2E8F0]'
                               : u.role === 'ADMIN_GA'
-                              ? 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
-                              : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                              ? 'bg-[var(--color-info-soft)] text-[var(--color-info)]'
+                              : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'
                           }`}
                         >
                           {getRoleLabel(u.role)}
                         </span>
-                        <div className="text-slate-500 mt-1">{u.nama_departemen || '-'}</div>
+                        <div className="text-[var(--color-text-secondary)] mt-1">{u.nama_departemen || '-'}</div>
                       </td>
                       <td className="px-4 py-3 text-center">
                         <span
                           className={`badge ${
                             isLocked
-                              ? 'bg-rose-100 text-rose-700'
+                              ? 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'
                               : u.status === 'Aktif'
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                              : 'bg-slate-200 text-slate-600'
+                              ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
+                              : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'
                           }`}
                         >
                           {isLocked ? 'Terkunci' : u.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-[var(--color-text-secondary)]">
                         {u.last_login ? formatDateTimeID(u.last_login) : 'Belum pernah login'}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1">
                           {isLocked && (
-                            <button type="button" onClick={() => handleUnlock(u)} title="Buka Kunci Akun" className="p-2 rounded-lg text-amber-600 hover:bg-amber-50">
+                            <button type="button" onClick={() => handleUnlock(u)} title="Buka Kunci Akun" className="p-2 rounded-lg text-[var(--color-warning)] hover:bg-[var(--color-warning-soft)]">
                               <LockOpen className="w-4 h-4" />
                             </button>
                           )}
@@ -227,7 +227,7 @@ export function UsersPage() {
                             type="button"
                             onClick={() => { setForm({ ...u, password: '' }); setFormOpen(true); }}
                             title="Edit Pengguna"
-                            className="p-2 rounded-lg text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/50"
+                            className="p-2 rounded-lg text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -235,7 +235,7 @@ export function UsersPage() {
                             type="button"
                             onClick={() => { setResetTarget(u); setResetPwd(''); }}
                             title="Reset Password"
-                            className="p-2 rounded-lg text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50"
+                            className="p-2 rounded-lg text-[var(--color-warning)] hover:bg-[var(--color-warning-soft)]"
                           >
                             <KeyRound className="w-4 h-4" />
                           </button>
@@ -244,7 +244,7 @@ export function UsersPage() {
                               type="button"
                               onClick={() => setDeleteTarget(u)}
                               title="Nonaktifkan Akun"
-                              className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                              className="p-2 rounded-lg text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]"
                             >
                               <UserX className="w-4 h-4" />
                             </button>

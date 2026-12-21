@@ -24,9 +24,9 @@ function MainRouter() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-950">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
-        <p className="text-sm font-semibold text-slate-500">Memverifikasi sesi Anda...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[var(--color-bg)]">
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--color-primary)]" />
+        <p className="text-sm font-semibold text-[var(--color-text-secondary)]">Memverifikasi sesi Anda...</p>
       </div>
     );
   }

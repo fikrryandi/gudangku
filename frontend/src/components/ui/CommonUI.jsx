@@ -29,11 +29,11 @@ export function SkeletonTable({ rows = 6 }) {
 export function EmptyState({ icon: Icon = Inbox, title = 'Belum ada data', description, action }) {
   return (
     <div className="card p-10 text-center flex flex-col items-center justify-center">
-      <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-4">
+      <div className="w-14 h-14 rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center mb-4">
         <Icon className="w-7 h-7" />
       </div>
-      <h3 className="text-base font-bold text-slate-900 dark:text-white">{title}</h3>
-      {description && <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md">{description}</p>}
+      <h3 className="text-base font-bold text-[var(--color-text)]">{title}</h3>
+      {description && <p className="text-sm text-[var(--color-text-secondary)] mt-1 max-w-md">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -41,12 +41,12 @@ export function EmptyState({ icon: Icon = Inbox, title = 'Belum ada data', descr
 
 export function ErrorState({ message = 'Gagal memuat data.', onRetry }) {
   return (
-    <div className="card p-8 text-center flex flex-col items-center justify-center border-rose-200 dark:border-rose-900/50">
-      <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
+    <div className="card p-8 text-center flex flex-col items-center justify-center border-[var(--color-danger)]/30">
+      <div className="w-12 h-12 rounded-2xl bg-[var(--color-danger-soft)] text-[var(--color-danger)] flex items-center justify-center mb-3">
         <AlertOctagon className="w-6 h-6" />
       </div>
-      <h3 className="text-base font-bold text-slate-900 dark:text-white">Terjadi Kendala Koneksi</h3>
-      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md">{message}</p>
+      <h3 className="text-base font-bold text-[var(--color-text)]">Terjadi Kendala Koneksi</h3>
+      <p className="text-sm text-[var(--color-text-secondary)] mt-1 max-w-md">{message}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className="btn-primary mt-4">
           <RefreshCw className="w-4 h-4" /> Coba Lagi
@@ -64,10 +64,10 @@ export function Pagination({ page, pageSize, total, onPageChange }) {
   const end = Math.min(total, page * pageSize);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800 no-print">
-      <p className="text-xs text-slate-500 dark:text-slate-400">
-        Menampilkan <span className="font-semibold text-slate-700 dark:text-slate-200">{start}-{end}</span> dari{' '}
-        <span className="font-semibold text-slate-700 dark:text-slate-200">{total}</span> data
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[var(--color-border)] no-print">
+      <p className="text-xs text-[var(--color-text-secondary)]">
+        Menampilkan <span className="font-semibold text-[var(--color-text)]">{start}-{end}</span> dari{' '}
+        <span className="font-semibold text-[var(--color-text)]">{total}</span> data
       </p>
       <div className="flex items-center gap-1.5">
         <button
@@ -79,7 +79,7 @@ export function Pagination({ page, pageSize, total, onPageChange }) {
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <span className="px-3 text-xs font-semibold text-slate-700 dark:text-slate-200">
+        <span className="px-3 text-xs font-semibold text-[var(--color-text)]">
           Hal {page} / {totalPages}
         </span>
         <button

@@ -82,14 +82,14 @@ export function MasterDataPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-teal-50/45 to-pink-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/25">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400 via-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-teal-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <Database className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Master Data</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Master Data</h1>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               Kelola data referensi Satuan, Supplier, Lokasi/Rak, dan Departemen.
             </p>
           </div>
@@ -110,8 +110,8 @@ export function MasterDataPage() {
             onClick={() => setTab(t.id)}
             className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[40px] border ${
               tab === t.id
-                ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)]'
+                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
             }`}
           >
             {t.label} ({t.count})
@@ -120,7 +120,7 @@ export function MasterDataPage() {
       </div>
 
       {!currentTabObj?.canEdit && (
-        <div className="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-xs text-sky-800 dark:text-sky-300">
+        <div className="p-3.5 rounded-xl bg-[var(--color-info-soft)] border border-[var(--color-info)]/30 text-xs text-[var(--color-info)]">
           Mode baca-saja: Hanya <b>Super Admin</b> yang dapat mengubah data {currentTabObj?.label}.
         </div>
       )}
@@ -172,8 +172,8 @@ export function MasterDataPage() {
                       <span
                         className={`badge ${
                           row.status === 'Aktif'
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                            : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                            ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
+                            : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'
                         }`}
                       >
                         {row.status || 'Aktif'}
@@ -182,10 +182,10 @@ export function MasterDataPage() {
                     {currentTabObj?.canEdit && (
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex gap-1">
-                          <button type="button" onClick={() => openEdit(row)} className="p-2 rounded-lg text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/50">
+                          <button type="button" onClick={() => openEdit(row)} className="p-2 rounded-lg text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]">
                             <Pencil className="w-4 h-4" />
                           </button>
-                          <button type="button" onClick={() => setDeleteTarget(row)} className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">
+                          <button type="button" onClick={() => setDeleteTarget(row)} className="p-2 rounded-lg text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>

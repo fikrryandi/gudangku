@@ -109,14 +109,14 @@ export function StockOpnamePage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-sky-50/50 to-pink-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-cyan-950/25">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 via-cyan-500 to-teal-500 text-white flex items-center justify-center shadow-md shadow-cyan-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-info-soft)] text-[var(--color-info)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <ClipboardCheck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Stock Opname & Penyesuaian</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Stock Opname & Penyesuaian</h1>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               Cocokkan stok fisik gudang dengan stok sistem. Selisih dihitung otomatis dan tercatat di Audit Log.
             </p>
           </div>
@@ -181,10 +181,10 @@ export function StockOpnamePage() {
                       <span
                         className={`badge ${
                           r.selisih > 0
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
                             : r.selisih < 0
-                            ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                            ? 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'
+                            : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]'
                         }`}
                       >
                         {r.selisih > 0 ? `+${r.selisih}` : r.selisih}
@@ -202,7 +202,7 @@ export function StockOpnamePage() {
               <div key={r.id} className="p-4 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-slate-400">{formatDateID(r.tanggal)} • {r.created_by_name}</span>
-                  <span className={`badge ${r.selisih >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                  <span className={`badge ${r.selisih >= 0 ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]' : 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'}`}>
                     Selisih: {r.selisih > 0 ? `+${r.selisih}` : r.selisih}
                   </span>
                 </div>
@@ -269,7 +269,7 @@ export function StockOpnamePage() {
                 <div className="text-[11px] text-slate-400">Selisih</div>
                 <div
                   className={`text-xl font-extrabold mt-0.5 ${
-                    selisih > 0 ? 'text-emerald-600' : selisih < 0 ? 'text-rose-600' : 'text-slate-500'
+                    selisih > 0 ? 'text-[var(--color-success)]' : selisih < 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-secondary)]'
                   }`}
                 >
                   {selisih > 0 ? `+${selisih}` : selisih}

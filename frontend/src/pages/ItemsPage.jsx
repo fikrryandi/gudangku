@@ -10,6 +10,7 @@ import { useToast } from '../context/ToastContext';
 import { apiPost } from '../services/api';
 import { useDebounce } from '../hooks/useDebounce';
 import { formatNumber, formatRupiah, getStockBadgeClass } from '../utils/format';
+import { getCategoryColor } from '../utils/theme';
 import { downloadImportTemplate, exportToCSV, exportToExcel, parseSpreadsheetFile } from '../utils/excel';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
@@ -291,35 +292,35 @@ export function ItemsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header Bersih & Pastel Pink-Lavender */}
-      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-white via-pink-50/55 to-purple-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
+      {/* Header Bersih & Profesional */}
+      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 via-fuchsia-500 to-pink-500 text-white flex items-center justify-center shadow-md shadow-pink-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <Package className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Manajemen Barang</h1>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Manajemen Barang</h1>
               {liveEnabled && (
                 <span className="live-pill">
-                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Stok Live
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] animate-pulse" /> Stok Live
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               Kelola katalog inventaris gudang GA, foto produk, batas stok minimum, dan label QR rak.
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button type="button" onClick={() => setImportOpen(true)} className="btn-secondary btn-sm">
-            <Upload className="w-4 h-4 text-purple-500" /> Import Excel/CSV
+            <Upload className="w-4 h-4 text-[var(--color-primary)]" /> Import Excel/CSV
           </button>
           <button type="button" onClick={() => handleExport('xlsx')} className="btn-secondary btn-sm">
-            <FileSpreadsheet className="w-4 h-4 text-emerald-500" /> Export Excel
+            <FileSpreadsheet className="w-4 h-4 text-[var(--color-success)]" /> Export Excel
           </button>
           <button type="button" onClick={() => handleExport('csv')} className="btn-secondary btn-sm">
-            <Download className="w-4 h-4 text-pink-500" /> CSV
+            <Download className="w-4 h-4 text-[var(--color-info)]" /> CSV
           </button>
           <button type="button" onClick={openCreate} className="btn-primary btn-sm">
             <Plus className="w-4 h-4" /> Tambah Barang
@@ -327,7 +328,7 @@ export function ItemsPage() {
         </div>
       </div>
 
-      {/* Ringkasan Mini Stok Berwarna */}
+      {/* Ringkasan Mini Stok */}
       {!loading && !error && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
@@ -335,32 +336,36 @@ export function ItemsPage() {
               label: 'Total Barang Aktif',
               val: items.filter((i) => i.status === 'Aktif').length,
               icon: Layers,
-              grad: 'from-pink-400 to-fuchsia-500',
-              tint: 'from-pink-50/80 to-fuchsia-50/50 dark:from-pink-950/35 dark:to-fuchsia-950/20 border-pink-200/70 dark:border-pink-900/40',
+              accent: 'border-l-[var(--color-primary)]',
+              iconBox: 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]',
+              active: filterStock === '',
               click: () => setFilterStock('')
             },
             {
               label: 'Stok Aman',
               val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Aman').length,
               icon: CheckCircle2,
-              grad: 'from-emerald-400 to-teal-500',
-              tint: 'from-emerald-50/80 to-teal-50/50 dark:from-emerald-950/35 dark:to-teal-950/20 border-emerald-200/70 dark:border-emerald-900/40',
+              accent: 'border-l-[var(--color-success)]',
+              iconBox: 'bg-[var(--color-success-soft)] text-[var(--color-success)]',
+              active: filterStock === 'Aman',
               click: () => setFilterStock('Aman')
             },
             {
               label: 'Stok Menipis',
               val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Menipis').length,
               icon: AlertTriangle,
-              grad: 'from-amber-400 to-orange-500',
-              tint: 'from-amber-50/85 to-orange-50/50 dark:from-amber-950/35 dark:to-orange-950/20 border-amber-200/70 dark:border-amber-900/40',
+              accent: 'border-l-[var(--color-warning)]',
+              iconBox: 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
+              active: filterStock === 'Menipis',
               click: () => setFilterStock('Menipis')
             },
             {
               label: 'Stok Habis',
               val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Habis').length,
               icon: XCircle,
-              grad: 'from-rose-500 to-pink-600',
-              tint: 'from-rose-50/85 to-pink-50/50 dark:from-rose-950/35 dark:to-pink-950/20 border-rose-200/70 dark:border-rose-900/40',
+              accent: 'border-l-[var(--color-danger)]',
+              iconBox: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
+              active: filterStock === 'Habis',
               click: () => setFilterStock('Habis')
             }
           ].map((s) => {
@@ -370,13 +375,15 @@ export function ItemsPage() {
                 key={s.label}
                 type="button"
                 onClick={s.click}
-                className={`rounded-2xl border p-3.5 bg-gradient-to-br flex items-center justify-between gap-3 text-left transition hover:-translate-y-0.5 hover:shadow-soft ${s.tint}`}
+                className={`card border-l-4 ${s.accent} p-3.5 flex items-center justify-between gap-3 text-left transition hover:shadow-card ${
+                  s.active ? 'ring-1 ring-[var(--color-primary)]' : ''
+                }`}
               >
                 <div>
-                  <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">{s.label}</div>
-                  <div className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">{formatNumber(s.val)}</div>
+                  <div className="text-xs font-semibold text-[var(--color-text-secondary)]">{s.label}</div>
+                  <div className="text-xl font-extrabold text-[var(--color-text)] mt-0.5">{formatNumber(s.val)}</div>
                 </div>
-                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${s.grad} text-white flex items-center justify-center shadow-sm shrink-0`}>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${s.iconBox}`}>
                   <Icon className="w-5 h-5" />
                 </div>
               </button>
@@ -422,12 +429,12 @@ export function ItemsPage() {
               <option value="Nonaktif">Nonaktif</option>
               <option value="ALL">Semua</option>
             </select>
-            <div className="hidden md:flex rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
+            <div className="hidden md:flex rounded-xl border border-[var(--color-border)] overflow-hidden shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
                 aria-label="Tampilan Tabel"
-                className={`p-2.5 ${viewMode === 'table' ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-500'}`}
+                className={`p-2.5 transition ${viewMode === 'table' ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)]' : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]'}`}
               >
                 <List className="w-4 h-4" />
               </button>
@@ -435,7 +442,7 @@ export function ItemsPage() {
                 type="button"
                 onClick={() => setViewMode('card')}
                 aria-label="Tampilan Kartu"
-                className={`p-2.5 ${viewMode === 'card' ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-500'}`}
+                className={`p-2.5 transition ${viewMode === 'card' ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)]' : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]'}`}
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>
@@ -467,7 +474,7 @@ export function ItemsPage() {
             <div className="hidden md:block card overflow-hidden">
               <div className="overflow-x-auto max-h-[65vh]">
                 <table className="w-full text-sm text-left">
-                  <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800/95 border-b border-slate-200 dark:border-slate-700 text-xs uppercase text-slate-500 dark:text-slate-400">
+                  <thead className="sticky top-0 z-10 bg-[var(--color-table-head)] border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-text-secondary)]">
                     <tr>
                       <th className="px-4 py-3.5 cursor-pointer select-none" onClick={() => toggleSort('kode_barang')}>
                         <span className="inline-flex items-center gap-1">Barang <ArrowUpDown className="w-3 h-3" /></span>
@@ -486,51 +493,56 @@ export function ItemsPage() {
                       <th className="px-4 py-3.5 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {paginated.map((it) => (
-                      <tr key={it.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                  <tbody className="divide-y divide-[var(--color-border)]">
+                    {paginated.map((it, idx) => (
+                      <tr key={it.id} className="hover:bg-[var(--color-table-hover)] transition">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <ItemPhoto src={it.foto_url} alt={it.nama_barang} className="w-11 h-11 rounded-xl" />
                             <div className="min-w-0">
-                              <div className="font-bold text-slate-900 dark:text-white truncate max-w-[260px]">{it.nama_barang}</div>
-                              <div className="text-xs text-slate-400">{it.kode_barang} {it.status === 'Nonaktif' ? '• (Nonaktif)' : ''}</div>
+                              <div className="font-bold text-[var(--color-text)] truncate max-w-[260px]">{it.nama_barang}</div>
+                              <div className="text-xs text-[var(--color-text-secondary)]">{it.kode_barang} {it.status === 'Nonaktif' ? '• (Nonaktif)' : ''}</div>
                             </div>
                           </div>
                         </td>
                         <td className="px-4 py-3">
                           <span
                             className="badge text-white"
-                            style={{ backgroundColor: it.warna_kategori || '#4f46e5' }}
+                            style={{ backgroundColor: getCategoryColor(it.warna_kategori, idx) }}
                           >
                             {it.kode_kategori || it.nama_kategori}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">{it.nama_lokasi}</td>
+                        <td className="px-4 py-3 text-xs text-[var(--color-text-secondary)]">{it.nama_lokasi}</td>
                         <td className="px-4 py-3 text-right">
-                          <div className="font-extrabold text-slate-900 dark:text-white">
-                            {formatNumber(it.stok_saat_ini)} <span className="text-xs font-normal text-slate-400">{it.nama_satuan}</span>
+                          <div className="font-extrabold text-[var(--color-text)]">
+                            {formatNumber(it.stok_saat_ini)} <span className="text-xs font-normal text-[var(--color-text-secondary)]">{it.nama_satuan}</span>
                           </div>
-                          <div className="text-[11px] text-slate-400">Min: {it.stok_minimum}</div>
+                          <div className="text-[11px] text-[var(--color-text-secondary)]">Min: {it.stok_minimum}</div>
                         </td>
-                        <td className="px-4 py-3 text-right font-medium text-slate-700 dark:text-slate-200">
+                        <td className="px-4 py-3 text-right font-medium text-[var(--color-text)]">
                           {it.harga_satuan > 0 ? formatRupiah(it.harga_satuan) : '-'}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`badge ${getStockBadgeClass(it.stock_status)}`}>{it.stock_status}</span>
+                          <span className={`badge ${getStockBadgeClass(it.stock_status)}`}>
+                            {it.stock_status === 'Aman' && <CheckCircle2 className="w-3 h-3" />}
+                            {it.stock_status === 'Menipis' && <AlertTriangle className="w-3 h-3" />}
+                            {it.stock_status === 'Habis' && <XCircle className="w-3 h-3" />}
+                            {it.stock_status}
+                          </span>
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-1">
-                            <button type="button" onClick={() => setDetailItem(it)} title="Detail" className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                            <button type="button" onClick={() => setDetailItem(it)} title="Detail" className="p-2 rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">
                               <Eye className="w-4 h-4" />
                             </button>
-                            <button type="button" onClick={() => openQrLabel(it)} title="Cetak Label QR" className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                            <button type="button" onClick={() => openQrLabel(it)} title="Cetak Label QR" className="p-2 rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">
                               <QrCode className="w-4 h-4" />
                             </button>
-                            <button type="button" onClick={() => openEdit(it)} title="Edit" className="p-2 rounded-lg text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/50">
+                            <button type="button" onClick={() => openEdit(it)} title="Edit" className="p-2 rounded-lg text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]">
                               <Pencil className="w-4 h-4" />
                             </button>
-                            <button type="button" onClick={() => setDeleteTarget(it)} title="Nonaktifkan / Hapus" className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">
+                            <button type="button" onClick={() => setDeleteTarget(it)} title="Nonaktifkan / Hapus" className="p-2 rounded-lg text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]">
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
@@ -578,11 +590,11 @@ export function ItemsPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-1 pt-1 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center justify-end gap-1 pt-1 border-t border-[var(--color-border)]">
                     <button type="button" onClick={() => setDetailItem(it)} className="btn-ghost btn-sm"><Eye className="w-3.5 h-3.5" /></button>
                     <button type="button" onClick={() => openQrLabel(it)} className="btn-ghost btn-sm"><QrCode className="w-3.5 h-3.5" /></button>
-                    <button type="button" onClick={() => openEdit(it)} className="btn-ghost btn-sm text-brand-600"><Pencil className="w-3.5 h-3.5" /> Edit</button>
-                    <button type="button" onClick={() => setDeleteTarget(it)} className="btn-ghost btn-sm text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => openEdit(it)} className="btn-ghost btn-sm text-[var(--color-primary)]"><Pencil className="w-3.5 h-3.5" /> Edit</button>
+                    <button type="button" onClick={() => setDeleteTarget(it)} className="btn-ghost btn-sm text-[var(--color-danger)]"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
               ))}
@@ -770,7 +782,7 @@ export function ItemsPage() {
               <ItemPhoto src={detailItem.foto_url} alt={detailItem.nama_barang} className="w-full sm:w-40 h-44 rounded-2xl" />
               <div className="flex-1 space-y-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <span className="badge text-white" style={{ backgroundColor: detailItem.warna_kategori }}>{detailItem.nama_kategori}</span>
+                  <span className="badge text-white" style={{ backgroundColor: getCategoryColor(detailItem.warna_kategori, 0) }}>{detailItem.nama_kategori}</span>
                   <span className={`badge ${getStockBadgeClass(detailItem.stock_status)}`}>{detailItem.stock_status}</span>
                 </div>
                 <p><span className="text-slate-400">Lokasi:</span> <b>{detailItem.nama_lokasi}</b></p>
@@ -796,9 +808,9 @@ export function ItemsPage() {
         size="xl"
       >
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
-              <div className="font-bold text-indigo-900 dark:text-indigo-200">Template Excel Rapi + Panduan Kolom</div>
+          <div className="p-4 rounded-2xl bg-[var(--color-primary-soft)] border border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-[var(--color-text-secondary)] space-y-0.5">
+              <div className="font-bold text-[var(--color-primary)]">Template Excel Rapi + Panduan Kolom</div>
               <div>Berisi header terformat otomatis & Sheet 2 berisi daftar kode kategori/satuan aktif Anda.</div>
             </div>
             <div className="flex flex-wrap gap-2 shrink-0">
@@ -835,11 +847,11 @@ export function ItemsPage() {
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
                   Preview Data Siap Import ({importRows.length} baris — menampilkan hingga 10 baris pertama):
                 </p>
-                <span className="badge bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <span className="badge bg-[var(--color-success-soft)] text-[var(--color-success)]">
                   {importRows.length} Baris Valid Terbaca
                 </span>
               </div>
-              <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl max-h-72">
+              <div className="overflow-x-auto border border-[var(--color-border)] rounded-2xl max-h-72">
                 <table className="w-full text-xs text-left">
                   <thead>
                     <tr>
@@ -856,10 +868,10 @@ export function ItemsPage() {
                   <tbody>
                     {importRows.slice(0, 10).map((r, i) => (
                       <tr key={i}>
-                        <td className="text-slate-400">{r.kode_barang || '(Auto)'}</td>
-                        <td className="font-bold text-slate-900 dark:text-white">{r.nama_barang}</td>
+                        <td className="text-[var(--color-text-secondary)]">{r.kode_barang || '(Auto)'}</td>
+                        <td className="font-bold text-[var(--color-text)]">{r.nama_barang}</td>
                         <td>
-                          <span className="badge bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          <span className="badge bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                             {r.kategori || '-'}
                           </span>
                         </td>

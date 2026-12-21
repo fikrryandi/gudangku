@@ -173,21 +173,21 @@ export function StockOutPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/55 to-pink-50/45 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/25">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-amber-400 text-white flex items-center justify-center shadow-md shadow-rose-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-warning-soft)] text-[var(--color-warning)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <ArrowUpFromLine className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Barang Keluar</h1>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Barang Keluar</h1>
               {liveEnabled && (
                 <span className="live-pill">
-                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Live Realtime
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] animate-pulse" /> Live Realtime
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               Catat pengeluaran langsung dan pantau serah terima permintaan secara real-time dengan peringatan stok otomatis.
             </p>
           </div>
@@ -195,7 +195,7 @@ export function StockOutPage() {
         <div className="flex flex-wrap gap-2 self-start sm:self-auto shrink-0">
           {filtered.length > 0 && (
             <button type="button" onClick={handleExportExcel} className="btn-secondary btn-sm">
-              <FileSpreadsheet className="w-4 h-4 text-emerald-500" /> Export Excel
+              <FileSpreadsheet className="w-4 h-4 text-[var(--color-success)]" /> Export Excel
             </button>
           )}
           <button type="button" onClick={() => setFormOpen(true)} className="btn-primary btn-sm">
@@ -271,23 +271,23 @@ export function StockOutPage() {
                       <span
                         className={`badge ${
                           r.sumber === 'Permintaan'
-                            ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                            : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            ? 'bg-[var(--color-info-soft)] text-[var(--color-info)]'
+                            : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'
                         }`}
                       >
                         {r.sumber}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-extrabold text-rose-600 dark:text-rose-400">
+                    <td className="px-4 py-3 text-right font-extrabold text-[var(--color-danger)]">
                       -{formatNumber(r.qty)} {r.nama_satuan}
                     </td>
                     <td className="px-4 py-3 text-center">
                       {r.bukti_url ? (
-                        <a href={r.bukti_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline">
+                        <a href={r.bukti_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:underline">
                           Lihat <ExternalLink className="w-3 h-3" />
                         </a>
                       ) : (
-                        <span className="text-xs text-slate-400">-</span>
+                        <span className="text-xs text-[var(--color-text-secondary)]">-</span>
                       )}
                     </td>
                   </tr>
@@ -301,7 +301,7 @@ export function StockOutPage() {
               <div key={r.id} className="p-4 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-500">{r.no_transaksi} • {formatDateID(r.tanggal)}</span>
-                  <span className="font-extrabold text-sm text-rose-600">-{formatNumber(r.qty)} {r.nama_satuan}</span>
+                  <span className="font-extrabold text-sm text-[var(--color-danger)]">-{formatNumber(r.qty)} {r.nama_satuan}</span>
                 </div>
                 <div className="font-bold text-sm text-slate-900 dark:text-white">{r.nama_barang}</div>
                 <div className="text-xs text-slate-500">Penerima: {r.penerima} ({r.nama_departemen}) • {r.sumber}</div>
@@ -389,7 +389,7 @@ export function StockOutPage() {
                         required
                         value={line.qty}
                         onChange={(e) => setLines(lines.map((l, i) => (i === idx ? { ...l, qty: e.target.value } : l)))}
-                        className={`input font-bold ${overStock ? 'border-rose-500 ring-1 ring-rose-500' : ''}`}
+                        className={`input font-bold ${overStock ? 'border-[var(--color-danger)] ring-1 ring-[var(--color-danger)]' : ''}`}
                       />
                     </div>
                     <div className="sm:col-span-1 flex justify-end">
@@ -397,14 +397,14 @@ export function StockOutPage() {
                         type="button"
                         disabled={lines.length <= 1}
                         onClick={() => setLines(lines.filter((_, i) => i !== idx))}
-                        className="p-2.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-30"
+                        className="p-2.5 rounded-xl text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] disabled:opacity-30"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                   {overStock && (
-                    <p className="text-xs text-rose-600 flex items-center gap-1 font-semibold">
+                    <p className="text-xs text-[var(--color-danger)] flex items-center gap-1 font-semibold">
                       <AlertCircle className="w-3.5 h-3.5" /> Jumlah melebihi stok tersedia ({selectedItem.stok_saat_ini} {selectedItem.nama_satuan}).
                     </p>
                   )}

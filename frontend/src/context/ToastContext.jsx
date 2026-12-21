@@ -26,10 +26,10 @@ export function ToastProvider({ children }) {
   };
 
   const styles = {
-    success: 'bg-emerald-600 text-white border-emerald-500',
-    error: 'bg-rose-600 text-white border-rose-500',
-    warning: 'bg-amber-500 text-slate-950 border-amber-400',
-    info: 'bg-slate-900 text-white border-slate-700 dark:bg-slate-800'
+    success: 'bg-[#15803D] text-white border-[#166534]',
+    error: 'bg-[#B91C1C] text-white border-[#991B1B]',
+    warning: 'bg-[#B45309] text-white border-[#92400E]',
+    info: 'bg-[#0F2A4A] text-white border-[#1E3A8A]'
   };
 
   const icons = {
@@ -51,7 +51,7 @@ export function ToastProvider({ children }) {
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl border shadow-elevated transition-all ${styles[t.type]}`}
+              className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-elevated transition-all ${styles[t.type]}`}
             >
               <Icon className="w-5 h-5 shrink-0 mt-0.5" />
               <p className="text-sm font-medium flex-1 leading-snug">{t.message}</p>

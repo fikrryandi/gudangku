@@ -55,14 +55,14 @@ export function AuditLogPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-rose-50/50 to-pink-50/45 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/20">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-red-500 text-white flex items-center justify-center shadow-md shadow-rose-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Audit Log Sistem</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Audit Log Sistem</h1>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               Jejak rekam lengkap setiap perubahan data, login, transaksi stok, dan persetujuan.
             </p>
           </div>
@@ -118,7 +118,7 @@ export function AuditLogPage() {
                     <td className="px-4 py-2.5 whitespace-nowrap text-xs text-slate-500">{formatDateTimeID(l.timestamp)}</td>
                     <td className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white">{l.nama}</td>
                     <td className="px-4 py-2.5">
-                      <span className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">{l.aksi}</span>
+                      <span className="badge bg-[var(--color-primary-soft)] text-[var(--color-primary)]">{l.aksi}</span>
                     </td>
                     <td className="px-4 py-2.5 text-xs">
                       <b>{l.tabel}</b> • <span className="text-slate-400">{l.record_id}</span>
@@ -155,8 +155,8 @@ export function AuditLogPage() {
               </pre>
             </div>
             <div>
-              <div className="font-bold text-slate-500 mb-1.5">Data Sesudah (Baru)</div>
-              <pre className="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 overflow-x-auto max-h-72 text-[11px]">
+              <div className="font-bold text-[var(--color-text-secondary)] mb-1.5">Data Sesudah (Baru)</div>
+              <pre className="p-3 rounded-xl bg-[var(--color-success-soft)]/60 text-[var(--color-text)] overflow-x-auto max-h-72 text-[11px]">
                 {prettyJson(detailLog.data_baru)}
               </pre>
             </div>

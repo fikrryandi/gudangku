@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard, Package, Tags, ArrowDownToLine, ArrowUpFromLine,
   ClipboardCheck, ClipboardList, FileBarChart2, Database, Users,
   Settings, ShieldAlert, ShoppingCart, ShoppingBag, Bell, Sun, Moon,
   Menu, X, LogOut, UserCircle, CheckCheck, Plus, CalendarClock,
-  Volume2, VolumeX, Radio, AlertTriangle, BellRing, Sparkles
+  Volume2, VolumeX, Radio, AlertTriangle, BellRing
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
@@ -12,122 +12,21 @@ import { apiPost } from '../../services/api';
 import { formatDateTimeID, getRoleLabel } from '../../utils/format';
 import { playNewRequestSound, requestBrowserNotificationPermission } from '../../utils/sound';
 
-/**
- * Palet ikon & gradien estetik bernuansa feminin (Sakura Pink, Berry, Lavender, Peach, Mint, Baby Sky).
- */
 const PAGE_META = {
-  dashboard: {
-    title: 'Dashboard',
-    subtitle: 'Ringkasan & Analitik Gudang',
-    icon: LayoutDashboard,
-    gradient: 'from-pink-500 via-rose-500 to-fuchsia-500',
-    softBg: 'bg-pink-50 dark:bg-pink-950/50',
-    iconColor: 'text-pink-500 dark:text-pink-400'
-  },
-  catalog: {
-    title: 'Katalog Barang',
-    subtitle: 'Pilih Barang & Keranjang Permintaan',
-    icon: ShoppingBag,
-    gradient: 'from-fuchsia-500 via-pink-500 to-rose-400',
-    softBg: 'bg-fuchsia-50 dark:bg-fuchsia-950/50',
-    iconColor: 'text-fuchsia-500 dark:text-fuchsia-400'
-  },
-  requests: {
-    title: 'Permintaan Barang',
-    subtitle: 'Pengajuan, Persetujuan & Tanda Terima',
-    icon: ClipboardList,
-    gradient: 'from-rose-400 via-pink-500 to-orange-400',
-    softBg: 'bg-rose-50 dark:bg-rose-950/50',
-    iconColor: 'text-rose-500 dark:text-rose-400'
-  },
-  items: {
-    title: 'Data Barang',
-    subtitle: 'Inventaris, Stok & Label QR',
-    icon: Package,
-    gradient: 'from-purple-500 via-fuchsia-500 to-pink-500',
-    softBg: 'bg-purple-50 dark:bg-purple-950/50',
-    iconColor: 'text-purple-500 dark:text-purple-400'
-  },
-  categories: {
-    title: 'Kategori Barang',
-    subtitle: 'Pengelompokan Dinamis',
-    icon: Tags,
-    gradient: 'from-violet-500 via-purple-500 to-fuchsia-500',
-    softBg: 'bg-violet-50 dark:bg-violet-950/50',
-    iconColor: 'text-violet-500 dark:text-violet-400'
-  },
-  stock_in: {
-    title: 'Barang Masuk',
-    subtitle: 'Penerimaan & Restock Real-Time',
-    icon: ArrowDownToLine,
-    gradient: 'from-emerald-400 via-teal-500 to-cyan-500',
-    softBg: 'bg-emerald-50 dark:bg-emerald-950/50',
-    iconColor: 'text-emerald-500 dark:text-emerald-400'
-  },
-  stock_out: {
-    title: 'Barang Keluar',
-    subtitle: 'Distribusi & Pengeluaran Real-Time',
-    icon: ArrowUpFromLine,
-    gradient: 'from-rose-500 via-pink-500 to-amber-400',
-    softBg: 'bg-rose-50 dark:bg-rose-950/50',
-    iconColor: 'text-rose-500 dark:text-rose-400'
-  },
-  opname: {
-    title: 'Stock Opname',
-    subtitle: 'Penyesuaian Stok Fisik vs Sistem',
-    icon: ClipboardCheck,
-    gradient: 'from-sky-400 via-cyan-500 to-teal-500',
-    softBg: 'bg-sky-50 dark:bg-sky-950/50',
-    iconColor: 'text-sky-500 dark:text-sky-400'
-  },
-  reports: {
-    title: 'Laporan & Kartu Stok',
-    subtitle: 'Analisis & Export Excel / PDF',
-    icon: FileBarChart2,
-    gradient: 'from-pink-500 via-purple-500 to-indigo-500',
-    softBg: 'bg-purple-50 dark:bg-purple-950/50',
-    iconColor: 'text-purple-500 dark:text-purple-400'
-  },
-  master: {
-    title: 'Master Data',
-    subtitle: 'Satuan, Supplier, Lokasi & Departemen',
-    icon: Database,
-    gradient: 'from-teal-400 via-emerald-500 to-teal-500',
-    softBg: 'bg-teal-50 dark:bg-teal-950/50',
-    iconColor: 'text-teal-500 dark:text-teal-400'
-  },
-  users: {
-    title: 'Manajemen Pengguna',
-    subtitle: 'Akun, Role & Hak Akses',
-    icon: Users,
-    gradient: 'from-fuchsia-500 via-purple-500 to-violet-500',
-    softBg: 'bg-fuchsia-50 dark:bg-fuchsia-950/50',
-    iconColor: 'text-fuchsia-500 dark:text-fuchsia-400'
-  },
-  settings: {
-    title: 'Pengaturan Sistem',
-    subtitle: 'Identitas Perusahaan & Preferensi',
-    icon: Settings,
-    gradient: 'from-pink-500 via-rose-400 to-purple-500',
-    softBg: 'bg-pink-50 dark:bg-pink-950/50',
-    iconColor: 'text-pink-500 dark:text-pink-400'
-  },
-  audit: {
-    title: 'Audit Log',
-    subtitle: 'Rekam Jejak Aktivitas Sistem',
-    icon: ShieldAlert,
-    gradient: 'from-rose-500 to-red-500',
-    softBg: 'bg-rose-50 dark:bg-rose-950/50',
-    iconColor: 'text-rose-500 dark:text-rose-400'
-  },
-  profile: {
-    title: 'Profil Saya',
-    subtitle: 'Informasi Akun & Keamanan',
-    icon: UserCircle,
-    gradient: 'from-pink-400 via-fuchsia-500 to-purple-500',
-    softBg: 'bg-pink-50 dark:bg-pink-950/50',
-    iconColor: 'text-pink-500 dark:text-pink-400'
-  }
+  dashboard: { title: 'Dashboard', subtitle: 'Ringkasan & Analitik Gudang', icon: LayoutDashboard },
+  catalog: { title: 'Katalog Barang', subtitle: 'Pilih Barang & Keranjang Permintaan', icon: ShoppingBag },
+  requests: { title: 'Permintaan Barang', subtitle: 'Pengajuan, Persetujuan & Tanda Terima', icon: ClipboardList },
+  items: { title: 'Data Barang', subtitle: 'Inventaris, Stok & Label QR', icon: Package },
+  categories: { title: 'Kategori Barang', subtitle: 'Pengelompokan Dinamis', icon: Tags },
+  stock_in: { title: 'Barang Masuk', subtitle: 'Penerimaan & Restock Real-Time', icon: ArrowDownToLine },
+  stock_out: { title: 'Barang Keluar', subtitle: 'Distribusi & Pengeluaran Real-Time', icon: ArrowUpFromLine },
+  opname: { title: 'Stock Opname', subtitle: 'Penyesuaian Stok Fisik vs Sistem', icon: ClipboardCheck },
+  reports: { title: 'Laporan & Kartu Stok', subtitle: 'Analisis & Export Excel / PDF', icon: FileBarChart2 },
+  master: { title: 'Master Data', subtitle: 'Satuan, Supplier, Lokasi & Departemen', icon: Database },
+  users: { title: 'Manajemen Pengguna', subtitle: 'Akun, Role & Hak Akses', icon: Users },
+  settings: { title: 'Pengaturan Sistem', subtitle: 'Identitas Perusahaan & Preferensi', icon: Settings },
+  audit: { title: 'Audit Log', subtitle: 'Rekam Jejak Aktivitas Sistem', icon: ShieldAlert },
+  profile: { title: 'Profil Saya', subtitle: 'Informasi Akun & Keamanan', icon: UserCircle }
 };
 
 function RealtimeClock() {
@@ -153,12 +52,12 @@ function RealtimeClock() {
   });
 
   return (
-    <div className="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-pink-50/90 via-fuchsia-50/75 to-purple-50/85 dark:from-pink-950/50 dark:via-purple-950/50 dark:to-slate-900 border border-pink-200/80 dark:border-pink-900/50">
-      <CalendarClock className="w-3.5 h-3.5 text-pink-500 dark:text-pink-400 shrink-0" />
+    <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)]">
+      <CalendarClock className="w-3.5 h-3.5 text-[var(--color-text-secondary)] shrink-0" />
       <div className="flex items-center gap-1.5 text-xs whitespace-nowrap">
-        <span className="font-medium text-slate-600 dark:text-pink-100/80">{tanggal}</span>
-        <span className="text-pink-300 dark:text-pink-700">•</span>
-        <span className="font-extrabold tabular-nums text-pink-600 dark:text-pink-300">
+        <span className="font-medium text-[var(--color-text-secondary)]">{tanggal}</span>
+        <span className="text-[var(--color-border-strong)]">•</span>
+        <span className="font-bold tabular-nums text-[var(--color-primary)]">
           {waktu} <span className="text-[10px] font-semibold opacity-75">WIB</span>
         </span>
       </div>
@@ -193,12 +92,11 @@ export function AppLayout({ children }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [lowStockOpen, setLowStockOpen] = useState(false);
   const [lowStockPopupOpen, setLowStockPopupOpen] = useState(false);
-  const prevLowStockSigRef = React.useRef('');
+  const prevLowStockSigRef = useRef('');
 
   const isSuper = user?.role === 'SUPER_ADMIN';
   const isPemohon = user?.role === 'PEMOHON';
 
-  // Tampilkan popup pojok kanan atas otomatis saat terdeteksi barang stok menipis/habis baru
   useEffect(() => {
     if (isPemohon || lowStockSummary.count === 0) return;
     const sig = lowStockSummary.items.map((i) => `${i.id}:${i.stok_saat_ini}`).join('|');
@@ -330,9 +228,9 @@ export function AppLayout({ children }) {
   };
 
   const renderSidebarNav = (isDrawer = false) => (
-    <div className="flex flex-col h-full bg-gradient-to-b from-pink-600 via-fuchsia-700 to-purple-800 dark:from-pink-900 dark:via-fuchsia-950 dark:to-purple-950 text-white select-none">
-      {/* Brand Header Gaya Jobie */}
-      <div className="h-20 px-5 flex items-center justify-between shrink-0">
+    <div className="flex flex-col h-full bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)] select-none">
+      {/* Brand Header */}
+      <div className="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
         <button
           type="button"
           onClick={() => handleNavClick('dashboard')}
@@ -343,18 +241,18 @@ export function AppLayout({ children }) {
               src={settings.logo_url}
               alt="Logo"
               referrerPolicy="no-referrer"
-              className="w-10 h-10 rounded-full object-contain bg-white p-1 shadow-md shrink-0"
+              className="w-9 h-9 rounded-lg object-contain bg-white p-0.5 shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-white text-pink-600 font-black text-base flex items-center justify-center shadow-md shrink-0">
+            <div className="w-9 h-9 rounded-[10px] bg-[#2563EB] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
               GA
             </div>
           )}
           <div className="min-w-0">
-            <div className="text-lg font-extrabold text-white tracking-tight truncate leading-tight">
+            <div className="text-sm font-extrabold text-white tracking-tight truncate leading-tight">
               Inventory GA
             </div>
-            <div className="text-[11px] text-pink-100/80 truncate">
+            <div className="text-[11px] text-[#94A3B8] truncate">
               {settings?.nama_perusahaan || 'Gudang General Affairs'}
             </div>
           </div>
@@ -365,21 +263,21 @@ export function AppLayout({ children }) {
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Tutup menu"
-            className="p-2 rounded-xl text-white/80 hover:bg-white/15"
+            className="p-2 rounded-lg text-[#CBD5E1] hover:bg-white/[0.08]"
           >
             <X className="w-5 h-5" />
           </button>
         )}
       </div>
 
-      {/* Navigation Links dengan Tab Aktif Melengkung (Jobie Style) */}
-      <nav className="flex-1 overflow-y-auto pl-4 pr-0 py-3 space-y-5 overflow-x-hidden" aria-label="Menu Navigasi">
+      {/* Navigation Links — Navy Solid #0F2A4A, Active #2563EB rounded 10px */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Menu Navigasi">
         {navGroups.map((group) => (
           <div key={group.label}>
-            <div className="px-4 mb-2 text-[10px] font-bold uppercase tracking-widest text-pink-200/70">
+            <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-[var(--color-sidebar-group)]">
               {group.label}
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {group.items.map((item) => {
                 const meta = PAGE_META[item.id] || PAGE_META.dashboard;
                 const Icon = meta.icon;
@@ -389,24 +287,18 @@ export function AppLayout({ children }) {
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
-                    className={`w-full flex items-center gap-3.5 pl-4 pr-5 py-3 text-[13.5px] transition-all duration-150 min-h-[46px] ${
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-[13px] rounded-[10px] transition-colors duration-150 min-h-[42px] ${
                       isActive
-                        ? isDrawer
-                          ? 'bg-white dark:bg-slate-900 text-pink-600 dark:text-pink-300 font-extrabold rounded-l-full shadow-sm'
-                          : 'sidebar-active-tab text-pink-600 dark:text-pink-300 font-extrabold'
-                        : 'text-white/85 hover:text-white hover:bg-white/10 font-medium rounded-l-full'
+                        ? 'bg-[#2563EB] text-white font-bold shadow-sm'
+                        : 'text-[#CBD5E1] hover:bg-white/[0.08] hover:text-white font-medium'
                     }`}
                   >
-                    <Icon
-                      className={`w-5 h-5 shrink-0 ${
-                        isActive ? 'text-pink-600 dark:text-pink-300' : 'text-pink-100/90'
-                      }`}
-                    />
+                    <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-white' : 'text-[#94A3B8]'}`} />
                     <span className="truncate flex-1 text-left">{item.label}</span>
                     {item.badge ? (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                          isActive ? 'bg-pink-100 text-pink-700 dark:bg-pink-900/60 dark:text-pink-200' : 'bg-white/20 text-white'
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          isActive ? 'bg-white/20 text-white' : 'bg-[#2563EB] text-white'
                         }`}
                       >
                         {item.badge}
@@ -415,9 +307,7 @@ export function AppLayout({ children }) {
                     {item.alertCount ? (
                       <span
                         title={`${item.alertCount} barang stok menipis/habis`}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                          isActive ? 'bg-amber-100 text-amber-800' : 'bg-amber-400 text-slate-950'
-                        }`}
+                        className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#B45309]"
                       >
                         {item.alertCount}
                       </span>
@@ -430,24 +320,27 @@ export function AppLayout({ children }) {
         ))}
       </nav>
 
-      {/* Footer Sidebar */}
-      <div className="p-4 border-t border-white/15 shrink-0">
-        <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15">
+      {/* Kartu Profil Bawah: rgba(255,255,255,0.06) */}
+      <div className="p-3 border-t border-white/10 shrink-0">
+        <div
+          className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-white/10"
+          style={{ backgroundColor: 'var(--color-sidebar-profile)' }}
+        >
           {user?.foto_url ? (
             <img
               src={user.foto_url}
               alt={user.nama_lengkap}
               referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-white/50"
+              className="w-9 h-9 rounded-full object-cover shrink-0 ring-1 ring-white/25"
             />
           ) : (
-            <div className="w-9 h-9 rounded-full bg-white text-pink-600 font-extrabold text-xs flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center shrink-0">
               {(user?.nama_lengkap || 'U').substring(0, 2).toUpperCase()}
             </div>
           )}
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold text-white truncate">{user?.nama_lengkap}</div>
-            <div className="text-[11px] font-medium text-pink-100/80 truncate">
+            <div className="text-[11px] font-medium text-[#94A3B8] truncate">
               {getRoleLabel(user?.role)}
             </div>
           </div>
@@ -456,12 +349,12 @@ export function AppLayout({ children }) {
             onClick={logout}
             title="Keluar"
             aria-label="Keluar dari aplikasi"
-            className="p-2 rounded-xl text-pink-100 hover:text-white hover:bg-white/20 transition"
+            className="p-2 rounded-lg text-[#CBD5E1] hover:text-white hover:bg-white/[0.08] transition"
           >
             <LogOut className="w-4 h-4" />
           </button>
         </div>
-        <div className="mt-2.5 px-1 text-[10px] text-pink-100/60">
+        <div className="mt-2 px-1 text-[10px] text-[#94A3B8]/80">
           © {new Date().getFullYear()} Inventory Gudang GA
         </div>
       </div>
@@ -469,7 +362,7 @@ export function AppLayout({ children }) {
   );
 
   return (
-    <div className={`min-h-screen w-full flex overflow-x-clip ${!collapsed ? 'md:bg-gradient-to-b md:from-pink-600 md:via-fuchsia-700 md:to-purple-800 dark:md:from-pink-900 dark:md:via-fuchsia-950 dark:md:to-purple-950' : ''}`}>
+    <div className="min-h-screen w-full flex overflow-x-clip bg-[var(--color-bg)]">
       {/* Desktop & Tablet Sidebar */}
       <aside
         className={`hidden md:flex flex-col fixed inset-y-0 left-0 z-30 w-64 transition-transform duration-300 ease-in-out no-print ${
@@ -482,7 +375,7 @@ export function AppLayout({ children }) {
       {/* Mobile Drawer Sidebar */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 md:hidden flex bg-rose-950/45 backdrop-blur-xs no-print"
+          className="fixed inset-0 z-50 md:hidden flex bg-slate-950/50 backdrop-blur-xs no-print"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMobileMenuOpen(false);
           }}
@@ -493,46 +386,44 @@ export function AppLayout({ children }) {
         </div>
       )}
 
-      {/* Main Content Area — Melengkung cantik di sisi kiri saat sidebar terbuka + 100% fluid */}
+      {/* Main Content Area — 100% Fluid mengikuti lebar layar */}
       <div
         className={`flex-1 flex flex-col w-full min-w-0 min-h-screen transition-all duration-300 ease-in-out ${
-          collapsed ? 'md:ml-0' : 'md:ml-64 md:rounded-tl-[32px] md:rounded-bl-[32px]'
-        } bg-[#fff8fc] dark:bg-[#160d1d] overflow-x-clip`}
+          collapsed ? 'md:ml-0' : 'md:ml-64'
+        } bg-[var(--color-bg)] overflow-x-clip`}
       >
-        {/* Topbar Estetik Pastel Pink */}
-        <header className="sticky top-0 z-20 h-16 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-pink-100/90 dark:border-pink-950/60 px-4 lg:px-6 flex items-center justify-between gap-2.5 no-print">
-          {/* Kiri: Garis Tiga + Nama Menu Aktif */}
+        {/* Header Putih Bersih dengan Border Bawah Tipis */}
+        <header className="sticky top-0 z-20 h-16 bg-[var(--color-surface)] border-b border-[var(--color-border)] px-4 lg:px-6 flex items-center justify-between gap-2.5 no-print">
+          {/* Kiri: Garis Tiga + Ikon Primary Soft + Judul Halaman */}
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={handleToggleSidebar}
               aria-label="Sembunyikan atau tampilkan sidebar"
               title={collapsed ? 'Tampilkan Sidebar' : 'Sembunyikan Sidebar'}
-              className="p-2.5 -ml-1 rounded-2xl text-pink-600 dark:text-pink-400 bg-pink-50/80 dark:bg-pink-950/40 hover:bg-pink-100 dark:hover:bg-pink-900/50 border border-pink-200/70 dark:border-pink-900/60 min-w-[42px] min-h-[42px] flex items-center justify-center transition active:scale-95 shrink-0"
+              className="p-2.5 -ml-1 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] border border-[var(--color-border)] min-w-[42px] min-h-[42px] flex items-center justify-center transition active:scale-95 shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className={`hidden sm:flex w-9 h-9 rounded-2xl bg-gradient-to-br ${currentPage.gradient} text-white items-center justify-center shadow-sm shrink-0`}
-              >
+              <div className="hidden sm:flex w-9 h-9 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] items-center justify-center shrink-0">
                 <ActivePageIcon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight">
+                <h2 className="text-sm sm:text-base font-extrabold text-[var(--color-text)] truncate leading-tight">
                   {headerTitle}
                 </h2>
-                <p className="hidden sm:block text-[11px] text-pink-500/80 dark:text-pink-300/70 truncate">
+                <p className="hidden sm:block text-[11px] text-[var(--color-text-secondary)] truncate">
                   {currentPage.subtitle}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Kanan: LIVE + Jam Realtime + Sound + Keranjang + Tema + Notif + Profil */}
+          {/* Kanan: LIVE Hijau + Jam Realtime + Sound + Keranjang + Tema + Stok Menipis Amber + Bell Merah + Profil */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* LIVE Realtime Status Pill */}
+            {/* LIVE Badge Hijau */}
             <button
               type="button"
               onClick={toggleLive}
@@ -541,17 +432,17 @@ export function AppLayout({ children }) {
                   ? `Sinkronisasi LIVE aktif${lastSyncedAt ? ` (terakhir ${lastSyncedAt.toLocaleTimeString('id-ID')})` : ''}. Klik untuk jeda.`
                   : 'Mode Live dijeda. Klik untuk aktifkan kembali.'
               }
-              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl text-[11px] font-bold border transition ${
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition ${
                 liveEnabled
-                  ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60'
-                  : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                  ? 'bg-[var(--color-success-soft)] text-[var(--color-success)] border-green-600/25'
+                  : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] border-[var(--color-border)]'
               }`}
             >
               <span className="relative flex h-2 w-2">
                 {liveEnabled && (
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#15803D] dark:bg-[#4ADE80] opacity-75" />
                 )}
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${liveEnabled ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${liveEnabled ? 'bg-[#15803D] dark:bg-[#4ADE80]' : 'bg-slate-400'}`} />
               </span>
               <span>{liveEnabled ? 'LIVE' : 'Jeda'}</span>
             </button>
@@ -564,10 +455,10 @@ export function AppLayout({ children }) {
               onClick={toggleSound}
               title={soundEnabled ? 'Suara Notifikasi Aktif (Klik untuk bisukan)' : 'Suara Notifikasi Mati (Klik untuk aktifkan)'}
               aria-label="Toggle suara notifikasi"
-              className={`p-2 rounded-2xl min-w-[40px] min-h-[40px] flex items-center justify-center transition ${
+              className={`p-2 rounded-xl min-w-[40px] min-h-[40px] flex items-center justify-center transition ${
                 soundEnabled
-                  ? 'text-pink-600 dark:text-pink-400 bg-pink-50/80 dark:bg-pink-950/40 hover:bg-pink-100/80'
-                  : 'text-slate-400 hover:bg-pink-50 dark:hover:bg-slate-800'
+                  ? 'text-[var(--color-primary)] bg-[var(--color-primary-soft)]'
+                  : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]'
               }`}
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -578,11 +469,11 @@ export function AppLayout({ children }) {
               type="button"
               onClick={() => navigate('catalog', { openCart: true })}
               aria-label="Keranjang permintaan"
-              className="relative p-2 rounded-2xl text-slate-600 dark:text-pink-100 hover:bg-pink-50 dark:hover:bg-pink-950/40 hover:text-pink-600 min-w-[40px] min-h-[40px] flex items-center justify-center transition"
+              className="relative p-2 rounded-xl text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] min-w-[40px] min-h-[40px] flex items-center justify-center transition"
             >
               <ShoppingCart className="w-4 h-4" />
               {cartCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-[10px] font-bold flex items-center justify-center">
                   {cartCount}
                 </span>
               )}
@@ -593,12 +484,12 @@ export function AppLayout({ children }) {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-              className="p-2 rounded-2xl text-slate-600 dark:text-pink-100 hover:bg-pink-50 dark:hover:bg-pink-950/40 min-w-[40px] min-h-[40px] flex items-center justify-center transition"
+              className="p-2 rounded-xl text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] min-w-[40px] min-h-[40px] flex items-center justify-center transition"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-fuchsia-500" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-[#FBBF24]" /> : <Moon className="w-4 h-4 text-[var(--color-text-secondary)]" />}
             </button>
 
-            {/* Low-Stock Alert Dropdown di Pojok Kanan Atas (Admin GA & Super Admin) */}
+            {/* Low-Stock Alert Dropdown di Pojok Kanan Atas (Badge Amber) */}
             {!isPemohon && (
               <div className="relative">
                 <button
@@ -610,15 +501,15 @@ export function AppLayout({ children }) {
                   }}
                   title="Daftar Barang Stok Menipis / Habis"
                   aria-label="Notifikasi Stok Menipis"
-                  className={`relative p-2 rounded-2xl min-w-[40px] min-h-[40px] flex items-center justify-center transition ${
+                  className={`relative p-2 rounded-xl min-w-[40px] min-h-[40px] flex items-center justify-center transition ${
                     lowStockSummary.count > 0
-                      ? 'text-amber-600 dark:text-amber-400 bg-amber-50/90 dark:bg-amber-950/40 hover:bg-amber-100/80'
-                      : 'text-slate-400 hover:bg-pink-50 dark:hover:bg-slate-800'
+                      ? 'text-[var(--color-warning)] bg-[var(--color-warning-soft)]'
+                      : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]'
                   }`}
                 >
                   <AlertTriangle className="w-4 h-4" />
                   {lowStockSummary.count > 0 && (
-                    <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[10px] font-bold flex items-center justify-center animate-pulse">
+                    <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#B45309] text-white text-[10px] font-bold flex items-center justify-center">
                       {lowStockSummary.count > 99 ? '99+' : lowStockSummary.count}
                     </span>
                   )}
@@ -628,7 +519,7 @@ export function AppLayout({ children }) {
                   <>
                     <div className="fixed inset-0 z-30" onClick={() => setLowStockOpen(false)} />
                     <div className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] z-40 card shadow-elevated overflow-hidden">
-                      <div className="px-4 py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white flex items-center justify-between gap-2">
+                      <div className="px-4 py-3 bg-[#B45309] text-white flex items-center justify-between gap-2">
                         <span className="text-sm font-bold flex items-center gap-1.5">
                           <AlertTriangle className="w-4 h-4" />
                           Stok Menipis / Habis ({lowStockSummary.count})
@@ -639,28 +530,28 @@ export function AppLayout({ children }) {
                             setLowStockOpen(false);
                             navigate('items', { stockFilter: 'Menipis' });
                           }}
-                          className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30"
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30"
                         >
                           Lihat Semua
                         </button>
                       </div>
-                      <div className="max-h-80 overflow-y-auto divide-y divide-pink-100/70 dark:divide-pink-950/50">
+                      <div className="max-h-80 overflow-y-auto divide-y divide-[var(--color-border)]">
                         {lowStockSummary.items.length === 0 ? (
-                          <div className="py-8 text-center text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+                          <div className="py-8 text-center text-xs text-[var(--color-success)] font-semibold">
                             Semua stok barang dalam kondisi aman!
                           </div>
                         ) : (
                           lowStockSummary.items.map((item) => (
-                            <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-2.5 text-xs hover:bg-amber-50/40 dark:hover:bg-amber-950/20">
+                            <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-2.5 text-xs hover:bg-[var(--color-surface-hover)]">
                               <div className="min-w-0 flex-1">
-                                <div className="font-bold text-slate-900 dark:text-white truncate">{item.nama_barang}</div>
-                                <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                <div className="font-bold text-[var(--color-text)] truncate">{item.nama_barang}</div>
+                                <div className="text-[11px] text-[var(--color-text-secondary)] flex items-center gap-1.5 mt-0.5">
                                   <span>{item.kode_barang}</span>
                                   <span>•</span>
-                                  <span className={item.stok_saat_ini <= 0 ? 'font-extrabold text-rose-600' : 'font-extrabold text-amber-600'}>
+                                  <span className={item.stok_saat_ini <= 0 ? 'font-bold text-[var(--color-danger)]' : 'font-bold text-[var(--color-warning)]'}>
                                     Sisa {item.stok_saat_ini} {item.nama_satuan}
                                   </span>
-                                  <span className="text-slate-400">(Min {item.stok_minimum})</span>
+                                  <span className="opacity-75">(Min {item.stok_minimum})</span>
                                 </div>
                               </div>
                               <button
@@ -669,7 +560,7 @@ export function AppLayout({ children }) {
                                   setLowStockOpen(false);
                                   navigate('stock_in', { openForm: true, prefillItemId: item.id });
                                 }}
-                                className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-bold shrink-0 hover:opacity-90"
+                                className="btn-primary btn-sm min-h-[30px] px-2.5 text-[11px] shrink-0"
                               >
                                 Restock
                               </button>
@@ -683,7 +574,7 @@ export function AppLayout({ children }) {
               </div>
             )}
 
-            {/* Notifications */}
+            {/* Notifications Bell (Badge Merah) */}
             <div className="relative">
               <button
                 type="button"
@@ -693,11 +584,11 @@ export function AppLayout({ children }) {
                   if (!notifOpen) refreshNotifications(false);
                 }}
                 aria-label="Notifikasi"
-                className="relative p-2 rounded-2xl text-slate-600 dark:text-pink-100 hover:bg-pink-50 dark:hover:bg-pink-950/40 hover:text-pink-600 min-w-[40px] min-h-[40px] flex items-center justify-center transition"
+                className="relative p-2 rounded-xl text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] min-w-[40px] min-h-[40px] flex items-center justify-center transition"
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white text-[10px] font-bold flex items-center justify-center animate-bounce">
+                  <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#B91C1C] text-white text-[10px] font-bold flex items-center justify-center">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -707,7 +598,7 @@ export function AppLayout({ children }) {
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setNotifOpen(false)} />
                   <div className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] z-40 card shadow-elevated overflow-hidden">
-                    <div className="px-4 py-3 bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 text-white flex items-center justify-between gap-2">
+                    <div className="px-4 py-3 bg-[#0F2A4A] text-white flex items-center justify-between gap-2">
                       <span className="text-sm font-bold">
                         Notifikasi {unreadCount > 0 ? `(${unreadCount})` : ''}
                       </span>
@@ -716,7 +607,7 @@ export function AppLayout({ children }) {
                           type="button"
                           onClick={handleEnableBrowserNotif}
                           title="Tes Suara & Izinkan Notifikasi"
-                          className="text-[11px] font-semibold px-2 py-1 rounded-xl bg-white/20 hover:bg-white/30 flex items-center gap-1"
+                          className="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 flex items-center gap-1"
                         >
                           <BellRing className="w-3 h-3" /> Tes Suara
                         </button>
@@ -724,27 +615,27 @@ export function AppLayout({ children }) {
                           <button
                             type="button"
                             onClick={handleMarkAllRead}
-                            className="text-[11px] font-semibold text-pink-100 hover:text-white flex items-center gap-1"
+                            className="text-[11px] font-semibold text-blue-200 hover:text-white flex items-center gap-1"
                           >
                             <CheckCheck className="w-3.5 h-3.5" /> Baca semua
                           </button>
                         )}
                       </div>
                     </div>
-                    <div className="max-h-80 overflow-y-auto divide-y divide-pink-100/70 dark:divide-pink-950/50">
+                    <div className="max-h-80 overflow-y-auto divide-y divide-[var(--color-border)]">
                       {notifications.length === 0 ? (
-                        <div className="py-8 text-center text-xs text-slate-400">Belum ada notifikasi.</div>
+                        <div className="py-8 text-center text-xs text-[var(--color-text-secondary)]">Belum ada notifikasi.</div>
                       ) : (
                         notifications.map((n) => (
                           <div
                             key={n.id}
                             className={`px-4 py-3 text-xs ${
-                              n.is_read ? 'opacity-70' : 'bg-pink-50/55 dark:bg-pink-950/30'
+                              n.is_read ? 'opacity-70' : 'bg-[var(--color-primary-soft)]'
                             }`}
                           >
-                            <div className="font-bold text-slate-900 dark:text-white">{n.judul}</div>
-                            <p className="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">{n.pesan}</p>
-                            <div className="text-[10px] text-slate-400 mt-1">{formatDateTimeID(n.created_at)}</div>
+                            <div className="font-bold text-[var(--color-text)]">{n.judul}</div>
+                            <p className="text-[var(--color-text-secondary)] mt-0.5 leading-relaxed">{n.pesan}</p>
+                            <div className="text-[10px] text-[var(--color-text-muted)] mt-1">{formatDateTimeID(n.created_at)}</div>
                           </div>
                         ))
                       )}
@@ -758,29 +649,29 @@ export function AppLayout({ children }) {
             <button
               type="button"
               onClick={() => navigate('profile')}
-              className="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-2xl bg-pink-50/70 dark:bg-pink-950/40 hover:bg-pink-100/70 dark:hover:bg-pink-900/40 border border-pink-200/80 dark:border-pink-900/50 transition"
+              className="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl bg-[var(--color-surface-subtle)] hover:bg-[var(--color-surface-hover)] border border-[var(--color-border)] transition"
             >
               {user?.foto_url ? (
-                <img src={user.foto_url} alt="" referrerPolicy="no-referrer" className="w-7 h-7 rounded-full object-cover ring-2 ring-pink-400/50" />
+                <img src={user.foto_url} alt="" referrerPolicy="no-referrer" className="w-7 h-7 rounded-full object-cover" />
               ) : (
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-pink-400 via-rose-500 to-purple-500 text-white text-[11px] font-bold flex items-center justify-center">
+                <div className="w-7 h-7 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-[11px] font-bold flex items-center justify-center">
                   {(user?.nama_lengkap || 'U').substring(0, 2).toUpperCase()}
                 </div>
               )}
               <div className="text-left hidden xl:block">
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight max-w-[120px] truncate">
+                <div className="text-xs font-bold text-[var(--color-text)] leading-tight max-w-[120px] truncate">
                   {user?.nama_lengkap}
                 </div>
-                <div className="text-[10px] font-semibold text-pink-600 dark:text-pink-400">{getRoleLabel(user?.role)}</div>
+                <div className="text-[10px] font-semibold text-[var(--color-primary)]">{getRoleLabel(user?.role)}</div>
               </div>
             </button>
           </div>
         </header>
 
         {/* Sub-bar Mobile/Tablet: Live + Jam Realtime */}
-        <div className="xl:hidden px-4 py-1.5 bg-gradient-to-r from-pink-50/80 via-white/80 to-purple-50/80 dark:from-pink-950/40 dark:via-slate-900/80 dark:to-purple-950/40 backdrop-blur-md border-b border-pink-100/80 dark:border-pink-950/60 flex items-center justify-between text-[11px] no-print">
-          <button type="button" onClick={toggleLive} className="inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-400">
-            <Radio className={`w-3.5 h-3.5 ${liveEnabled ? 'animate-pulse text-emerald-500' : 'text-slate-400'}`} />
+        <div className="xl:hidden px-4 py-1.5 bg-[var(--color-surface)] border-b border-[var(--color-border)] flex items-center justify-between text-[11px] no-print">
+          <button type="button" onClick={toggleLive} className="inline-flex items-center gap-1.5 font-bold text-[var(--color-success)]">
+            <Radio className={`w-3.5 h-3.5 ${liveEnabled ? 'animate-pulse' : 'text-[var(--color-text-muted)]'}`} />
             {liveEnabled ? 'Live Realtime' : 'Live Dijeda'}
           </button>
           <MobileRealtimeClock />
@@ -788,8 +679,8 @@ export function AppLayout({ children }) {
 
         {/* Floating Popup Notif Stok Menipis di Pojok Kanan Atas (dengan List Barang) */}
         {!isPemohon && lowStockSummary.count > 0 && lowStockPopupOpen && (
-          <div className="fixed top-[72px] right-4 z-40 w-80 sm:w-96 max-w-[calc(100vw-2rem)] card shadow-elevated overflow-hidden border-amber-300/80 dark:border-amber-700/60 no-print">
-            <div className="px-4 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white flex items-center justify-between gap-2">
+          <div className="fixed top-[72px] right-4 z-40 w-80 sm:w-96 max-w-[calc(100vw-2rem)] card shadow-elevated overflow-hidden no-print">
+            <div className="px-4 py-2.5 bg-[#B45309] text-white flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-extrabold">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>Stok Menipis / Habis ({lowStockSummary.count} Barang)</span>
@@ -803,13 +694,13 @@ export function AppLayout({ children }) {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="max-h-60 overflow-y-auto divide-y divide-pink-100/70 dark:divide-pink-950/50 bg-white dark:bg-slate-900">
+            <div className="max-h-60 overflow-y-auto divide-y divide-[var(--color-border)] bg-[var(--color-surface)]">
               {lowStockSummary.items.slice(0, 6).map((item) => (
                 <div key={item.id} className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-slate-900 dark:text-white truncate">{item.nama_barang}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      <span className={item.stok_saat_ini <= 0 ? 'font-extrabold text-rose-600' : 'font-extrabold text-amber-600'}>
+                    <div className="font-bold text-[var(--color-text)] truncate">{item.nama_barang}</div>
+                    <div className="text-[11px] text-[var(--color-text-secondary)]">
+                      <span className={item.stok_saat_ini <= 0 ? 'font-bold text-[var(--color-danger)]' : 'font-bold text-[var(--color-warning)]'}>
                         Sisa {item.stok_saat_ini} {item.nama_satuan}
                       </span>{' '}
                       • Min {item.stok_minimum}
@@ -821,15 +712,15 @@ export function AppLayout({ children }) {
                       setLowStockPopupOpen(false);
                       navigate('stock_in', { openForm: true, prefillItemId: item.id });
                     }}
-                    className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-bold shrink-0"
+                    className="btn-primary btn-sm min-h-[30px] px-2.5 text-[11px] shrink-0"
                   >
                     Restock
                   </button>
                 </div>
               ))}
             </div>
-            <div className="px-3.5 py-2 bg-amber-50/70 dark:bg-amber-950/30 border-t border-amber-100 dark:border-amber-900/40 flex items-center justify-between text-[11px]">
-              <span className="text-amber-800 dark:text-amber-300 font-medium">
+            <div className="px-3.5 py-2 bg-[var(--color-warning-soft)] border-t border-[var(--color-border)] flex items-center justify-between text-[11px]">
+              <span className="text-[var(--color-warning)] font-semibold">
                 {lowStockSummary.count > 6 ? `+${lowStockSummary.count - 6} barang lainnya` : 'Segera lakukan restock'}
               </span>
               <button
@@ -838,7 +729,7 @@ export function AppLayout({ children }) {
                   setLowStockPopupOpen(false);
                   navigate('items', { stockFilter: 'Menipis' });
                 }}
-                className="font-extrabold text-rose-600 dark:text-pink-400 hover:underline"
+                className="font-bold text-[var(--color-primary)] hover:underline"
               >
                 Lihat Semua →
               </button>
@@ -846,7 +737,7 @@ export function AppLayout({ children }) {
           </div>
         )}
 
-        {/* Page Container — Fluid 100% mengikuti lebar layar (tidak kepotong/menyempit) */}
+        {/* Page Container — 100% Fluid */}
         <main className="flex-1 p-3 sm:p-5 lg:p-6 pb-24 md:pb-8 w-full min-w-0">
           {children}
         </main>
@@ -857,12 +748,12 @@ export function AppLayout({ children }) {
         type="button"
         onClick={() => navigate(isPemohon ? 'catalog' : 'stock_in', isPemohon ? { openCart: cartCount > 0 } : { openForm: true })}
         aria-label={isPemohon ? 'Buat Permintaan Barang' : 'Catat Barang Masuk'}
-        className="md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-fuchsia-500 text-white shadow-lg shadow-pink-500/35 flex items-center justify-center active:scale-95 transition no-print"
+        className="md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-fg)] shadow-elevated flex items-center justify-center active:scale-95 transition no-print"
       >
         {isPemohon && cartCount > 0 ? (
           <div className="relative">
             <ShoppingCart className="w-6 h-6" />
-            <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">
+            <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#B45309] text-white text-[10px] font-extrabold flex items-center justify-center">
               {cartCount}
             </span>
           </div>
@@ -874,7 +765,7 @@ export function AppLayout({ children }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-pink-100/90 dark:border-pink-950/60 px-2 pt-1.5 pb-safe flex items-center justify-around no-print"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--color-surface)] border-t border-[var(--color-border)] px-2 pt-1.5 pb-safe flex items-center justify-around no-print"
       >
         {mobileBottomNav.map((item) => {
           const Icon = item.icon;
@@ -884,16 +775,16 @@ export function AppLayout({ children }) {
               key={item.id}
               type="button"
               onClick={() => handleNavClick(item.id)}
-              className={`relative flex flex-col items-center justify-center min-w-[56px] min-h-[48px] px-2 rounded-2xl transition ${
+              className={`relative flex flex-col items-center justify-center min-w-[56px] min-h-[48px] px-2 rounded-xl transition ${
                 isActive
-                  ? 'text-pink-600 dark:text-pink-400 bg-pink-50/90 dark:bg-pink-950/50'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'text-[var(--color-primary)] bg-[var(--color-primary-soft)]'
+                  : 'text-[var(--color-text-secondary)]'
               }`}
             >
               <Icon className="w-5 h-5" />
               <span className="text-[10px] font-bold mt-0.5">{item.label}</span>
               {item.badge > 0 && (
-                <span className="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-[9px] font-bold flex items-center justify-center">
                   {item.badge}
                 </span>
               )}
@@ -916,8 +807,8 @@ function MobileRealtimeClock() {
   const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
   return (
-    <span className="font-bold text-slate-700 dark:text-pink-100 tabular-nums shrink-0 ml-2">
-      {text} • <span className="text-pink-600 dark:text-pink-400">{time} WIB</span>
+    <span className="font-semibold text-[var(--color-text-secondary)] tabular-nums shrink-0 ml-2">
+      {text} • <span className="font-bold text-[var(--color-primary)]">{time} WIB</span>
     </span>
   );
 }

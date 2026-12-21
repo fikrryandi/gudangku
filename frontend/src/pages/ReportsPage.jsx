@@ -13,6 +13,7 @@ import {
   todayInputDate
 } from '../utils/format';
 import { exportToCSV, exportToExcel } from '../utils/excel';
+import { getCategoryColor } from '../utils/theme';
 import { SearchableSelect } from '../components/ui/SearchableSelect';
 import { EmptyState, ErrorState, SkeletonTable } from '../components/ui/CommonUI';
 
@@ -199,14 +200,14 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-white via-pink-50/55 to-purple-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-purple-950/25 no-print">
+      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-purple-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <FileBarChart2 className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Laporan & Kartu Stok</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Laporan & Kartu Stok</h1>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
               Analisis pergerakan stok, pemakaian departemen/kategori, dan export ke Excel berdesain, CSV, atau PDF cetak.
             </p>
           </div>
@@ -216,10 +217,10 @@ export function ReportsPage() {
             <RefreshCw className="w-4 h-4" /> Muat Ulang
           </button>
           <button type="button" onClick={() => handleExport('xlsx')} className="btn-secondary btn-sm">
-            <FileSpreadsheet className="w-4 h-4" /> Excel
+            <FileSpreadsheet className="w-4 h-4 text-[var(--color-success)]" /> Excel
           </button>
           <button type="button" onClick={() => handleExport('csv')} className="btn-secondary btn-sm">
-            <Download className="w-4 h-4" /> CSV
+            <Download className="w-4 h-4 text-[var(--color-info)]" /> CSV
           </button>
           <button type="button" onClick={() => window.print()} className="btn-primary btn-sm">
             <Printer className="w-4 h-4" /> Cetak / PDF
@@ -236,8 +237,8 @@ export function ReportsPage() {
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[40px] border ${
               tab === t.id
-                ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-300'
+                ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)] shadow-sm'
+                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
             }`}
           >
             {t.label}
@@ -330,8 +331,8 @@ export function ReportsPage() {
                   <div className="font-semibold text-sm">{stockCard.item.nama_lokasi} • {stockCard.item.nama_kategori}</div>
                 </div>
                 <div className="sm:text-right">
-                  <div className="text-xs text-slate-400">Saldo Akhir Saat Ini</div>
-                  <div className="font-extrabold text-lg text-brand-600 dark:text-brand-400">
+                  <div className="text-xs text-[var(--color-text-secondary)]">Saldo Akhir Saat Ini</div>
+                  <div className="font-extrabold text-lg text-[var(--color-primary)]">
                     {formatNumber(stockCard.saldo_akhir)} {stockCard.item.nama_satuan}
                   </div>
                 </div>
@@ -358,8 +359,8 @@ export function ReportsPage() {
                           <td className="px-3 py-2.5 whitespace-nowrap">{formatDateID(m.tanggal)}</td>
                           <td className="px-3 py-2.5"><div className="font-bold">{m.jenis}</div><div className="text-[11px] text-slate-400">{m.no_referensi}</div></td>
                           <td className="px-3 py-2.5 text-xs">{m.keterangan}</td>
-                          <td className="px-3 py-2.5 text-right font-bold text-emerald-600">{m.masuk > 0 ? `+${formatNumber(m.masuk)}` : '-'}</td>
-                          <td className="px-3 py-2.5 text-right font-bold text-rose-600">{m.keluar > 0 ? `-${formatNumber(m.keluar)}` : '-'}</td>
+                          <td className="px-3 py-2.5 text-right font-bold text-[var(--color-success)]">{m.masuk > 0 ? `+${formatNumber(m.masuk)}` : '-'}</td>
+                          <td className="px-3 py-2.5 text-right font-bold text-[var(--color-danger)]">{m.keluar > 0 ? `-${formatNumber(m.keluar)}` : '-'}</td>
                           <td className="px-3 py-2.5 text-right font-extrabold">{formatNumber(m.saldo)}</td>
                         </tr>
                       ))}
@@ -391,7 +392,7 @@ export function ReportsPage() {
                       <td className="px-4 py-2.5"><div className="font-bold">{r.no_transaksi}</div><div className="text-xs text-slate-400">{formatDateID(r.tanggal)}</div></td>
                       <td className="px-4 py-2.5 font-semibold">{r.kode_barang} — {r.nama_barang}</td>
                       <td className="px-4 py-2.5 text-xs">{r.nama_supplier} ({r.no_dokumen || '-'})</td>
-                      <td className="px-4 py-2.5 text-right font-bold text-emerald-600">+{formatNumber(r.qty)} {r.nama_satuan}</td>
+                      <td className="px-4 py-2.5 text-right font-bold text-[var(--color-success)]">+{formatNumber(r.qty)} {r.nama_satuan}</td>
                       <td className="px-4 py-2.5 text-right font-semibold">{formatRupiah(r.total_nilai)}</td>
                     </tr>
                   ))}
@@ -422,7 +423,7 @@ export function ReportsPage() {
                       <td className="px-4 py-2.5 font-semibold">{r.kode_barang} — {r.nama_barang}</td>
                       <td className="px-4 py-2.5 text-xs">{r.penerima} ({r.nama_departemen})</td>
                       <td className="px-4 py-2.5 text-xs">{r.sumber}</td>
-                      <td className="px-4 py-2.5 text-right font-bold text-rose-600">-{formatNumber(r.qty)} {r.nama_satuan}</td>
+                      <td className="px-4 py-2.5 text-right font-bold text-[var(--color-danger)]">-{formatNumber(r.qty)} {r.nama_satuan}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -503,10 +504,10 @@ export function ReportsPage() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(usage.by_category || []).length === 0 ? (
                     <tr><td colSpan={4} className="p-8 text-center text-slate-400">Belum ada data pemakaian pada periode ini.</td></tr>
-                  ) : usage.by_category.map((c) => (
+                  ) : usage.by_category.map((c, idx) => (
                     <tr key={c.kategori_id}>
                       <td className="px-4 py-3 font-bold">
-                        <span className="inline-block w-2.5 h-2.5 rounded-full mr-2" style={{ backgroundColor: c.warna }} />
+                        <span className="inline-block w-2.5 h-2.5 rounded-full mr-2" style={{ backgroundColor: getCategoryColor(c.warna, idx) }} />
                         {c.kode_kategori} — {c.nama_kategori}
                       </td>
                       <td className="px-4 py-3 text-right">{formatNumber(c.jumlah_transaksi)}</td>
