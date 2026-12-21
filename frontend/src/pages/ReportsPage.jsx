@@ -200,9 +200,9 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-l-4 border-l-[#1E40AF] bg-gradient-to-r from-[#DBEAFE]/75 via-[var(--color-surface)] to-[#E0F2FE]/60 dark:from-[#1E3A8A]/45 dark:via-[#111C2E] dark:to-[#0C4A6E]/25 no-print">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] text-white shadow-md shadow-blue-700/25 flex items-center justify-center shrink-0">
             <FileBarChart2 className="w-6 h-6" />
           </div>
           <div>

@@ -62,8 +62,8 @@ export function ProfilePage() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="card p-5 flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+      <div className="card p-5 flex items-center gap-3.5 border-l-4 border-l-[#2563EB] bg-gradient-to-r from-[#EFF6FF]/85 via-[var(--color-surface)] to-[#E0F2FE]/65 dark:from-[#172554]/50 dark:via-[#111C2E] dark:to-[#0C4A6E]/25">
+        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white shadow-md shadow-blue-600/20 flex items-center justify-center shrink-0">
           <UserCircle className="w-6 h-6" />
         </div>
         <div>

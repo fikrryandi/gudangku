@@ -126,9 +126,9 @@ export function UsersPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#0369A1] bg-gradient-to-r from-[#E0F2FE]/80 via-[var(--color-surface)] to-[#EFF6FF]/65 dark:from-[#0C4A6E]/45 dark:via-[#111C2E] dark:to-[#172554]/25">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0369A1] to-[#2563EB] text-white shadow-md shadow-sky-700/20 flex items-center justify-center shrink-0">
             <Users className="w-6 h-6" />
           </div>
           <div>

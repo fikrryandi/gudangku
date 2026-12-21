@@ -70,8 +70,8 @@ export function SettingsPage() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="card p-5 flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+      <div className="card p-5 flex items-center gap-3.5 border-l-4 border-l-[#0F2A4A] bg-gradient-to-r from-[#E2E8F0]/75 via-[var(--color-surface)] to-[#EFF6FF]/65 dark:from-[#1E293B]/60 dark:via-[#111C2E] dark:to-[#172554]/25">
+        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0F2A4A] to-[#1E40AF] text-white shadow-md shadow-blue-900/25 flex items-center justify-center shrink-0">
           <Settings className="w-6 h-6" />
         </div>
         <div>

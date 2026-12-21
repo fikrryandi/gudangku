@@ -82,9 +82,9 @@ export function MasterDataPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#0F766E] bg-gradient-to-r from-[#CCFBF1]/70 via-[var(--color-surface)] to-[#DCFCE7]/50 dark:from-[#134E4A]/45 dark:via-[#111C2E] dark:to-[#064E3B]/25">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0F766E] to-[#14B8A6] text-white shadow-md shadow-teal-600/20 flex items-center justify-center shrink-0">
             <Database className="w-6 h-6" />
           </div>
           <div>

@@ -292,10 +292,10 @@ export function ItemsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header Bersih & Profesional */}
-      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* Header Berwarna Profesional */}
+      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-l-4 border-l-[#2563EB] bg-gradient-to-r from-[#EFF6FF]/90 via-[var(--color-surface)] to-[#F0F9FF]/80 dark:from-[#172554]/50 dark:via-[#111C2E] dark:to-[#0C4A6E]/25">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0284C7] text-white shadow-md shadow-blue-600/20 flex items-center justify-center shrink-0">
             <Package className="w-6 h-6" />
           </div>
           <div>
@@ -328,16 +328,16 @@ export function ItemsPage() {
         </div>
       </div>
 
-      {/* Ringkasan Mini Stok */}
+      {/* Ringkasan Mini Stok — Kartu Gradasi Berwarna */}
       {!loading && !error && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           {[
             {
               label: 'Total Barang Aktif',
               val: items.filter((i) => i.status === 'Aktif').length,
               icon: Layers,
-              accent: 'border-l-[var(--color-primary)]',
-              iconBox: 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]',
+              grad: 'from-[#2563EB] to-[#1D4ED8]',
+              shadow: 'shadow-blue-600/20',
               active: filterStock === '',
               click: () => setFilterStock('')
             },
@@ -345,8 +345,8 @@ export function ItemsPage() {
               label: 'Stok Aman',
               val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Aman').length,
               icon: CheckCircle2,
-              accent: 'border-l-[var(--color-success)]',
-              iconBox: 'bg-[var(--color-success-soft)] text-[var(--color-success)]',
+              grad: 'from-[#059669] to-[#15803D]',
+              shadow: 'shadow-emerald-600/20',
               active: filterStock === 'Aman',
               click: () => setFilterStock('Aman')
             },
@@ -354,8 +354,8 @@ export function ItemsPage() {
               label: 'Stok Menipis',
               val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Menipis').length,
               icon: AlertTriangle,
-              accent: 'border-l-[var(--color-warning)]',
-              iconBox: 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
+              grad: 'from-[#D97706] to-[#EA580C]',
+              shadow: 'shadow-amber-600/20',
               active: filterStock === 'Menipis',
               click: () => setFilterStock('Menipis')
             },
@@ -363,8 +363,8 @@ export function ItemsPage() {
               label: 'Stok Habis',
               val: items.filter((i) => i.status === 'Aktif' && i.stock_status === 'Habis').length,
               icon: XCircle,
-              accent: 'border-l-[var(--color-danger)]',
-              iconBox: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
+              grad: 'from-[#DC2626] to-[#B91C1C]',
+              shadow: 'shadow-red-600/20',
               active: filterStock === 'Habis',
               click: () => setFilterStock('Habis')
             }
@@ -375,15 +375,16 @@ export function ItemsPage() {
                 key={s.label}
                 type="button"
                 onClick={s.click}
-                className={`card border-l-4 ${s.accent} p-3.5 flex items-center justify-between gap-3 text-left transition hover:shadow-card ${
-                  s.active ? 'ring-1 ring-[var(--color-primary)]' : ''
+                className={`relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br ${s.grad} text-white shadow-md ${s.shadow} flex items-center justify-between gap-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
+                  s.active ? 'ring-2 ring-offset-2 ring-[#2563EB] dark:ring-[#60A5FA] dark:ring-offset-[#0B1220]' : ''
                 }`}
               >
-                <div>
-                  <div className="text-xs font-semibold text-[var(--color-text-secondary)]">{s.label}</div>
-                  <div className="text-xl font-extrabold text-[var(--color-text)] mt-0.5">{formatNumber(s.val)}</div>
+                <div className="pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/10" />
+                <div className="relative">
+                  <div className="text-xs font-semibold text-white/90">{s.label}</div>
+                  <div className="text-2xl font-extrabold text-white mt-0.5">{formatNumber(s.val)}</div>
                 </div>
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${s.iconBox}`}>
+                <div className="relative w-10 h-10 rounded-xl bg-white/20 border border-white/25 text-white flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" />
                 </div>
               </button>

@@ -114,10 +114,10 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#0284C7] bg-gradient-to-r from-[#E0F2FE]/80 via-[var(--color-surface)] to-[#EFF6FF]/70 dark:from-[#0C4A6E]/45 dark:via-[#111C2E] dark:to-[#172554]/30">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
-            <ShoppingBag className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#2563EB] text-white shadow-md shadow-sky-600/20 flex items-center justify-center shrink-0">
+            <ShoppingBag className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">

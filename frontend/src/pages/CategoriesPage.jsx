@@ -102,10 +102,10 @@ export function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#0D9488] bg-gradient-to-r from-[#CCFBF1]/60 via-[var(--color-surface)] to-[#E0F2FE]/60 dark:from-[#134E4A]/40 dark:via-[#111C2E] dark:to-[#0C4A6E]/25">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
-            <Tags className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0891B2] text-white shadow-md shadow-teal-600/20 flex items-center justify-center shrink-0">
+            <Tags className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Manajemen Kategori Barang</h1>
@@ -139,7 +139,11 @@ export function CategoriesPage() {
           {list.map((cat, idx) => {
             const safeColor = getCategoryColor(cat.warna, idx);
             return (
-              <div key={cat.id} className="card p-5 flex flex-col justify-between gap-4">
+              <div
+                key={cat.id}
+                style={{ borderTopColor: safeColor }}
+                className="card-hover border-t-4 p-5 flex flex-col justify-between gap-4"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3.5 min-w-0">
                     <div

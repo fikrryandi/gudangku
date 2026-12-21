@@ -248,9 +248,9 @@ export function RequestsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#D97706] bg-gradient-to-r from-[#FEF3C7]/75 via-[var(--color-surface)] to-[#EFF6FF]/60 dark:from-[#451A03]/45 dark:via-[#111C2E] dark:to-[#172554]/25">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#D97706] to-[#F59E0B] text-white shadow-md shadow-amber-600/20 flex items-center justify-center shrink-0">
             <ClipboardList className="w-6 h-6" />
           </div>
           <div>
@@ -279,20 +279,31 @@ export function RequestsPage() {
       {/* Filter Bar */}
       <div className="card p-4 space-y-3">
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {STATUS_OPTIONS.map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => { setStatusFilter(st); setPage(1); }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[36px] border ${
-                statusFilter === st
-                  ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)]'
-                  : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
-              }`}
-            >
-              {st === 'ALL' ? 'Semua Status' : st}
-            </button>
-          ))}
+          {STATUS_OPTIONS.map((st) => {
+            const activePillMap = {
+              ALL: 'bg-[#2563EB] text-white border-[#2563EB]',
+              Menunggu: 'bg-[#D97706] text-white border-[#D97706]',
+              Disetujui: 'bg-[#0284C7] text-white border-[#0284C7]',
+              'Disetujui Sebagian': 'bg-[#0891B2] text-white border-[#0891B2]',
+              Diserahkan: 'bg-[#059669] text-white border-[#059669]',
+              Ditolak: 'bg-[#DC2626] text-white border-[#DC2626]',
+              Dibatalkan: 'bg-[#475569] text-white border-[#475569]'
+            };
+            return (
+              <button
+                key={st}
+                type="button"
+                onClick={() => { setStatusFilter(st); setPage(1); }}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[36px] border ${
+                  statusFilter === st
+                    ? `${activePillMap[st] || 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)]'} shadow-sm`
+                    : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
+                }`}
+              >
+                {st === 'ALL' ? 'Semua Status' : st}
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -337,8 +348,19 @@ export function RequestsPage() {
         />
       ) : (
         <div className="space-y-3">
-          {paginated.map((req) => (
-            <div key={req.id} className="card p-4 sm:p-5 hover:border-[var(--color-primary)] transition">
+          {paginated.map((req) => {
+            const statusAccent =
+              req.status === 'Menunggu'
+                ? 'border-l-[#D97706]'
+                : req.status === 'Disetujui' || req.status === 'Disetujui Sebagian'
+                ? 'border-l-[#0284C7]'
+                : req.status === 'Diserahkan'
+                ? 'border-l-[#059669]'
+                : req.status === 'Ditolak'
+                ? 'border-l-[#DC2626]'
+                : 'border-l-[#64748B]';
+            return (
+            <div key={req.id} className={`card border-l-4 ${statusAccent} p-4 sm:p-5 hover:shadow-card transition`}>
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2.5 flex-wrap">
@@ -400,7 +422,8 @@ export function RequestsPage() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
 
           <Pagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
         </div>

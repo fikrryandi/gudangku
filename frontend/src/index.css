@@ -49,8 +49,9 @@
     --color-navy: #0F2A4A;
     --color-navy-soft: #E2E8F0;
 
-    --color-table-head: #F8FAFC;
-    --color-table-hover: #EFF6FF;
+    --color-table-head: #EFF6FF;
+    --color-table-head-text: #1E3A8A;
+    --color-table-hover: #F0F7FF;
     --color-scrollbar: rgba(100, 116, 139, 0.30);
     --color-scrollbar-hover: rgba(37, 99, 235, 0.55);
     --color-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
@@ -100,7 +101,8 @@
     --color-navy: #93C5FD;
     --color-navy-soft: rgba(37, 99, 235, 0.20);
 
-    --color-table-head: #162338;
+    --color-table-head: #15243D;
+    --color-table-head-text: #93C5FD;
     --color-table-hover: rgba(96, 165, 250, 0.10);
     --color-scrollbar: rgba(148, 163, 184, 0.28);
     --color-scrollbar-hover: rgba(96, 165, 250, 0.55);
@@ -262,7 +264,7 @@
 
   table:not(.him-form-table) thead th {
     @apply text-[11px] font-bold uppercase tracking-wider py-3.5 px-4 whitespace-nowrap;
-    color: var(--color-text-secondary);
+    color: var(--color-table-head-text);
   }
 
   table:not(.him-form-table) tbody tr {

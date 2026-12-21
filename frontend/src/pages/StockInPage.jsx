@@ -180,9 +180,9 @@ export function StockInPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#059669] bg-gradient-to-r from-[#DCFCE7]/75 via-[var(--color-surface)] to-[#CCFBF1]/55 dark:from-[#064E3B]/45 dark:via-[#111C2E] dark:to-[#134E4A]/25">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-success-soft)] text-[var(--color-success)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#059669] to-[#0D9488] text-white shadow-md shadow-emerald-600/20 flex items-center justify-center shrink-0">
             <ArrowDownToLine className="w-6 h-6" />
           </div>
           <div>

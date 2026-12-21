@@ -109,9 +109,9 @@ export function StockOpnamePage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#0891B2] bg-gradient-to-r from-[#CFFAFE]/70 via-[var(--color-surface)] to-[#E0F2FE]/60 dark:from-[#164E63]/45 dark:via-[#111C2E] dark:to-[#0C4A6E]/25">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-info-soft)] text-[var(--color-info)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0891B2] to-[#0284C7] text-white shadow-md shadow-cyan-600/20 flex items-center justify-center shrink-0">
             <ClipboardCheck className="w-6 h-6" />
           </div>
           <div>

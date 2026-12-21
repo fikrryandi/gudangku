@@ -13,20 +13,20 @@ import { formatDateTimeID, getRoleLabel } from '../../utils/format';
 import { playNewRequestSound, requestBrowserNotificationPermission } from '../../utils/sound';
 
 const PAGE_META = {
-  dashboard: { title: 'Dashboard', subtitle: 'Ringkasan & Analitik Gudang', icon: LayoutDashboard },
-  catalog: { title: 'Katalog Barang', subtitle: 'Pilih Barang & Keranjang Permintaan', icon: ShoppingBag },
-  requests: { title: 'Permintaan Barang', subtitle: 'Pengajuan, Persetujuan & Tanda Terima', icon: ClipboardList },
-  items: { title: 'Data Barang', subtitle: 'Inventaris, Stok & Label QR', icon: Package },
-  categories: { title: 'Kategori Barang', subtitle: 'Pengelompokan Dinamis', icon: Tags },
-  stock_in: { title: 'Barang Masuk', subtitle: 'Penerimaan & Restock Real-Time', icon: ArrowDownToLine },
-  stock_out: { title: 'Barang Keluar', subtitle: 'Distribusi & Pengeluaran Real-Time', icon: ArrowUpFromLine },
-  opname: { title: 'Stock Opname', subtitle: 'Penyesuaian Stok Fisik vs Sistem', icon: ClipboardCheck },
-  reports: { title: 'Laporan & Kartu Stok', subtitle: 'Analisis & Export Excel / PDF', icon: FileBarChart2 },
-  master: { title: 'Master Data', subtitle: 'Satuan, Supplier, Lokasi & Departemen', icon: Database },
-  users: { title: 'Manajemen Pengguna', subtitle: 'Akun, Role & Hak Akses', icon: Users },
-  settings: { title: 'Pengaturan Sistem', subtitle: 'Identitas Perusahaan & Preferensi', icon: Settings },
-  audit: { title: 'Audit Log', subtitle: 'Rekam Jejak Aktivitas Sistem', icon: ShieldAlert },
-  profile: { title: 'Profil Saya', subtitle: 'Informasi Akun & Keamanan', icon: UserCircle }
+  dashboard: { title: 'Dashboard', subtitle: 'Ringkasan & Analitik Gudang', icon: LayoutDashboard, grad: 'from-[#2563EB] to-[#1D4ED8]', iconColor: 'text-[#60A5FA]' },
+  catalog: { title: 'Katalog Barang', subtitle: 'Pilih Barang & Keranjang Permintaan', icon: ShoppingBag, grad: 'from-[#0284C7] to-[#0EA5E9]', iconColor: 'text-[#38BDF8]' },
+  requests: { title: 'Permintaan Barang', subtitle: 'Pengajuan, Persetujuan & Tanda Terima', icon: ClipboardList, grad: 'from-[#D97706] to-[#F59E0B]', iconColor: 'text-[#FBBF24]' },
+  items: { title: 'Data Barang', subtitle: 'Inventaris, Stok & Label QR', icon: Package, grad: 'from-[#1D4ED8] to-[#2563EB]', iconColor: 'text-[#60A5FA]' },
+  categories: { title: 'Kategori Barang', subtitle: 'Pengelompokan Dinamis', icon: Tags, grad: 'from-[#0D9488] to-[#14B8A6]', iconColor: 'text-[#2DD4BF]' },
+  stock_in: { title: 'Barang Masuk', subtitle: 'Penerimaan & Restock Real-Time', icon: ArrowDownToLine, grad: 'from-[#059669] to-[#10B981]', iconColor: 'text-[#34D399]' },
+  stock_out: { title: 'Barang Keluar', subtitle: 'Distribusi & Pengeluaran Real-Time', icon: ArrowUpFromLine, grad: 'from-[#EA580C] to-[#F97316]', iconColor: 'text-[#FB923C]' },
+  opname: { title: 'Stock Opname', subtitle: 'Penyesuaian Stok Fisik vs Sistem', icon: ClipboardCheck, grad: 'from-[#0891B2] to-[#06B6D4]', iconColor: 'text-[#22D3EE]' },
+  reports: { title: 'Laporan & Kartu Stok', subtitle: 'Analisis & Export Excel / PDF', icon: FileBarChart2, grad: 'from-[#1E40AF] to-[#2563EB]', iconColor: 'text-[#93C5FD]' },
+  master: { title: 'Master Data', subtitle: 'Satuan, Supplier, Lokasi & Departemen', icon: Database, grad: 'from-[#0F766E] to-[#14B8A6]', iconColor: 'text-[#2DD4BF]' },
+  users: { title: 'Manajemen Pengguna', subtitle: 'Akun, Role & Hak Akses', icon: Users, grad: 'from-[#0369A1] to-[#0EA5E9]', iconColor: 'text-[#38BDF8]' },
+  settings: { title: 'Pengaturan Sistem', subtitle: 'Identitas Perusahaan & Preferensi', icon: Settings, grad: 'from-[#1E3A8A] to-[#334155]', iconColor: 'text-[#CBD5E1]' },
+  audit: { title: 'Audit Log', subtitle: 'Rekam Jejak Aktivitas Sistem', icon: ShieldAlert, grad: 'from-[#B91C1C] to-[#DC2626]', iconColor: 'text-[#F87171]' },
+  profile: { title: 'Profil Saya', subtitle: 'Informasi Akun & Keamanan', icon: UserCircle, grad: 'from-[#2563EB] to-[#0EA5E9]', iconColor: 'text-[#60A5FA]' }
 };
 
 function RealtimeClock() {
@@ -287,13 +287,19 @@ export function AppLayout({ children }) {
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-[13px] rounded-[10px] transition-colors duration-150 min-h-[42px] ${
+                    className={`w-full flex items-center gap-3 px-2.5 py-2 text-[13px] rounded-[10px] transition-all duration-150 min-h-[42px] ${
                       isActive
                         ? 'bg-[#2563EB] text-white font-bold shadow-sm'
                         : 'text-[#CBD5E1] hover:bg-white/[0.08] hover:text-white font-medium'
                     }`}
                   >
-                    <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-white' : 'text-[#94A3B8]'}`} />
+                    <span
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition ${
+                        isActive ? 'bg-white/20 text-white' : `bg-white/[0.07] ${meta.iconColor}`
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
                     <span className="truncate flex-1 text-left">{item.label}</span>
                     {item.badge ? (
                       <span
@@ -407,7 +413,7 @@ export function AppLayout({ children }) {
             </button>
 
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="hidden sm:flex w-9 h-9 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] items-center justify-center shrink-0">
+              <div className={`hidden sm:flex w-9 h-9 rounded-xl bg-gradient-to-br ${currentPage.grad} text-white items-center justify-center shadow-sm shrink-0`}>
                 <ActivePageIcon className="w-4 h-4" />
               </div>
               <div className="min-w-0">

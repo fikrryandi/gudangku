@@ -14,7 +14,8 @@ import { Line, Doughnut } from 'react-chartjs-2';
 import {
   Package, Layers, AlertTriangle, ClipboardList, ArrowDownToLine,
   ArrowUpFromLine, Wallet, RefreshCw, Plus, ShoppingCart, Clock,
-  CheckCircle2, XCircle, PackageCheck, Activity
+  CheckCircle2, XCircle, PackageCheck, Activity, TrendingUp, PieChart,
+  Award, Building2
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { apiPost } from '../services/api';
@@ -33,29 +34,29 @@ import { ItemPhoto } from '../components/ui/ItemPhoto';
 ChartJS.register(CategoryScale, LinearScale, ArcElement, PointElement, LineElement, Tooltip, Legend, Filler);
 
 /**
- * Kartu KPI Profesional: putih bersih, border tipis, shadow halus, angka warna teks utama,
- * warna aksen hanya pada garis kiri 4px dan kotak ikon.
+ * Kartu KPI Berwarna Profesional: gradasi biru/sky/teal/emerald/amber/navy yang hidup & elegan,
+ * teks putih tajam (kontras WCAG AA), ikon glass badge, dan aksen dekoratif halus.
  */
-function StatCard({ label, value, sub, icon: Icon, accentColor, iconBg, iconColor, span = '', onClick }) {
+function StatCard({ label, value, sub, icon: Icon, gradient, shadowClass = '', span = '', onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      style={{ borderLeftColor: accentColor }}
-      className={`card-hover border-l-4 p-5 text-left group ${span}`}
+      className={`relative overflow-hidden rounded-2xl p-5 text-left text-white bg-gradient-to-br ${gradient} shadow-md ${shadowClass} hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 group ${span}`}
     >
-      <div className="flex items-start justify-between gap-3">
+      {/* Dekorasi lingkaran cahaya halus */}
+      <div className="pointer-events-none absolute -right-5 -top-5 w-24 h-24 rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-125" />
+      <div className="pointer-events-none absolute -right-2 -bottom-8 w-20 h-20 rounded-full bg-black/10" />
+
+      <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-[var(--color-text-secondary)] truncate">{label}</p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text)] mt-1.5 tracking-tight truncate">
+          <p className="text-xs font-semibold text-white/90 truncate">{label}</p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-white mt-1.5 tracking-tight truncate drop-shadow-sm">
             {value}
           </p>
-          {sub && <p className="text-[11px] font-medium text-[var(--color-text-muted)] mt-1 truncate">{sub}</p>}
+          {sub && <p className="text-[11px] font-medium text-white/80 mt-1 truncate">{sub}</p>}
         </div>
-        <div
-          style={{ backgroundColor: iconBg, color: iconColor }}
-          className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-        >
+        <div className="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105">
           <Icon className="w-5 h-5" />
         </div>
       </div>
@@ -132,9 +133,8 @@ export function DashboardPage() {
         value: formatNumber(s.menunggu),
         sub: 'Sedang ditinjau GA',
         icon: Clock,
-        accentColor: tokens.warning,
-        iconBg: tokens.warningSoft,
-        iconColor: tokens.warning,
+        gradient: 'from-[#D97706] via-[#EA580C] to-[#C2410C]',
+        shadowClass: 'shadow-amber-600/20',
         onClick: () => navigate('requests', { statusFilter: 'Menunggu' })
       },
       {
@@ -142,9 +142,8 @@ export function DashboardPage() {
         value: formatNumber(s.disetujui),
         sub: 'Silakan ambil di GA',
         icon: CheckCircle2,
-        accentColor: tokens.info,
-        iconBg: tokens.infoSoft,
-        iconColor: tokens.info,
+        gradient: 'from-[#0284C7] via-[#0EA5E9] to-[#2563EB]',
+        shadowClass: 'shadow-sky-600/20',
         onClick: () => navigate('requests', { statusFilter: 'Disetujui' })
       },
       {
@@ -152,9 +151,8 @@ export function DashboardPage() {
         value: formatNumber(s.diserahkan),
         sub: 'Permintaan selesai',
         icon: PackageCheck,
-        accentColor: tokens.success,
-        iconBg: tokens.successSoft,
-        iconColor: tokens.success,
+        gradient: 'from-[#059669] via-[#10B981] to-[#15803D]',
+        shadowClass: 'shadow-emerald-600/20',
         onClick: () => navigate('requests', { statusFilter: 'Diserahkan' })
       },
       {
@@ -162,9 +160,8 @@ export function DashboardPage() {
         value: formatNumber(s.ditolak),
         sub: 'Cek catatan admin',
         icon: XCircle,
-        accentColor: tokens.danger,
-        iconBg: tokens.dangerSoft,
-        iconColor: tokens.danger,
+        gradient: 'from-[#DC2626] via-[#B91C1C] to-[#991B1B]',
+        shadowClass: 'shadow-red-700/20',
         onClick: () => navigate('requests', { statusFilter: 'Ditolak' })
       }
     ];
@@ -274,9 +271,8 @@ export function DashboardPage() {
       value: formatNumber(s.total_jenis_barang),
       sub: 'Item aktif terdaftar',
       icon: Package,
-      accentColor: '#2563EB',
-      iconBg: 'var(--color-primary-soft)',
-      iconColor: 'var(--color-primary)',
+      gradient: 'from-[#2563EB] via-[#1D4ED8] to-[#1E40AF]',
+      shadowClass: 'shadow-blue-600/25',
       onClick: () => navigate('items')
     },
     {
@@ -284,9 +280,8 @@ export function DashboardPage() {
       value: formatNumber(s.total_stok),
       sub: 'Akumulasi seluruh rak',
       icon: Layers,
-      accentColor: '#0EA5E9',
-      iconBg: 'var(--color-sky-soft)',
-      iconColor: 'var(--color-sky)',
+      gradient: 'from-[#0284C7] via-[#0EA5E9] to-[#0369A1]',
+      shadowClass: 'shadow-sky-500/25',
       onClick: () => navigate('items')
     },
     {
@@ -294,9 +289,8 @@ export function DashboardPage() {
       value: formatNumber(s.barang_menipis),
       sub: `${s.barang_habis} barang stok habis`,
       icon: AlertTriangle,
-      accentColor: '#B45309',
-      iconBg: 'var(--color-warning-soft)',
-      iconColor: 'var(--color-warning)',
+      gradient: 'from-[#D97706] via-[#EA580C] to-[#C2410C]',
+      shadowClass: 'shadow-amber-600/25',
       onClick: () => navigate('items', { stockFilter: 'Menipis' })
     },
     {
@@ -304,9 +298,8 @@ export function DashboardPage() {
       value: formatNumber(s.permintaan_menunggu),
       sub: 'Perlu persetujuan GA',
       icon: ClipboardList,
-      accentColor: '#0369A1',
-      iconBg: 'var(--color-info-soft)',
-      iconColor: 'var(--color-info)',
+      gradient: 'from-[#0891B2] via-[#0D9488] to-[#0F766E]',
+      shadowClass: 'shadow-teal-600/25',
       onClick: () => navigate('requests', { statusFilter: 'Menunggu' })
     },
     {
@@ -314,9 +307,8 @@ export function DashboardPage() {
       value: `+${formatNumber(s.masuk_bulan_ini)}`,
       sub: 'Total unit diterima',
       icon: ArrowDownToLine,
-      accentColor: '#15803D',
-      iconBg: 'var(--color-success-soft)',
-      iconColor: 'var(--color-success)',
+      gradient: 'from-[#059669] via-[#10B981] to-[#15803D]',
+      shadowClass: 'shadow-emerald-600/25',
       onClick: () => navigate('stock_in')
     },
     {
@@ -324,9 +316,8 @@ export function DashboardPage() {
       value: `-${formatNumber(s.keluar_bulan_ini)}`,
       sub: 'Total unit didistribusi',
       icon: ArrowUpFromLine,
-      accentColor: '#475569',
-      iconBg: 'var(--color-slate-soft)',
-      iconColor: 'var(--color-slate-accent)',
+      gradient: 'from-[#334155] via-[#475569] to-[#1E293B]',
+      shadowClass: 'shadow-slate-700/25',
       onClick: () => navigate('stock_out')
     },
     {
@@ -334,9 +325,8 @@ export function DashboardPage() {
       value: formatRupiah(s.nilai_persediaan),
       sub: 'Estimasi aset stok aktif gudang',
       icon: Wallet,
-      accentColor: '#0F2A4A',
-      iconBg: 'var(--color-navy-soft)',
-      iconColor: 'var(--color-navy)',
+      gradient: 'from-[#0F2A4A] via-[#1E3A8A] to-[#2563EB]',
+      shadowClass: 'shadow-blue-900/30',
       span: 'sm:col-span-2',
       onClick: () => navigate('reports')
     }
@@ -508,7 +498,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Grid — Kartu Putih Bersih dengan Garis Aksen Kiri 4px & Kotak Ikon */}
+      {/* KPI Grid — Kartu Gradasi Berwarna Profesional */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {kpiCards.map((c) => (
           <StatCard key={c.label} {...c} />
@@ -517,11 +507,16 @@ export function DashboardPage() {
 
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="card p-5 sm:p-6 lg:col-span-8">
+        <div className="card border-t-4 border-t-[#2563EB] p-5 sm:p-6 lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div>
-              <h3 className="text-base font-extrabold text-[var(--color-text)]">Statistik Barang Masuk & Keluar</h3>
-              <p className="text-xs text-[var(--color-text-secondary)]">Tren transaksi 6 bulan terakhir</p>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0284C7] text-white flex items-center justify-center shadow-sm shrink-0">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[var(--color-text)]">Statistik Barang Masuk & Keluar</h3>
+                <p className="text-xs text-[var(--color-text-secondary)]">Tren transaksi 6 bulan terakhir</p>
+              </div>
             </div>
             {/* Toggle Masuk/Keluar mengikuti warna seri grafik (#2563EB & #F59E0B) */}
             <div className="flex items-center gap-4 text-xs font-semibold">
@@ -562,10 +557,15 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="card p-5 sm:p-6 lg:col-span-4">
-          <div className="mb-4">
-            <h3 className="text-base font-extrabold text-[var(--color-text)]">Komposisi Stok per Kategori</h3>
-            <p className="text-xs text-[var(--color-text-secondary)]">Distribusi unit stok aktif</p>
+        <div className="card border-t-4 border-t-[#0D9488] p-5 sm:p-6 lg:col-span-4">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0891B2] text-white flex items-center justify-center shadow-sm shrink-0">
+              <PieChart className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-[var(--color-text)]">Komposisi Stok per Kategori</h3>
+              <p className="text-xs text-[var(--color-text-secondary)]">Distribusi unit stok aktif</p>
+            </div>
           </div>
           <div className="h-72 flex items-center justify-center">
             {data.charts.stock_by_category.some((c) => c.total_stok > 0) ? (
@@ -599,10 +599,15 @@ export function DashboardPage() {
 
       {/* Charts Row 2 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="card p-5 sm:p-6">
-          <div className="mb-4">
-            <h3 className="text-base font-extrabold text-[var(--color-text)]">Top 10 Barang Paling Sering Diminta</h3>
-            <p className="text-xs text-[var(--color-text-secondary)]">Tren kuantitas permintaan terbanyak</p>
+        <div className="card border-t-4 border-t-[#1D4ED8] p-5 sm:p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1D4ED8] to-[#3B82F6] text-white flex items-center justify-center shadow-sm shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-[var(--color-text)]">Top 10 Barang Paling Sering Diminta</h3>
+              <p className="text-xs text-[var(--color-text-secondary)]">Tren kuantitas permintaan terbanyak</p>
+            </div>
           </div>
           <div className="h-64">
             {data.charts.top_requested_items.length > 0 ? (
@@ -612,10 +617,15 @@ export function DashboardPage() {
             )}
           </div>
         </div>
-        <div className="card p-5 sm:p-6">
-          <div className="mb-4">
-            <h3 className="text-base font-extrabold text-[var(--color-text)]">Permintaan per Departemen</h3>
-            <p className="text-xs text-[var(--color-text-secondary)]">Distribusi frekuensi pengajuan tiap departemen</p>
+        <div className="card border-t-4 border-t-[#0EA5E9] p-5 sm:p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#0EA5E9] text-white flex items-center justify-center shadow-sm shrink-0">
+              <Building2 className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-[var(--color-text)]">Permintaan per Departemen</h3>
+              <p className="text-xs text-[var(--color-text-secondary)]">Distribusi frekuensi pengajuan tiap departemen</p>
+            </div>
           </div>
           <div className="h-64">
             {data.charts.requests_by_department.length > 0 ? (
@@ -630,12 +640,17 @@ export function DashboardPage() {
       {/* Bottom Row: Low Stock Alert + Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="card lg:col-span-7 overflow-hidden">
-          <div className="px-5 py-4 bg-[var(--color-surface-subtle)] border-b border-[var(--color-border)] flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-extrabold text-[var(--color-text)]">Daftar Stok Menipis & Habis</h3>
-              <p className="text-xs text-[var(--color-text-secondary)]">Segera lakukan restock agar operasional tetap lancar</p>
+          <div className="px-5 py-4 bg-gradient-to-r from-[#FEF3C7] via-[#FFFBEB] to-[#FFFFFF] dark:from-[#451A03]/60 dark:via-[#111C2E] dark:to-[#111C2E] border-b border-[var(--color-border)] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D97706] to-[#EA580C] text-white flex items-center justify-center shadow-sm shrink-0">
+                <AlertTriangle className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-[var(--color-text)]">Daftar Stok Menipis & Habis</h3>
+                <p className="text-xs text-[var(--color-text-secondary)]">Segera lakukan restock agar operasional tetap lancar</p>
+              </div>
             </div>
-            <span className="badge bg-[var(--color-warning-soft)] text-[var(--color-warning)]">
+            <span className="badge bg-[#B45309] text-white shrink-0">
               <AlertTriangle className="w-3.5 h-3.5" /> {data.low_stock_items.length} Barang
             </span>
           </div>
@@ -680,9 +695,9 @@ export function DashboardPage() {
         </div>
 
         <div className="card lg:col-span-5 overflow-hidden">
-          <div className="px-5 py-4 bg-[var(--color-surface-subtle)] border-b border-[var(--color-border)] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+          <div className="px-5 py-4 bg-gradient-to-r from-[#EFF6FF] via-[#F0F9FF] to-[#FFFFFF] dark:from-[#172554]/60 dark:via-[#111C2E] dark:to-[#111C2E] border-b border-[var(--color-border)] flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0284C7] text-white flex items-center justify-center shadow-sm">
                 <Activity className="w-4 h-4" />
               </div>
               <h3 className="text-sm font-extrabold text-[var(--color-text)]">Aktivitas Terbaru</h3>

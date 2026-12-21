@@ -55,9 +55,9 @@ export function AuditLogPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#B91C1C] bg-gradient-to-r from-[#FEE2E2]/75 via-[var(--color-surface)] to-[#FEF3C7]/45 dark:from-[#450A0A]/45 dark:via-[#111C2E] dark:to-[#451A03]/20">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#DC2626] text-white shadow-md shadow-red-700/20 flex items-center justify-center shrink-0">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
