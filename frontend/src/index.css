@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --canvas-bg: #fff8fc;
+  }
+  html.dark {
+    --canvas-bg: #160d1d;
+  }
+
   html {
     font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
     scroll-behavior: smooth;
@@ -13,7 +20,7 @@
   body {
     overflow-x: clip;
     width: 100%;
-    background-color: #fff8fc;
+    background-color: var(--canvas-bg);
     background-image:
       radial-gradient(at 0% 0%, rgba(244, 114, 182, 0.16) 0px, transparent 48%),
       radial-gradient(at 100% 0%, rgba(192, 132, 252, 0.16) 0px, transparent 48%),
@@ -98,6 +105,33 @@
 
   .live-pill {
     @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gradient-to-r from-pink-50 to-fuchsia-50 text-pink-700 dark:from-pink-950/60 dark:to-purple-950/60 dark:text-pink-300 border border-pink-200/90 dark:border-pink-800/60;
+  }
+
+  /* Tab aktif Sidebar gaya melengkung halus (Jobie-style concave notch) */
+  .sidebar-active-tab {
+    position: relative;
+    background-color: var(--canvas-bg);
+    border-radius: 9999px 0 0 9999px;
+  }
+  .sidebar-active-tab::before,
+  .sidebar-active-tab::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+    background: transparent;
+  }
+  .sidebar-active-tab::before {
+    top: -22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 8px 8px 0 8px var(--canvas-bg);
+  }
+  .sidebar-active-tab::after {
+    bottom: -22px;
+    border-top-right-radius: 22px;
+    box-shadow: 8px -8px 0 8px var(--canvas-bg);
   }
 
   /* Desain tabel estetik bernuansa blush pink & lavender (kecuali tabel form cetak resmi PT HIM) */

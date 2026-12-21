@@ -330,9 +330,9 @@ export function AppLayout({ children }) {
   };
 
   const renderSidebarNav = (isDrawer = false) => (
-    <div className="flex flex-col h-full bg-gradient-to-b from-white via-pink-50/35 to-purple-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/35 backdrop-blur-xl">
-      {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-pink-100/90 dark:border-pink-950/60 shrink-0">
+    <div className="flex flex-col h-full bg-gradient-to-b from-pink-600 via-fuchsia-700 to-purple-800 dark:from-pink-900 dark:via-fuchsia-950 dark:to-purple-950 text-white select-none">
+      {/* Brand Header Gaya Jobie */}
+      <div className="h-20 px-5 flex items-center justify-between shrink-0">
         <button
           type="button"
           onClick={() => handleNavClick('dashboard')}
@@ -343,18 +343,18 @@ export function AppLayout({ children }) {
               src={settings.logo_url}
               alt="Logo"
               referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-2xl object-contain bg-white border border-pink-200 p-0.5 shadow-sm shrink-0"
+              className="w-10 h-10 rounded-full object-contain bg-white p-1 shadow-md shrink-0"
             />
           ) : (
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-pink-400 via-rose-500 to-purple-500 text-white font-extrabold text-sm flex items-center justify-center shadow-md shadow-pink-500/30 shrink-0">
-              <Sparkles className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-full bg-white text-pink-600 font-black text-base flex items-center justify-center shadow-md shrink-0">
+              GA
             </div>
           )}
           <div className="min-w-0">
-            <div className="text-sm font-extrabold bg-gradient-to-r from-pink-600 via-fuchsia-600 to-purple-600 dark:from-pink-300 dark:via-fuchsia-300 dark:to-purple-300 bg-clip-text text-transparent truncate leading-tight">
+            <div className="text-lg font-extrabold text-white tracking-tight truncate leading-tight">
               Inventory GA
             </div>
-            <div className="text-[11px] text-slate-400 dark:text-pink-200/60 truncate">
+            <div className="text-[11px] text-pink-100/80 truncate">
               {settings?.nama_perusahaan || 'Gudang General Affairs'}
             </div>
           </div>
@@ -365,21 +365,21 @@ export function AppLayout({ children }) {
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Tutup menu"
-            className="p-2 rounded-xl text-pink-400 hover:bg-pink-50 dark:hover:bg-pink-950/50"
+            className="p-2 rounded-xl text-white/80 hover:bg-white/15"
           >
             <X className="w-5 h-5" />
           </button>
         )}
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Menu Navigasi">
+      {/* Navigation Links dengan Tab Aktif Melengkung (Jobie Style) */}
+      <nav className="flex-1 overflow-y-auto pl-4 pr-0 py-3 space-y-5 overflow-x-hidden" aria-label="Menu Navigasi">
         {navGroups.map((group) => (
           <div key={group.label}>
-            <div className="px-3 mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-pink-400 dark:text-pink-400/70">
+            <div className="px-4 mb-2 text-[10px] font-bold uppercase tracking-widest text-pink-200/70">
               {group.label}
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {group.items.map((item) => {
                 const meta = PAGE_META[item.id] || PAGE_META.dashboard;
                 const Icon = meta.icon;
@@ -389,24 +389,24 @@ export function AppLayout({ children }) {
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
-                    className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-[13px] font-semibold transition-all duration-150 min-h-[42px] ${
+                    className={`w-full flex items-center gap-3.5 pl-4 pr-5 py-3 text-[13.5px] transition-all duration-150 min-h-[46px] ${
                       isActive
-                        ? `bg-gradient-to-r ${meta.gradient} text-white shadow-md shadow-pink-500/20`
-                        : 'text-slate-600 dark:text-pink-100/80 hover:bg-white/90 dark:hover:bg-pink-950/35 hover:shadow-sm'
+                        ? isDrawer
+                          ? 'bg-white dark:bg-slate-900 text-pink-600 dark:text-pink-300 font-extrabold rounded-l-full shadow-sm'
+                          : 'sidebar-active-tab text-pink-600 dark:text-pink-300 font-extrabold'
+                        : 'text-white/85 hover:text-white hover:bg-white/10 font-medium rounded-l-full'
                     }`}
                   >
-                    <span
-                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition ${
-                        isActive ? 'bg-white/25 text-white' : meta.softBg
+                    <Icon
+                      className={`w-5 h-5 shrink-0 ${
+                        isActive ? 'text-pink-600 dark:text-pink-300' : 'text-pink-100/90'
                       }`}
-                    >
-                      <Icon className={`w-4 h-4 ${isActive ? 'text-white' : meta.iconColor}`} />
-                    </span>
+                    />
                     <span className="truncate flex-1 text-left">{item.label}</span>
                     {item.badge ? (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          isActive ? 'bg-white/25 text-white' : 'bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300'
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          isActive ? 'bg-pink-100 text-pink-700 dark:bg-pink-900/60 dark:text-pink-200' : 'bg-white/20 text-white'
                         }`}
                       >
                         {item.badge}
@@ -415,8 +415,8 @@ export function AppLayout({ children }) {
                     {item.alertCount ? (
                       <span
                         title={`${item.alertCount} barang stok menipis/habis`}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          isActive ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          isActive ? 'bg-amber-100 text-amber-800' : 'bg-amber-400 text-slate-950'
                         }`}
                       >
                         {item.alertCount}
@@ -430,24 +430,24 @@ export function AppLayout({ children }) {
         ))}
       </nav>
 
-      {/* Cute User Footer */}
-      <div className="p-3 border-t border-pink-100/90 dark:border-pink-950/60 shrink-0">
-        <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-gradient-to-r from-pink-50/90 via-white to-purple-50/80 dark:from-pink-950/40 dark:to-purple-950/40 border border-pink-200/70 dark:border-pink-900/50">
+      {/* Footer Sidebar */}
+      <div className="p-4 border-t border-white/15 shrink-0">
+        <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15">
           {user?.foto_url ? (
             <img
               src={user.foto_url}
               alt={user.nama_lengkap}
               referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-pink-400/50"
+              className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-white/50"
             />
           ) : (
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-pink-400 via-rose-500 to-purple-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+            <div className="w-9 h-9 rounded-full bg-white text-pink-600 font-extrabold text-xs flex items-center justify-center shrink-0">
               {(user?.nama_lengkap || 'U').substring(0, 2).toUpperCase()}
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{user?.nama_lengkap}</div>
-            <div className="text-[11px] font-semibold text-pink-600 dark:text-pink-400 truncate">
+            <div className="text-xs font-bold text-white truncate">{user?.nama_lengkap}</div>
+            <div className="text-[11px] font-medium text-pink-100/80 truncate">
               {getRoleLabel(user?.role)}
             </div>
           </div>
@@ -456,20 +456,23 @@ export function AppLayout({ children }) {
             onClick={logout}
             title="Keluar"
             aria-label="Keluar dari aplikasi"
-            className="p-2 rounded-xl text-rose-400 hover:text-white hover:bg-rose-500 transition"
+            className="p-2 rounded-xl text-pink-100 hover:text-white hover:bg-white/20 transition"
           >
             <LogOut className="w-4 h-4" />
           </button>
+        </div>
+        <div className="mt-2.5 px-1 text-[10px] text-pink-100/60">
+          © {new Date().getFullYear()} Inventory Gudang GA
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen w-full flex overflow-x-clip">
+    <div className={`min-h-screen w-full flex overflow-x-clip ${!collapsed ? 'md:bg-gradient-to-b md:from-pink-600 md:via-fuchsia-700 md:to-purple-800 dark:md:from-pink-900 dark:md:via-fuchsia-950 dark:md:to-purple-950' : ''}`}>
       {/* Desktop & Tablet Sidebar */}
       <aside
-        className={`hidden md:flex flex-col fixed inset-y-0 left-0 z-30 w-64 border-r border-pink-100/90 dark:border-pink-950/60 transition-transform duration-300 ease-in-out no-print ${
+        className={`hidden md:flex flex-col fixed inset-y-0 left-0 z-30 w-64 transition-transform duration-300 ease-in-out no-print ${
           collapsed ? '-translate-x-full' : 'translate-x-0'
         }`}
       >
@@ -479,7 +482,7 @@ export function AppLayout({ children }) {
       {/* Mobile Drawer Sidebar */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 md:hidden flex bg-rose-950/40 backdrop-blur-xs no-print"
+          className="fixed inset-0 z-50 md:hidden flex bg-rose-950/45 backdrop-blur-xs no-print"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMobileMenuOpen(false);
           }}
@@ -490,11 +493,11 @@ export function AppLayout({ children }) {
         </div>
       )}
 
-      {/* Main Content Area — 100% Fluid mengikuti lebar layar */}
+      {/* Main Content Area — Melengkung cantik di sisi kiri saat sidebar terbuka + 100% fluid */}
       <div
-        className={`flex-1 flex flex-col w-full min-w-0 transition-all duration-300 ease-in-out ${
-          collapsed ? 'md:pl-0' : 'md:pl-64'
-        }`}
+        className={`flex-1 flex flex-col w-full min-w-0 min-h-screen transition-all duration-300 ease-in-out ${
+          collapsed ? 'md:ml-0' : 'md:ml-64 md:rounded-tl-[32px] md:rounded-bl-[32px]'
+        } bg-[#fff8fc] dark:bg-[#160d1d] overflow-x-clip`}
       >
         {/* Topbar Estetik Pastel Pink */}
         <header className="sticky top-0 z-20 h-16 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-pink-100/90 dark:border-pink-950/60 px-4 lg:px-6 flex items-center justify-between gap-2.5 no-print">
