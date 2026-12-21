@@ -114,29 +114,19 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#0284C7] bg-gradient-to-r from-[#E0F2FE]/80 via-[var(--color-surface)] to-[#EFF6FF]/70 dark:from-[#0C4A6E]/45 dark:via-[#111C2E] dark:to-[#172554]/30">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#2563EB] text-white shadow-md shadow-sky-600/20 flex items-center justify-center shrink-0">
-            <ShoppingBag className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Katalog Barang Gudang GA</h1>
-              {liveEnabled && (
-                <span className="live-pill">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-[#4ADE80] animate-pulse" /> Stok Live
-                </span>
-              )}
-            </div>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-              Pilih barang yang dibutuhkan ke keranjang lalu ajukan permintaan dalam 1 formulir.
-            </p>
-          </div>
+      {/* Bar Aksi Ringkas (Judul sudah tampil di Header atas) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          {liveEnabled && (
+            <span className="live-pill">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-[#4ADE80] animate-pulse" /> Stok Live
+            </span>
+          )}
         </div>
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="btn-primary relative self-start sm:self-auto shrink-0"
+          className="btn-primary btn-sm relative shrink-0"
         >
           <ShoppingCart className="w-4 h-4" />
           Keranjang Permintaan

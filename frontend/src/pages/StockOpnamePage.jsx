@@ -109,25 +109,9 @@ export function StockOpnamePage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#0891B2] bg-gradient-to-r from-[#CFFAFE]/70 via-[var(--color-surface)] to-[#E0F2FE]/60 dark:from-[#164E63]/45 dark:via-[#111C2E] dark:to-[#0C4A6E]/25">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0891B2] to-[#0284C7] text-white shadow-md shadow-cyan-600/20 flex items-center justify-center shrink-0">
-            <ClipboardCheck className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Stock Opname & Penyesuaian</h1>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-              Cocokkan stok fisik gudang dengan stok sistem. Selisih dihitung otomatis dan tercatat di Audit Log.
-            </p>
-          </div>
-        </div>
-        <button type="button" onClick={() => setFormOpen(true)} className="btn-primary self-start sm:self-auto shrink-0">
-          <Plus className="w-4 h-4" /> Input Stock Opname
-        </button>
-      </div>
-
-      <div className="card p-4">
-        <div className="relative max-w-md">
+      {/* Bar Aksi & Pencarian Ringkas (Judul sudah tampil di Header atas) */}
+      <div className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -137,6 +121,9 @@ export function StockOpnamePage() {
             className="input pl-10"
           />
         </div>
+        <button type="button" onClick={() => setFormOpen(true)} className="btn-primary btn-sm self-start sm:self-auto shrink-0">
+          <Plus className="w-4 h-4" /> Input Stock Opname
+        </button>
       </div>
 
       {loading ? (

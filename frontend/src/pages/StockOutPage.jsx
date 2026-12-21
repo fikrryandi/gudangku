@@ -173,26 +173,16 @@ export function StockOutPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#EA580C] bg-gradient-to-r from-[#FFEDD5]/80 via-[var(--color-surface)] to-[#FEF3C7]/55 dark:from-[#431407]/45 dark:via-[#111C2E] dark:to-[#451A03]/25">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#EA580C] to-[#D97706] text-white shadow-md shadow-orange-600/20 flex items-center justify-center shrink-0">
-            <ArrowUpFromLine className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Barang Keluar</h1>
-              {liveEnabled && (
-                <span className="live-pill">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] animate-pulse" /> Live Realtime
-                </span>
-              )}
-            </div>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-              Catat pengeluaran langsung dan pantau serah terima permintaan secara real-time dengan peringatan stok otomatis.
-            </p>
-          </div>
+      {/* Bar Aksi Ringkas (Judul sudah tampil di Header atas) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          {liveEnabled && (
+            <span className="live-pill">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] animate-pulse" /> Live Realtime
+            </span>
+          )}
         </div>
-        <div className="flex flex-wrap gap-2 self-start sm:self-auto shrink-0">
+        <div className="flex flex-wrap gap-2">
           {filtered.length > 0 && (
             <button type="button" onClick={handleExportExcel} className="btn-secondary btn-sm">
               <FileSpreadsheet className="w-4 h-4 text-[var(--color-success)]" /> Export Excel

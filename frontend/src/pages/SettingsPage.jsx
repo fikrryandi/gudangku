@@ -70,18 +70,6 @@ export function SettingsPage() {
 
   return (
     <div className="w-full space-y-6">
-      <div className="card p-5 flex items-center gap-3.5 border-l-4 border-l-[#0F2A4A] bg-gradient-to-r from-[#E2E8F0]/75 via-[var(--color-surface)] to-[#EFF6FF]/65 dark:from-[#1E293B]/60 dark:via-[#111C2E] dark:to-[#172554]/25">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0F2A4A] to-[#1E40AF] text-white shadow-md shadow-blue-900/25 flex items-center justify-center shrink-0">
-          <Settings className="w-6 h-6" />
-        </div>
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Pengaturan Sistem</h1>
-          <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-            Konfigurasi identitas perusahaan, nomor dokumen Form A5, batas stok default, dan keamanan sesi.
-          </p>
-        </div>
-      </div>
-
       <form onSubmit={handleSubmit} className="card p-6 space-y-5">
         <div>
           <label className="label">Nama Perusahaan / Instansi *</label>

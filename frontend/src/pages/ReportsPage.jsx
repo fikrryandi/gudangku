@@ -200,17 +200,23 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-l-4 border-l-[#1E40AF] bg-gradient-to-r from-[#DBEAFE]/75 via-[var(--color-surface)] to-[#E0F2FE]/60 dark:from-[#1E3A8A]/45 dark:via-[#111C2E] dark:to-[#0C4A6E]/25 no-print">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] text-white shadow-md shadow-blue-700/25 flex items-center justify-center shrink-0">
-            <FileBarChart2 className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Laporan & Kartu Stok</h1>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-              Analisis pergerakan stok, pemakaian departemen/kategori, dan export ke Excel berdesain, CSV, atau PDF cetak.
-            </p>
-          </div>
+      {/* Tabs & Tombol Aksi Ringkas (Judul sudah tampil di Header atas) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[38px] border ${
+                tab === t.id
+                  ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)] shadow-sm'
+                  : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
           <button type="button" onClick={loadTab} className="btn-secondary btn-sm">
@@ -226,24 +232,6 @@ export function ReportsPage() {
             <Printer className="w-4 h-4" /> Cetak / PDF
           </button>
         </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-print">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[40px] border ${
-              tab === t.id
-                ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)] shadow-sm'
-                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
       </div>
 
       {/* Period & Item Filter */}

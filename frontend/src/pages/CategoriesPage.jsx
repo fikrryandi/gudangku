@@ -102,19 +102,12 @@ export function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#0D9488] bg-gradient-to-r from-[#CCFBF1]/60 via-[var(--color-surface)] to-[#E0F2FE]/60 dark:from-[#134E4A]/40 dark:via-[#111C2E] dark:to-[#0C4A6E]/25">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0891B2] text-white shadow-md shadow-teal-600/20 flex items-center justify-center shrink-0">
-            <Tags className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Manajemen Kategori Barang</h1>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-              Tambah atau sesuaikan kategori secara dinamis. Kategori baru langsung muncul di filter, katalog, dan laporan.
-            </p>
-          </div>
-        </div>
-        <button type="button" onClick={openCreate} className="btn-primary self-start sm:self-auto shrink-0">
+      {/* Bar Aksi Ringkas (Judul sudah tampil di Header atas) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
+          Total <b className="text-[var(--color-text)]">{list.length}</b> kategori terdaftar
+        </span>
+        <button type="button" onClick={openCreate} className="btn-primary btn-sm shrink-0">
           <Plus className="w-4 h-4" /> Tambah Kategori
         </button>
       </div>

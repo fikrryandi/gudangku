@@ -248,30 +248,16 @@ export function RequestsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#D97706] bg-gradient-to-r from-[#FEF3C7]/75 via-[var(--color-surface)] to-[#EFF6FF]/60 dark:from-[#451A03]/45 dark:via-[#111C2E] dark:to-[#172554]/25">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#D97706] to-[#F59E0B] text-white shadow-md shadow-amber-600/20 flex items-center justify-center shrink-0">
-            <ClipboardList className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">
-                {isAdmin ? 'Manajemen Permintaan Barang' : 'Permintaan Barang Saya'}
-              </h1>
-              {liveEnabled && (
-                <span className="live-pill">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] animate-pulse" /> Live + Suara
-                </span>
-              )}
-            </div>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-              {isAdmin
-                ? 'Tinjau, setujui (penuh/sebagian), tolak, serahkan barang, dan cetak Form Tanda Terima / Permintaan Barang (A5).'
-                : 'Pantau status, riwayat pengajuan, dan cetak Form Tanda Terima / Permintaan Barang (A5).'}
-            </p>
-          </div>
+      {/* Bar Aksi Ringkas (Judul sudah tampil di Header atas) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          {liveEnabled && (
+            <span className="live-pill">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] animate-pulse" /> Live + Suara Aktif
+            </span>
+          )}
         </div>
-        <button type="button" onClick={() => navigate('catalog')} className="btn-primary self-start sm:self-auto shrink-0">
+        <button type="button" onClick={() => navigate('catalog')} className="btn-primary btn-sm shrink-0">
           <Plus className="w-4 h-4" /> Buat Permintaan Baru
         </button>
       </div>

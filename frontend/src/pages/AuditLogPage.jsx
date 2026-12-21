@@ -55,25 +55,9 @@ export function AuditLogPage() {
 
   return (
     <div className="space-y-5">
-      <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#B91C1C] bg-gradient-to-r from-[#FEE2E2]/75 via-[var(--color-surface)] to-[#FEF3C7]/45 dark:from-[#450A0A]/45 dark:via-[#111C2E] dark:to-[#451A03]/20">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#DC2626] text-white shadow-md shadow-red-700/20 flex items-center justify-center shrink-0">
-            <ShieldAlert className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] tracking-tight">Audit Log Sistem</h1>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
-              Jejak rekam lengkap setiap perubahan data, login, transaksi stok, dan persetujuan.
-            </p>
-          </div>
-        </div>
-        <button type="button" onClick={loadLogs} className="btn-secondary btn-sm self-start sm:self-auto shrink-0">
-          <RefreshCw className="w-4 h-4" /> Segarkan
-        </button>
-      </div>
-
-      <div className="card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="relative lg:col-span-2">
+      {/* Bar Filter & Segarkan Ringkas (Judul sudah tampil di Header atas) */}
+      <div className="card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+        <div className="relative lg:col-span-4">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -83,14 +67,17 @@ export function AuditLogPage() {
             className="input pl-10"
           />
         </div>
-        <select value={aksiFilter} onChange={(e) => setAksiFilter(e.target.value)} className="input">
+        <select value={aksiFilter} onChange={(e) => setAksiFilter(e.target.value)} className="input lg:col-span-2">
           <option value="">Semua Aksi</option>
           {['LOGIN', 'CREATE', 'UPDATE', 'DELETE', 'SOFT_DELETE', 'STOCK_IN', 'STOCK_OUT', 'STOCK_OPNAME', 'CREATE_REQUEST', 'DELIVER_REQUEST', 'UPDATE_SETTINGS', 'RESET_PASSWORD'].map((a) => (
             <option key={a} value={a}>{a}</option>
           ))}
         </select>
-        <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="input" aria-label="Dari tanggal" />
-        <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="input" aria-label="Sampai tanggal" />
+        <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="input lg:col-span-2" aria-label="Dari tanggal" />
+        <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="input lg:col-span-2" aria-label="Sampai tanggal" />
+        <button type="button" onClick={loadLogs} className="btn-secondary btn-sm lg:col-span-2 justify-center">
+          <RefreshCw className="w-4 h-4" /> Segarkan
+        </button>
       </div>
 
       {loading ? (
