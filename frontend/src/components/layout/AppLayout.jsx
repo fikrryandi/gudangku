@@ -191,10 +191,22 @@ export function AppLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [lowStockDismissed, setLowStockDismissed] = useState(false);
+  const [lowStockOpen, setLowStockOpen] = useState(false);
+  const [lowStockPopupOpen, setLowStockPopupOpen] = useState(false);
+  const prevLowStockSigRef = React.useRef('');
 
   const isSuper = user?.role === 'SUPER_ADMIN';
   const isPemohon = user?.role === 'PEMOHON';
+
+  // Tampilkan popup pojok kanan atas otomatis saat terdeteksi barang stok menipis/habis baru
+  useEffect(() => {
+    if (isPemohon || lowStockSummary.count === 0) return;
+    const sig = lowStockSummary.items.map((i) => `${i.id}:${i.stok_saat_ini}`).join('|');
+    if (sig && sig !== prevLowStockSigRef.current) {
+      prevLowStockSigRef.current = sig;
+      setLowStockPopupOpen(true);
+    }
+  }, [isPemohon, lowStockSummary]);
 
   const currentPage = PAGE_META[activePage] || PAGE_META.dashboard;
   const ActivePageIcon = currentPage.icon;
@@ -454,7 +466,7 @@ export function AppLayout({ children }) {
   );
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen w-full flex overflow-x-clip">
       {/* Desktop & Tablet Sidebar */}
       <aside
         className={`hidden md:flex flex-col fixed inset-y-0 left-0 z-30 w-64 border-r border-pink-100/90 dark:border-pink-950/60 transition-transform duration-300 ease-in-out no-print ${
@@ -478,9 +490,9 @@ export function AppLayout({ children }) {
         </div>
       )}
 
-      {/* Main Content Area */}
+      {/* Main Content Area — 100% Fluid mengikuti lebar layar */}
       <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
+        className={`flex-1 flex flex-col w-full min-w-0 transition-all duration-300 ease-in-out ${
           collapsed ? 'md:pl-0' : 'md:pl-64'
         }`}
       >
@@ -583,12 +595,98 @@ export function AppLayout({ children }) {
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-fuchsia-500" />}
             </button>
 
+            {/* Low-Stock Alert Dropdown di Pojok Kanan Atas (Admin GA & Super Admin) */}
+            {!isPemohon && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLowStockOpen((v) => !v);
+                    setNotifOpen(false);
+                    setLowStockPopupOpen(false);
+                  }}
+                  title="Daftar Barang Stok Menipis / Habis"
+                  aria-label="Notifikasi Stok Menipis"
+                  className={`relative p-2 rounded-2xl min-w-[40px] min-h-[40px] flex items-center justify-center transition ${
+                    lowStockSummary.count > 0
+                      ? 'text-amber-600 dark:text-amber-400 bg-amber-50/90 dark:bg-amber-950/40 hover:bg-amber-100/80'
+                      : 'text-slate-400 hover:bg-pink-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <AlertTriangle className="w-4 h-4" />
+                  {lowStockSummary.count > 0 && (
+                    <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[10px] font-bold flex items-center justify-center animate-pulse">
+                      {lowStockSummary.count > 99 ? '99+' : lowStockSummary.count}
+                    </span>
+                  )}
+                </button>
+
+                {lowStockOpen && (
+                  <>
+                    <div className="fixed inset-0 z-30" onClick={() => setLowStockOpen(false)} />
+                    <div className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] z-40 card shadow-elevated overflow-hidden">
+                      <div className="px-4 py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold flex items-center gap-1.5">
+                          <AlertTriangle className="w-4 h-4" />
+                          Stok Menipis / Habis ({lowStockSummary.count})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLowStockOpen(false);
+                            navigate('items', { stockFilter: 'Menipis' });
+                          }}
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30"
+                        >
+                          Lihat Semua
+                        </button>
+                      </div>
+                      <div className="max-h-80 overflow-y-auto divide-y divide-pink-100/70 dark:divide-pink-950/50">
+                        {lowStockSummary.items.length === 0 ? (
+                          <div className="py-8 text-center text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+                            Semua stok barang dalam kondisi aman!
+                          </div>
+                        ) : (
+                          lowStockSummary.items.map((item) => (
+                            <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-2.5 text-xs hover:bg-amber-50/40 dark:hover:bg-amber-950/20">
+                              <div className="min-w-0 flex-1">
+                                <div className="font-bold text-slate-900 dark:text-white truncate">{item.nama_barang}</div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                  <span>{item.kode_barang}</span>
+                                  <span>•</span>
+                                  <span className={item.stok_saat_ini <= 0 ? 'font-extrabold text-rose-600' : 'font-extrabold text-amber-600'}>
+                                    Sisa {item.stok_saat_ini} {item.nama_satuan}
+                                  </span>
+                                  <span className="text-slate-400">(Min {item.stok_minimum})</span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setLowStockOpen(false);
+                                  navigate('stock_in', { openForm: true, prefillItemId: item.id });
+                                }}
+                                className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-bold shrink-0 hover:opacity-90"
+                              >
+                                Restock
+                              </button>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
             {/* Notifications */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => {
                   setNotifOpen((v) => !v);
+                  setLowStockOpen(false);
                   if (!notifOpen) refreshNotifications(false);
                 }}
                 aria-label="Notifikasi"
@@ -685,43 +783,68 @@ export function AppLayout({ children }) {
           <MobileRealtimeClock />
         </div>
 
-        {/* Live Low-Stock Alert Strip untuk Admin GA & Super Admin */}
-        {!isPemohon && lowStockSummary.count > 0 && !lowStockDismissed && (
-          <div className="px-4 sm:px-6 lg:px-8 pt-4 max-w-[1600px] w-full mx-auto no-print">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-50 via-pink-50/90 to-amber-50/80 dark:from-rose-950/50 dark:via-pink-950/35 dark:to-amber-950/35 border border-rose-200/80 dark:border-rose-800/60 text-xs">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="p-1.5 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 text-white shrink-0">
-                  <AlertTriangle className="w-4 h-4" />
-                </span>
-                <p className="text-rose-950 dark:text-rose-200 truncate">
-                  <b>Peringatan Stok Live:</b> Ada <b>{lowStockSummary.count} barang</b> stok menipis/habis (
-                  {lowStockSummary.items.slice(0, 3).map((i) => `${i.nama_barang}: ${i.stok_saat_ini}`).join(', ')}
-                  {lowStockSummary.count > 3 ? ', dll.' : ''}).
-                </p>
+        {/* Floating Popup Notif Stok Menipis di Pojok Kanan Atas (dengan List Barang) */}
+        {!isPemohon && lowStockSummary.count > 0 && lowStockPopupOpen && (
+          <div className="fixed top-[72px] right-4 z-40 w-80 sm:w-96 max-w-[calc(100vw-2rem)] card shadow-elevated overflow-hidden border-amber-300/80 dark:border-amber-700/60 no-print">
+            <div className="px-4 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>Stok Menipis / Habis ({lowStockSummary.count} Barang)</span>
               </div>
-              <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                <button
-                  type="button"
-                  onClick={() => navigate('items', { stockFilter: 'Menipis' })}
-                  className="px-3 py-1 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold transition shadow-sm"
-                >
-                  Cek Stok
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLowStockDismissed(true)}
-                  aria-label="Sembunyikan peringatan sementara"
-                  className="p-1 rounded-lg text-rose-700 dark:text-rose-300 hover:bg-rose-200/50 dark:hover:bg-rose-900/50"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setLowStockPopupOpen(false)}
+                aria-label="Tutup notif stok menipis"
+                className="p-1 rounded-lg hover:bg-white/20"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="max-h-60 overflow-y-auto divide-y divide-pink-100/70 dark:divide-pink-950/50 bg-white dark:bg-slate-900">
+              {lowStockSummary.items.slice(0, 6).map((item) => (
+                <div key={item.id} className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-slate-900 dark:text-white truncate">{item.nama_barang}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className={item.stok_saat_ini <= 0 ? 'font-extrabold text-rose-600' : 'font-extrabold text-amber-600'}>
+                        Sisa {item.stok_saat_ini} {item.nama_satuan}
+                      </span>{' '}
+                      • Min {item.stok_minimum}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLowStockPopupOpen(false);
+                      navigate('stock_in', { openForm: true, prefillItemId: item.id });
+                    }}
+                    className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-bold shrink-0"
+                  >
+                    Restock
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="px-3.5 py-2 bg-amber-50/70 dark:bg-amber-950/30 border-t border-amber-100 dark:border-amber-900/40 flex items-center justify-between text-[11px]">
+              <span className="text-amber-800 dark:text-amber-300 font-medium">
+                {lowStockSummary.count > 6 ? `+${lowStockSummary.count - 6} barang lainnya` : 'Segera lakukan restock'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setLowStockPopupOpen(false);
+                  navigate('items', { stockFilter: 'Menipis' });
+                }}
+                className="font-extrabold text-rose-600 dark:text-pink-400 hover:underline"
+              >
+                Lihat Semua →
+              </button>
             </div>
           </div>
         )}
 
-        {/* Page Container */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-7 pb-24 md:pb-8 max-w-[1600px] w-full mx-auto">
+        {/* Page Container — Fluid 100% mengikuti lebar layar (tidak kepotong/menyempit) */}
+        <main className="flex-1 p-3 sm:p-5 lg:p-6 pb-24 md:pb-8 w-full min-w-0">
           {children}
         </main>
       </div>

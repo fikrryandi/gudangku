@@ -124,33 +124,17 @@ export function DashboardPage() {
 
     return (
       <div className="space-y-6">
-        {/* Hero Banner Pemohon Cute Pink-Lavender */}
-        <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-pink-500 via-rose-400 to-purple-500 text-white shadow-lg shadow-pink-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/20 blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-20 left-1/3 w-56 h-56 rounded-full bg-amber-200/30 blur-2xl pointer-events-none" />
-          <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-[11px] font-bold tracking-wide">
-              <Sparkles className="w-3.5 h-3.5 text-amber-200" /> Portal Karyawan
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold mt-2">Halo, {user?.nama_lengkap}</h1>
-            <p className="text-sm text-pink-50/95 mt-1">
-              Ada <span className="font-extrabold text-white">{formatNumber(s.katalog_tersedia)} jenis barang</span> tersedia di gudang GA hari ini.
-            </p>
-          </div>
-          <div className="relative z-10 flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={() => navigate('catalog')}
-              className="btn bg-white text-pink-600 hover:bg-pink-50 shadow-md"
-            >
-              <Plus className="w-4 h-4" /> Buat Permintaan Baru
+        {/* Bar Aksi Ringkas Pemohon (tanpa banner Halo) */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Tersedia <span className="font-extrabold text-pink-600 dark:text-pink-400">{formatNumber(s.katalog_tersedia)} jenis barang</span> di gudang GA hari ini.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => navigate('requests')} className="btn-secondary btn-sm">
+              Riwayat Permintaan Saya
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('requests')}
-              className="btn bg-white/20 hover:bg-white/30 text-white border border-white/30"
-            >
-              Lihat Riwayat Saya
+            <button type="button" onClick={() => navigate('catalog')} className="btn-primary btn-sm">
+              <Plus className="w-4 h-4" /> Buat Permintaan Baru
             </button>
           </div>
         </div>
@@ -391,54 +375,25 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner Pastel Pink-Fuchsia-Lavender Estetik */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-7 bg-gradient-to-r from-pink-500 via-rose-400 to-purple-500 text-white shadow-lg shadow-pink-500/25">
-        <div className="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-white/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-amber-200/30 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-white/25 text-[11px] font-bold text-white">
-                <Sparkles className="w-3.5 h-3.5 text-amber-200" /> Panel {user?.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin GA'}
-              </span>
-              {liveEnabled && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-[11px] font-bold text-white">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping" />
-                  Live Update Aktif
-                </span>
-              )}
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2.5">
-              Halo, {user?.nama_lengkap}
-            </h1>
-            <p className="text-sm text-pink-50/95 mt-1">
-              Pantau stok kritis, proses permintaan karyawan, dan kendalikan keluar-masuk gudang secara real-time.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => loadDashboard(false)}
-              className="btn btn-sm bg-white/20 hover:bg-white/30 text-white border border-white/25"
-            >
-              <RefreshCw className="w-4 h-4" /> Segarkan
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('stock_in', { openForm: true })}
-              className="btn btn-sm bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-bold shadow-sm"
-            >
-              <ArrowDownToLine className="w-4 h-4" /> Barang Masuk
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('stock_out', { openForm: true })}
-              className="btn btn-sm bg-white text-pink-600 hover:bg-pink-50 font-bold shadow-sm"
-            >
-              <ArrowUpFromLine className="w-4 h-4" /> Barang Keluar
-            </button>
-          </div>
+      {/* Bar Aksi Cepat Ringkas (tanpa banner Halo) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          {liveEnabled && (
+            <span className="live-pill">
+              <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse" /> Sinkronisasi Live Aktif
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => loadDashboard(false)} className="btn-secondary btn-sm">
+            <RefreshCw className="w-4 h-4" /> Segarkan
+          </button>
+          <button type="button" onClick={() => navigate('stock_in', { openForm: true })} className="btn-success btn-sm">
+            <ArrowDownToLine className="w-4 h-4" /> Barang Masuk
+          </button>
+          <button type="button" onClick={() => navigate('stock_out', { openForm: true })} className="btn-primary btn-sm">
+            <ArrowUpFromLine className="w-4 h-4" /> Barang Keluar
+          </button>
         </div>
       </div>
 

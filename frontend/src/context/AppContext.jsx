@@ -230,11 +230,6 @@ export function AppProvider({ children }) {
       if (!lowStockInitializedRef.current) {
         critical.forEach((it) => seenLowStockIdsRef.current.add(`${it.id}:${it.stok_saat_ini}`));
         lowStockInitializedRef.current = true;
-        // Saat pertama kali masuk, beri 1 toast pengingat halus jika ada barang menipis/habis
-        if (critical.length > 0 && !isLivePoll) {
-          const sampleNames = critical.slice(0, 2).map((i) => `${i.nama_barang} (${i.stok_saat_ini})`).join(', ');
-          toast.warning(`Perhatian: ${critical.length} barang stok menipis/habis (${sampleNames}${critical.length > 2 ? ', dll.' : ''}).`);
-        }
         return;
       }
 

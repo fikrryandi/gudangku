@@ -69,7 +69,7 @@ export function SettingsPage() {
   if (!form) return null;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="card p-5 flex items-center gap-3.5 bg-gradient-to-r from-white via-pink-50/60 to-purple-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-pink-950/25">
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-400 to-purple-500 text-white flex items-center justify-center shadow-md shadow-pink-500/25 shrink-0">
           <Settings className="w-6 h-6" />
