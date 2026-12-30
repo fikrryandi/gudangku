@@ -347,37 +347,9 @@ export function RequestsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="card p-4 space-y-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {STATUS_OPTIONS.map((st) => {
-            const activePillMap = {
-              ALL: 'bg-[#2563EB] text-white border-[#2563EB]',
-              Menunggu: 'bg-[#D97706] text-white border-[#D97706]',
-              Disetujui: 'bg-[#0284C7] text-white border-[#0284C7]',
-              'Disetujui Sebagian': 'bg-[#0891B2] text-white border-[#0891B2]',
-              Diserahkan: 'bg-[#059669] text-white border-[#059669]',
-              Ditolak: 'bg-[#DC2626] text-white border-[#DC2626]',
-              Dibatalkan: 'bg-[#475569] text-white border-[#475569]'
-            };
-            return (
-              <button
-                key={st}
-                type="button"
-                onClick={() => { setStatusFilter(st); setPage(1); }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[36px] border ${
-                  statusFilter === st
-                    ? `${activePillMap[st] || 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] border-[var(--color-primary)]'} shadow-sm`
-                    : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
-                }`}
-              >
-                {st === 'ALL' ? 'Semua Status' : st}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="relative">
+      <div className="card p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div className={`relative ${isAdmin ? 'sm:col-span-2 lg:col-span-4' : 'sm:col-span-2 lg:col-span-5'}`}>
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -387,16 +359,48 @@ export function RequestsPage() {
               className="input pl-10"
             />
           </div>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+            aria-label="Filter status permintaan"
+            className={`input ${isAdmin ? 'lg:col-span-2' : 'lg:col-span-3'}`}
+          >
+            {STATUS_OPTIONS.map((st) => (
+              <option key={st} value={st}>
+                {st === 'ALL' ? 'Semua Status' : st}
+              </option>
+            ))}
+          </select>
+
           {isAdmin && (
-            <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} className="input">
+            <select
+              value={deptFilter}
+              onChange={(e) => { setDeptFilter(e.target.value); setPage(1); }}
+              aria-label="Filter departemen"
+              className="input lg:col-span-2"
+            >
               <option value="">Semua Departemen</option>
               {(master.departments || []).map((d) => (
                 <option key={d.id} value={d.id}>{d.nama_departemen}</option>
               ))}
             </select>
           )}
-          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="input" aria-label="Dari tanggal" />
-          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="input" aria-label="Sampai tanggal" />
+
+          <input
+            type="date"
+            value={startDate}
+            onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
+            className="input lg:col-span-2"
+            aria-label="Dari tanggal"
+          />
+          <input
+            type="date"
+            value={endDate}
+            onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
+            className="input lg:col-span-2"
+            aria-label="Sampai tanggal"
+          />
         </div>
       </div>
 
