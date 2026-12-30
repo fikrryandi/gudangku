@@ -15,7 +15,8 @@ import { playNewRequestSound, requestBrowserNotificationPermission } from '../..
 
 const PAGE_META = {
   dashboard: { title: 'Dashboard', subtitle: 'Ringkasan & Analitik Gudang', icon: LayoutDashboard, grad: 'from-[#2563EB] to-[#1D4ED8]', iconColor: 'text-[#60A5FA]' },
-  catalog: { title: 'Katalog Barang', subtitle: 'Pilih Barang & Keranjang Permintaan', icon: ShoppingBag, grad: 'from-[#0284C7] to-[#0EA5E9]', iconColor: 'text-[#38BDF8]' },
+  catalog: { title: 'Katalog Barang', subtitle: 'Pilih Barang Stok Gudang & Keranjang Permintaan', icon: ShoppingBag, grad: 'from-[#0284C7] to-[#0EA5E9]', iconColor: 'text-[#38BDF8]' },
+  po_catalog: { title: 'Katalog Barang PO', subtitle: 'Pilih Barang Pre-Order (PO) & Keranjang Pengajuan PO', icon: ShoppingCart, grad: 'from-[#0D9488] to-[#0284C7]', iconColor: 'text-[#2DD4BF]' },
   requests: { title: 'Permintaan Barang', subtitle: 'Pengajuan, Persetujuan & Tanda Terima', icon: ClipboardList, grad: 'from-[#D97706] to-[#F59E0B]', iconColor: 'text-[#FBBF24]' },
   po_approvals: { title: 'Persetujuan PO', subtitle: 'Pemeriksaan & Keputusan Approval Purchase Order', icon: FileCheck2, grad: 'from-[#EA580C] to-[#F59E0B]', iconColor: 'text-[#FBBF24]' },
   po_monitoring: { title: 'Monitoring Pengajuan PO', subtitle: 'Pengajuan, Verifikasi, Pembelian & Penyerahan PO', icon: FileSpreadsheet, grad: 'from-[#2563EB] to-[#0EA5E9]', iconColor: 'text-[#38BDF8]' },
@@ -88,7 +89,8 @@ export function AppLayout({ children }) {
     notifications,
     unreadCount,
     refreshNotifications,
-    cartCount
+    cartCount,
+    poCartCount
   } = useApp();
   const toast = useToast();
 
@@ -160,7 +162,8 @@ export function AppLayout({ children }) {
             { id: 'dashboard', label: 'Dashboard' },
             { id: 'catalog', label: 'Katalog Barang', badge: cartCount > 0 ? cartCount : null },
             { id: 'requests', label: 'Permintaan Saya' },
-            { id: 'po_monitoring', label: 'Pengajuan PO' }
+            { id: 'po_catalog', label: 'Katalog Barang PO', badge: poCartCount > 0 ? poCartCount : null },
+            { id: 'po_monitoring', label: 'Pengajuan PO Saya' }
           ]
         },
         {
@@ -179,6 +182,7 @@ export function AppLayout({ children }) {
         items: [
           { id: 'dashboard', label: 'Dashboard' },
           { id: 'requests', label: 'Permintaan Barang' },
+          { id: 'po_catalog', label: 'Katalog Barang PO', badge: poCartCount > 0 ? poCartCount : null },
           { id: 'po_monitoring', label: 'Purchase Order (PO)' },
           { id: 'catalog', label: 'Katalog & Buat Minta', badge: cartCount > 0 ? cartCount : null }
         ]
@@ -222,7 +226,7 @@ export function AppLayout({ children }) {
     });
 
     return groups;
-  }, [isDeptHead, isPemohon, isSuper, cartCount, lowStockSummary.count, unreadCount]);
+  }, [isDeptHead, isPemohon, isSuper, cartCount, poCartCount, lowStockSummary.count, unreadCount]);
 
   const mobileBottomNav = useMemo(() => {
     if (isDeptHead) {

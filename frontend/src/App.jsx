@@ -22,6 +22,7 @@ import { DeptHeadDashboardPage } from './pages/DeptHeadDashboardPage';
 import { POApprovalsPage } from './pages/POApprovalsPage';
 import { POMonitoringPage } from './pages/POMonitoringPage';
 import { POHistoryPage } from './pages/POHistoryPage';
+import { POCatalogPage } from './pages/POCatalogPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 
 function MainRouter() {
@@ -76,6 +77,8 @@ function MainRouter() {
         return <CatalogPage />;
       case 'requests':
         return <RequestsPage />;
+      case 'po_catalog':
+        return <POCatalogPage />;
       case 'po_monitoring':
         return <POMonitoringPage />;
       case 'po_approvals':

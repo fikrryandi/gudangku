@@ -22,6 +22,7 @@ import {
 const AppContext = createContext(null);
 const THEME_KEY = 'inv_ga_theme';
 const CART_KEY = 'inv_ga_cart';
+const PO_CART_KEY = 'inv_ga_po_cart';
 const SOUND_KEY = 'inv_ga_sound_enabled';
 const LIVE_KEY = 'inv_ga_live_enabled';
 const LIVE_INTERVAL_MS = 12000; // Sinkronisasi realtime tiap 12 detik saat tab aktif
@@ -83,10 +84,20 @@ export function AppProvider({ children }) {
   // Notifikasi in-app
   const [notifications, setNotifications] = useState([]);
 
-  // Keranjang permintaan barang
+  // Keranjang permintaan barang (stok gudang)
   const [cart, setCart] = useState(() => {
     try {
       const saved = localStorage.getItem(CART_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Keranjang pengajuan PO (Katalog Barang PO)
+  const [poCart, setPoCart] = useState(() => {
+    try {
+      const saved = localStorage.getItem(PO_CART_KEY);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -137,6 +148,10 @@ export function AppProvider({ children }) {
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
   }, [cart]);
+
+  useEffect(() => {
+    localStorage.setItem(PO_CART_KEY, JSON.stringify(poCart));
+  }, [poCart]);
 
   useEffect(() => {
     setUnauthorizedHandler((msg) => {
@@ -355,6 +370,7 @@ export function AppProvider({ children }) {
     lowStockInitializedRef.current = false;
     seenLowStockIdsRef.current.clear();
     setCart([]);
+    setPoCart([]);
     setActivePage('dashboard');
     toast.info('Anda telah keluar dari sistem.');
   }, [toast]);
@@ -411,6 +427,52 @@ export function AppProvider({ children }) {
 
   const clearCart = useCallback(() => setCart([]), []);
 
+  const addToPOCart = useCallback((item, qty = 1) => {
+    setPoCart((prev) => {
+      const existing = prev.find((c) => c.po_catalog_id === item.id);
+      if (existing) {
+        const nextQty = existing.qty + qty;
+        toast.success(`Jumlah "${item.nama_barang}" di Keranjang PO diperbarui (${nextQty}).`);
+        return prev.map((c) => (c.po_catalog_id === item.id ? { ...c, qty: nextQty } : c));
+      }
+      toast.success(`"${item.nama_barang}" ditambahkan ke Keranjang PO.`);
+      return [
+        ...prev,
+        {
+          po_catalog_id: item.id,
+          kode_barang: item.kode_barang || '',
+          nama_barang: item.nama_barang,
+          kategori_id: item.kategori_id || '',
+          nama_kategori: item.nama_kategori || 'Umum',
+          spesifikasi: item.spesifikasi || '',
+          satuan: item.satuan || 'Pcs',
+          estimasi_harga_satuan: Number(item.estimasi_harga || 0),
+          foto_url: item.foto_url || '',
+          link_pendukung: item.link_referensi || '',
+          qty: Math.max(1, qty),
+          catatan: ''
+        }
+      ];
+    });
+  }, [toast]);
+
+  const updatePOCartItem = useCallback((catalogId, patch) => {
+    setPoCart((prev) =>
+      prev.map((c) => {
+        if (c.po_catalog_id !== catalogId) return c;
+        const next = { ...c, ...patch };
+        if (next.qty < 1) next.qty = 1;
+        return next;
+      })
+    );
+  }, []);
+
+  const removeFromPOCart = useCallback((catalogId) => {
+    setPoCart((prev) => prev.filter((c) => c.po_catalog_id !== catalogId));
+  }, []);
+
+  const clearPOCart = useCallback(() => setPoCart([]), []);
+
   const value = {
     user,
     setUser: (nextUser) => {
@@ -447,6 +509,12 @@ export function AppProvider({ children }) {
     updateCartItem,
     removeFromCart,
     clearCart,
+    poCart,
+    poCartCount: poCart.reduce((sum, c) => sum + c.qty, 0),
+    addToPOCart,
+    updatePOCartItem,
+    removeFromPOCart,
+    clearPOCart,
     activePage,
     pageParams,
     navigate

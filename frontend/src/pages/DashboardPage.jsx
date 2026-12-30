@@ -173,8 +173,8 @@ export function DashboardPage() {
             Tersedia <span className="font-extrabold text-[var(--color-primary)]">{formatNumber(s.katalog_tersedia)} jenis barang</span> di gudang GA hari ini.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => navigate('po_monitoring', { openCreate: true })} className="btn-secondary btn-sm">
-              <Plus className="w-4 h-4 text-[var(--color-primary)]" /> Ajukan PO (Barang Baru)
+            <button type="button" onClick={() => navigate('po_catalog')} className="btn-secondary btn-sm">
+              <Plus className="w-4 h-4 text-[var(--color-primary)]" /> Katalog Barang PO
             </button>
             <button type="button" onClick={() => navigate('requests')} className="btn-secondary btn-sm">
               Riwayat Permintaan Saya

@@ -131,10 +131,10 @@ export function CatalogPage() {
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => navigate('po_monitoring', { openCreate: true })}
+            onClick={() => navigate('po_catalog')}
             className="btn-secondary btn-sm"
           >
-            <Plus className="w-4 h-4 text-[var(--color-primary)]" /> Barang Tidak Ada? Ajukan PO
+            <Plus className="w-4 h-4 text-[var(--color-primary)]" /> Katalog Barang PO
           </button>
           <button
             type="button"

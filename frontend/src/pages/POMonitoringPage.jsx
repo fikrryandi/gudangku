@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { FileSpreadsheet, Search, Eye, Plus, RefreshCw } from 'lucide-react';
+import { FileSpreadsheet, Search, Eye, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { apiPost } from '../services/api';
 import {
@@ -34,7 +34,7 @@ const MONITORING_FILTERS = [
  * Status Admin GA | Status Dept Head | Status Pembelian | Status Penyerahan | Status Akhir
  */
 export function POMonitoringPage() {
-  const { user, master, pageParams, liveTick, liveEnabled } = useApp();
+  const { user, master, pageParams, navigate, liveTick, liveEnabled } = useApp();
 
   const isDeptHead = user?.role === 'DEPT_HEAD';
   const isPemohon = user?.role === 'PEMOHON';
@@ -120,9 +120,14 @@ export function POMonitoringPage() {
             <RefreshCw className="w-4 h-4" /> Segarkan
           </button>
           {!isDeptHead && (
-            <button type="button" onClick={() => setCreateOpen(true)} className="btn-primary btn-sm">
-              <Plus className="w-4 h-4" /> Ajukan PO Baru
-            </button>
+            <>
+              <button type="button" onClick={() => navigate('po_catalog')} className="btn-secondary btn-sm">
+                <ShoppingBag className="w-4 h-4 text-[var(--color-primary)]" /> Katalog Barang PO
+              </button>
+              <button type="button" onClick={() => setCreateOpen(true)} className="btn-primary btn-sm">
+                <Plus className="w-4 h-4" /> Ajukan PO Custom
+              </button>
+            </>
           )}
         </div>
       </div>
