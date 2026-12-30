@@ -20,8 +20,10 @@ const EMPTY_FORM = {
 };
 
 export function CategoriesPage() {
-  const { refreshMaster } = useApp();
+  const { user, refreshMaster } = useApp();
   const toast = useToast();
+
+  const isScopedAdmin = user?.role === 'ADMIN_GA' && Array.isArray(user.allowed_category_ids) && user.allowed_category_ids.length > 0;
 
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -106,10 +108,13 @@ export function CategoriesPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
           Total <b className="text-[var(--color-text)]">{list.length}</b> kategori terdaftar
+          {isScopedAdmin && ' • Anda bertugas pada kategori yang ditetapkan Super Admin'}
         </span>
-        <button type="button" onClick={openCreate} className="btn-primary btn-sm shrink-0">
-          <Plus className="w-4 h-4" /> Tambah Kategori
-        </button>
+        {!isScopedAdmin && (
+          <button type="button" onClick={openCreate} className="btn-primary btn-sm shrink-0">
+            <Plus className="w-4 h-4" /> Tambah Kategori
+          </button>
+        )}
       </div>
 
       {loading ? (
@@ -177,22 +182,26 @@ export function CategoriesPage() {
                     {cat.jumlah_barang || 0} barang aktif
                   </div>
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(cat, idx)}
-                      aria-label="Edit kategori"
-                      className="btn-ghost btn-sm"
-                    >
-                      <Pencil className="w-3.5 h-3.5" /> Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(cat)}
-                      aria-label="Hapus atau nonaktifkan kategori"
-                      className="btn-ghost btn-sm text-[var(--color-danger)]"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {(!isScopedAdmin || user.allowed_category_ids.includes(cat.id)) && (
+                      <button
+                        type="button"
+                        onClick={() => openEdit(cat, idx)}
+                        aria-label="Edit kategori"
+                        className="btn-ghost btn-sm"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Edit
+                      </button>
+                    )}
+                    {!isScopedAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(cat)}
+                        aria-label="Hapus atau nonaktifkan kategori"
+                        className="btn-ghost btn-sm text-[var(--color-danger)]"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

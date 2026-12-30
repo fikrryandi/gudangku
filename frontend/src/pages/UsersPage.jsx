@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, KeyRound, UserX, Loader2, Search, LockOpen, Users } from 'lucide-react';
+import { Plus, Pencil, KeyRound, UserX, Loader2, Search, LockOpen, Tags, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { apiPost } from '../services/api';
 import { formatDateTimeID, getRoleLabel } from '../utils/format';
+import { getCategoryColor } from '../utils/theme';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { ErrorState, SkeletonTable } from '../components/ui/CommonUI';
@@ -18,6 +19,7 @@ const EMPTY_USER = {
   departemen_id: '',
   no_hp: '',
   status: 'Aktif',
+  allowed_category_ids: [],
   must_change_password: true
 };
 
@@ -63,7 +65,11 @@ export function UsersPage() {
     setSaving(true);
     try {
       const action = form.id ? 'update_user' : 'create_user';
-      await apiPost(action, form);
+      const payload = {
+        ...form,
+        allowed_category_ids: form.role === 'ADMIN_GA' ? (form.allowed_category_ids || []) : []
+      };
+      await apiPost(action, payload);
       toast.success(form.id ? 'Data pengguna diperbarui.' : 'Pengguna baru berhasil ditambahkan.');
       setFormOpen(false);
       loadUsers();
@@ -73,6 +79,30 @@ export function UsersPage() {
       setSaving(false);
     }
   };
+
+  const toggleCategoryId = (catId) => {
+    setForm((prev) => {
+      const current = Array.isArray(prev.allowed_category_ids) ? prev.allowed_category_ids : [];
+      const exists = current.includes(catId);
+      return {
+        ...prev,
+        allowed_category_ids: exists ? current.filter((id) => id !== catId) : [...current, catId]
+      };
+    });
+  };
+
+  const activeCategories = useMemo(
+    () => (master.categories || []).filter((c) => c.status === 'Aktif'),
+    [master.categories]
+  );
+
+  const catMap = useMemo(() => {
+    const map = {};
+    (master.categories || []).forEach((c, idx) => {
+      map[c.id] = { ...c, safeColor: getCategoryColor(c.warna, idx) };
+    });
+    return map;
+  }, [master.categories]);
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
@@ -119,10 +149,13 @@ export function UsersPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return users;
-    return users.filter((u) =>
-      `${u.nama_lengkap} ${u.username} ${u.email} ${u.role} ${u.nama_departemen}`.toLowerCase().includes(q)
-    );
-  }, [users, search]);
+    return users.filter((u) => {
+      const catNames = (u.allowed_category_ids || [])
+        .map((id) => (catMap[id] ? `${catMap[id].kode_kategori} ${catMap[id].nama_kategori}` : ''))
+        .join(' ');
+      return `${u.nama_lengkap} ${u.username} ${u.email} ${u.role} ${u.nama_departemen} ${catNames}`.toLowerCase().includes(q);
+    });
+  }, [users, search, catMap]);
 
   return (
     <div className="space-y-5">
@@ -159,6 +192,7 @@ export function UsersPage() {
                 <tr>
                   <th className="px-4 py-3">Pengguna</th>
                   <th className="px-4 py-3">Role & Departemen</th>
+                  <th className="px-4 py-3">PIC Kategori (Admin GA)</th>
                   <th className="px-4 py-3 text-center">Status</th>
                   <th className="px-4 py-3">Login Terakhir</th>
                   <th className="px-4 py-3 text-right">Aksi</th>
@@ -187,6 +221,37 @@ export function UsersPage() {
                         </span>
                         <div className="text-[var(--color-text-secondary)] mt-1">{u.nama_departemen || '-'}</div>
                       </td>
+                      <td className="px-4 py-3 text-xs">
+                        {u.role === 'ADMIN_GA' ? (
+                          (u.allowed_category_ids || []).length > 0 ? (
+                            <div className="flex flex-wrap gap-1.5 max-w-[240px]">
+                              {u.allowed_category_ids.map((cid, cIdx) => {
+                                const cat = catMap[cid];
+                                const label = cat ? `${cat.kode_kategori}` : cid;
+                                const bg = cat ? cat.safeColor : getCategoryColor('', cIdx);
+                                return (
+                                  <span
+                                    key={cid}
+                                    title={cat ? cat.nama_kategori : cid}
+                                    style={{ backgroundColor: bg }}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold text-white shadow-sm"
+                                  >
+                                    {label}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <span className="badge bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+                              Semua Kategori
+                            </span>
+                          )
+                        ) : u.role === 'SUPER_ADMIN' ? (
+                          <span className="text-[11px] font-semibold text-[var(--color-text-secondary)]">Akses Penuh</span>
+                        ) : (
+                          <span className="text-[11px] text-[var(--color-text-muted)]">-</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-center">
                         <span
                           className={`badge ${
@@ -212,7 +277,14 @@ export function UsersPage() {
                           )}
                           <button
                             type="button"
-                            onClick={() => { setForm({ ...u, password: '' }); setFormOpen(true); }}
+                            onClick={() => {
+                              setForm({
+                                ...u,
+                                password: '',
+                                allowed_category_ids: Array.isArray(u.allowed_category_ids) ? u.allowed_category_ids : []
+                              });
+                              setFormOpen(true);
+                            }}
                             title="Edit Pengguna"
                             className="p-2 rounded-lg text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
                           >
@@ -310,6 +382,80 @@ export function UsersPage() {
               </select>
             </div>
           </div>
+
+          {/* Pengaturan PIC Kategori Barang khusus untuk role ADMIN_GA */}
+          {form.role === 'ADMIN_GA' && (
+            <div className="p-4 rounded-2xl bg-[var(--color-primary-soft)] border border-[var(--color-primary-border)] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)] text-[var(--color-primary-fg)] flex items-center justify-center shrink-0">
+                    <Tags className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-extrabold text-[var(--color-text)]">
+                      Pembagian Kategori Barang (PIC Admin GA)
+                    </div>
+                    <div className="text-[11px] text-[var(--color-text-secondary)]">
+                      Notifikasi permintaan & pengelolaan stok hanya masuk sesuai kategori yang dipilih.
+                    </div>
+                  </div>
+                </div>
+                {(form.allowed_category_ids || []).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, allowed_category_ids: [] })}
+                    className="text-[11px] font-bold text-[var(--color-primary)] hover:underline"
+                  >
+                    Reset ke Semua Kategori
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {activeCategories.map((cat, idx) => {
+                  const checked = (form.allowed_category_ids || []).includes(cat.id);
+                  const color = getCategoryColor(cat.warna, idx);
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => toggleCategoryId(cat.id)}
+                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${
+                        checked
+                          ? 'bg-[var(--color-surface)] border-[var(--color-primary)] ring-1 ring-[var(--color-primary)] shadow-sm'
+                          : 'bg-[var(--color-surface)]/80 border-[var(--color-border)] hover:border-[var(--color-primary-border)]'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition ${
+                          checked
+                            ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-[var(--color-primary-fg)]'
+                            : 'border-[var(--color-border-strong)] bg-[var(--color-surface)]'
+                        }`}
+                      >
+                        {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </span>
+                      <span
+                        className="px-1.5 py-0.5 rounded text-[10px] font-bold text-white shrink-0"
+                        style={{ backgroundColor: color }}
+                      >
+                        {cat.kode_kategori}
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--color-text)] truncate">
+                        {cat.nama_kategori}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="text-[11px] text-[var(--color-text-secondary)]">
+                {(form.allowed_category_ids || []).length === 0
+                  ? 'Mode aktif: Semua Kategori (Admin ini menerima notifikasi dan dapat mengelola seluruh kategori).'
+                  : `Dipilih ${(form.allowed_category_ids || []).length} kategori. Jika pemohon mengajukan barang dari beberapa kategori berbeda, sistem otomatis memisahkan permintaan ke masing-masing Admin PIC.`}
+              </p>
+            </div>
+          )}
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
             <button type="button" onClick={() => setFormOpen(false)} disabled={saving} className="btn-secondary">Batal</button>

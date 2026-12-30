@@ -348,6 +348,9 @@ export function AppLayout({ children }) {
             <div className="text-xs font-bold text-white truncate">{user?.nama_lengkap}</div>
             <div className="text-[11px] font-medium text-[#94A3B8] truncate">
               {getRoleLabel(user?.role)}
+              {user?.role === 'ADMIN_GA' && Array.isArray(user.allowed_categories) && user.allowed_categories.length > 0
+                ? ` • ${user.allowed_categories.map((c) => c.kode_kategori).join(', ')}`
+                : ''}
             </div>
           </div>
           <button

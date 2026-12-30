@@ -478,10 +478,15 @@ export function DashboardPage() {
     <div className="space-y-6">
       {/* Bar Aksi Cepat Ringkas */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {liveEnabled && (
             <span className="live-pill">
               <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-[#4ADE80] animate-pulse" /> Sinkronisasi Live Aktif
+            </span>
+          )}
+          {user?.role === 'ADMIN_GA' && Array.isArray(user.allowed_categories) && user.allowed_categories.length > 0 && (
+            <span className="badge bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-primary-border)]">
+              PIC Kategori: {user.allowed_categories.map((c) => c.kode_kategori).join(', ')}
             </span>
           )}
         </div>

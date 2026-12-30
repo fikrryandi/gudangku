@@ -381,10 +381,10 @@ export function RequestsPage() {
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button type="button" onClick={() => openDetail(req)} className="btn-secondary btn-sm">
-                    <Eye className="w-4 h-4" /> {isAdmin && req.status === 'Menunggu' ? 'Proses / Detail' : 'Detail'}
+                    <Eye className="w-4 h-4" /> {isAdmin && req.can_manage !== false && req.status === 'Menunggu' ? 'Proses / Detail' : 'Detail'}
                   </button>
 
-                  {isAdmin && (req.status === 'Disetujui' || req.status === 'Disetujui Sebagian') && (
+                  {isAdmin && req.can_manage !== false && (req.status === 'Disetujui' || req.status === 'Disetujui Sebagian') && (
                     <button type="button" onClick={() => openDeliver(req)} className="btn-success btn-sm">
                       <PackageCheck className="w-4 h-4" /> Tandai Diserahkan
                     </button>
@@ -473,7 +473,7 @@ export function RequestsPage() {
                       </td>
                       <td className="p-3 text-center font-bold">{it.qty_diminta} {it.nama_satuan}</td>
                       <td className="p-3 text-center">
-                        {isAdmin && selectedReq.status === 'Menunggu' ? (
+                        {isAdmin && selectedReq.can_manage !== false && selectedReq.status === 'Menunggu' ? (
                           <input
                             type="number"
                             min={0}
@@ -496,7 +496,7 @@ export function RequestsPage() {
             </div>
 
             {/* Area Catatan & Aksi Admin */}
-            {isAdmin && selectedReq.status === 'Menunggu' ? (
+            {isAdmin && selectedReq.can_manage !== false && selectedReq.status === 'Menunggu' ? (
               <div className="space-y-4 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <div>
                   <label className="label">Catatan Admin GA (Wajib diisi bila Menolak)</label>

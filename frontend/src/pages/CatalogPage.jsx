@@ -39,7 +39,7 @@ export function CatalogPage() {
       setError('');
     }
     try {
-      const res = await apiPost('list_items', { status: 'Aktif' });
+      const res = await apiPost('list_items', { status: 'Aktif', scope: 'catalog' });
       setItems(res.data || []);
     } catch (err) {
       if (!silent) setError(err.message || 'Gagal memuat katalog barang.');
@@ -103,7 +103,12 @@ export function CatalogPage() {
       setKeperluan('');
       setCartOpen(false);
       refreshNotifications();
-      toast.success(`Permintaan ${res.data.no_request} berhasil diajukan!`);
+      if (res.data?.split_count > 1 && Array.isArray(res.data.created_requests)) {
+        const reqNumbers = res.data.created_requests.map((r) => r.no_request).join(', ');
+        toast.success(`Permintaan otomatis dipisah ke ${res.data.split_count} PIC kategori: ${reqNumbers}`);
+      } else {
+        toast.success(`Permintaan ${res.data.no_request} berhasil diajukan!`);
+      }
       navigate('requests');
     } catch (err) {
       toast.error(err.message || 'Gagal mengirim permintaan.');

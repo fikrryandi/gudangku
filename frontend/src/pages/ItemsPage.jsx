@@ -35,8 +35,16 @@ const EMPTY_ITEM = {
 };
 
 export function ItemsPage() {
-  const { master, settings, pageParams, refreshMaster, liveTick, liveEnabled } = useApp();
+  const { user, master, settings, pageParams, refreshMaster, liveTick, liveEnabled } = useApp();
   const toast = useToast();
+
+  const managedCategories = useMemo(() => {
+    const all = master.categories || [];
+    if (user?.role === 'ADMIN_GA' && Array.isArray(user.allowed_category_ids) && user.allowed_category_ids.length > 0) {
+      return all.filter((c) => user.allowed_category_ids.includes(c.id));
+    }
+    return all;
+  }, [master.categories, user]);
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -149,7 +157,7 @@ export function ItemsPage() {
     setForm({
       ...EMPTY_ITEM,
       stok_minimum: Number(settings?.default_stok_minimum || 5),
-      kategori_id: master.categories?.find((c) => c.status === 'Aktif')?.id || '',
+      kategori_id: managedCategories.find((c) => c.status === 'Aktif')?.id || '',
       satuan_id: master.units?.find((u) => u.status === 'Aktif')?.id || '',
       lokasi_id: master.locations?.find((l) => l.status === 'Aktif')?.id || ''
     });
@@ -397,7 +405,7 @@ export function ItemsPage() {
           </div>
           <select value={filterCat} onChange={(e) => setFilterCat(e.target.value)} className="input lg:col-span-2">
             <option value="">Semua Kategori</option>
-            {(master.categories || []).map((c) => (
+            {managedCategories.map((c) => (
               <option key={c.id} value={c.id}>{c.kode_kategori} - {c.nama_kategori}</option>
             ))}
           </select>
@@ -639,7 +647,7 @@ export function ItemsPage() {
                 className="input"
               >
                 <option value="">-- Pilih Kategori --</option>
-                {(master.categories || []).filter((c) => c.status === 'Aktif' || c.id === form.kategori_id).map((c) => (
+                {managedCategories.filter((c) => c.status === 'Aktif' || c.id === form.kategori_id).map((c) => (
                   <option key={c.id} value={c.id}>{c.kode_kategori} - {c.nama_kategori}</option>
                 ))}
               </select>
@@ -808,7 +816,7 @@ export function ItemsPage() {
                 type="button"
                 onClick={async () => {
                   try {
-                    await downloadImportTemplate(master.categories, master.units, master.locations);
+                    await downloadImportTemplate(managedCategories, master.units, master.locations);
                     toast.success('Template Excel berdesain berhasil diunduh.');
                   } catch (err) {
                     toast.error(err.message);
