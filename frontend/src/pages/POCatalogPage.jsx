@@ -623,10 +623,10 @@ export function POCatalogPage() {
                     <button
                       type="button"
                       onClick={() => addToPOCart(item, 1)}
-                      className="w-full h-8 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-primary-border)] hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-fg)]"
+                      className="btn-primary w-full min-h-[36px] py-2 px-3 rounded-xl text-xs font-bold gap-1.5"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      Keranjang PO
+                      <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">Tambah ke Keranjang</span>
                     </button>
                   )}
                 </div>
@@ -746,7 +746,7 @@ export function POCatalogPage() {
                   }}
                   className="btn-primary flex-1"
                 >
-                  <ShoppingCart className="w-4 h-4" /> + Keranjang PO
+                  <ShoppingCart className="w-4 h-4" /> Tambah ke Keranjang
                 </button>
               </div>
             </div>
