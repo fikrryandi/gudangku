@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { History, Search, Eye, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import { History, Search, Eye, CheckCircle2, XCircle, RefreshCw, Printer } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { apiPost } from '../services/api';
 import { formatDateID, formatDateTimeID } from '../utils/format';
 import { EmptyState, ErrorState, Pagination, SkeletonTable } from '../components/ui/CommonUI';
 import { PODetailModal } from '../components/po/PODetailModal';
+import { PODocumentPrintModal } from '../components/print/PODocumentPrintModal';
 
 /**
  * Menu RIWAYAT APPROVAL (Read-Only untuk Dept Head):
@@ -27,6 +28,7 @@ export function POHistoryPage() {
   const [page, setPage] = useState(1);
 
   const [selectedPoId, setSelectedPoId] = useState('');
+  const [printPo, setPrintPo] = useState(null);
 
   useEffect(() => {
     if (pageParams?.decisionFilter) setDecisionFilter(pageParams.decisionFilter);
@@ -163,9 +165,16 @@ export function POHistoryPage() {
                       {po.dh_approved_at ? formatDateTimeID(po.dh_approved_at) : '-'}
                     </td>
                     <td className="text-right">
-                      <button type="button" onClick={() => setSelectedPoId(po.id)} className="btn-ghost btn-sm">
-                        <Eye className="w-3.5 h-3.5" /> Detail
-                      </button>
+                      <div className="inline-flex items-center gap-1">
+                        {po.dh_status === 'Disetujui' && (
+                          <button type="button" onClick={() => setPrintPo(po)} title="Cetak Bukti PO" className="btn-ghost btn-sm text-[var(--color-success)]">
+                            <Printer className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        <button type="button" onClick={() => setSelectedPoId(po.id)} className="btn-ghost btn-sm">
+                          <Eye className="w-3.5 h-3.5" /> Detail
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -196,9 +205,16 @@ export function POHistoryPage() {
                 {po.dh_notes && <div className="text-xs text-[var(--color-text-secondary)] italic">Catatan: {po.dh_notes}</div>}
                 <div className="flex items-center justify-between pt-2 border-t border-[var(--color-border)] text-[11px]">
                   <span className="text-[var(--color-text-muted)]">Diputuskan: {formatDateTimeID(po.dh_approved_at)}</span>
-                  <button type="button" onClick={() => setSelectedPoId(po.id)} className="btn-secondary btn-sm">
-                    <Eye className="w-3.5 h-3.5" /> Detail
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {po.dh_status === 'Disetujui' && (
+                      <button type="button" onClick={() => setPrintPo(po)} className="btn-success btn-sm">
+                        <Printer className="w-3.5 h-3.5" /> Bukti PO
+                      </button>
+                    )}
+                    <button type="button" onClick={() => setSelectedPoId(po.id)} className="btn-secondary btn-sm">
+                      <Eye className="w-3.5 h-3.5" /> Detail
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -214,6 +230,12 @@ export function POHistoryPage() {
         poId={selectedPoId}
         open={Boolean(selectedPoId)}
         onClose={() => setSelectedPoId('')}
+      />
+
+      <PODocumentPrintModal
+        po={printPo}
+        open={Boolean(printPo)}
+        onClose={() => setPrintPo(null)}
       />
     </div>
   );

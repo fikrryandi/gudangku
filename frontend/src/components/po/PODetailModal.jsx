@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2, XCircle, Clock, Loader2, ExternalLink, ShieldCheck,
   ShoppingBag, Truck, PackageCheck, User, Building2, FileText,
-  AlertTriangle, Ban
+  AlertTriangle, Ban, Printer
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
@@ -18,6 +18,7 @@ import {
 import { getCategoryColor } from '../../utils/theme';
 import { Modal } from '../ui/Modal';
 import { ImageUploader } from '../ui/ImageUploader';
+import { PODocumentPrintModal } from '../print/PODocumentPrintModal';
 
 /**
  * Modal Detail Purchase Order (PO) Lengkap:
@@ -56,6 +57,9 @@ export function PODetailModal({ poId, open, onClose, onUpdated }) {
   // Pemohon confirmation / cancel
   const [confirmNotes, setConfirmNotes] = useState('');
   const [pemohonSubmitting, setPemohonSubmitting] = useState(false);
+
+  // Print / Download Bukti Fisik PO Modal
+  const [printOpen, setPrintOpen] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!poId) return;
@@ -327,7 +331,7 @@ export function PODetailModal({ poId, open, onClose, onUpdated }) {
           </div>
         ) : po ? (
           <div className="space-y-5">
-            {/* Status Banner + Penanggung Jawab Saat Ini */}
+            {/* Status Banner + Penanggung Jawab Saat Ini + Tombol Bukti Fisik PO */}
             <div className="p-4 rounded-2xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)] flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`badge ${getPOStatusBadgeClass(po.status)}`}>{po.status}</span>
@@ -335,9 +339,21 @@ export function PODetailModal({ poId, open, onClose, onUpdated }) {
                   Penanggung Jawab Saat Ini: <b className="text-[var(--color-text)]">{po.current_pic}</b>
                 </span>
               </div>
-              <div className="text-right">
-                <div className="text-[11px] text-[var(--color-text-secondary)]">Estimasi Total PO</div>
-                <div className="text-lg font-extrabold text-[var(--color-primary)]">{formatRupiah(po.estimasi_total)}</div>
+              <div className="flex items-center gap-3">
+                {(po.status === 'Selesai' || po.dh_status === 'Disetujui') && (
+                  <button
+                    type="button"
+                    onClick={() => setPrintOpen(true)}
+                    className={po.status === 'Selesai' ? 'btn-success btn-sm' : 'btn-secondary btn-sm'}
+                  >
+                    <Printer className="w-4 h-4" />
+                    {po.status === 'Selesai' ? 'Cetak / PDF Bukti Fisik PO' : 'Cetak Dokumen PO'}
+                  </button>
+                )}
+                <div className="text-right">
+                  <div className="text-[11px] text-[var(--color-text-secondary)]">Estimasi Total PO</div>
+                  <div className="text-lg font-extrabold text-[var(--color-primary)]">{formatRupiah(po.estimasi_total)}</div>
+                </div>
               </div>
             </div>
 
@@ -811,6 +827,24 @@ export function PODetailModal({ poId, open, onClose, onUpdated }) {
               </div>
             )}
 
+            {/* Banner Bukti Fisik PO Selesai di bagian bawah agar mudah diunduh/dicetak */}
+            {po.status === 'Selesai' && (
+              <div className="p-4 rounded-2xl bg-[var(--color-success-soft)] border border-[#15803D]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-5 h-5 text-[var(--color-success)] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-sm font-extrabold text-[var(--color-text)]">Proses PO Selesai — Bukti Fisik Tersedia</div>
+                    <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
+                      Cetak dokumen resmi PT HIM (A4) untuk arsip fisik, simpan PDF, atau unduh file Excel (.xlsx).
+                    </p>
+                  </div>
+                </div>
+                <button type="button" onClick={() => setPrintOpen(true)} className="btn-success btn-sm shrink-0">
+                  <Printer className="w-4 h-4" /> Buka &amp; Cetak Bukti PO
+                </button>
+              </div>
+            )}
+
             {isOwner && !isDeptHead && po.status === 'Menunggu Verifikasi Admin GA' && (
               <div className="flex justify-end pt-2 border-t border-[var(--color-border)]">
                 <button
@@ -908,6 +942,8 @@ export function PODetailModal({ poId, open, onClose, onUpdated }) {
           </div>
         )}
       </Modal>
+      {/* Modal Cetak / Simpan PDF / Export Excel Bukti Fisik PO */}
+      <PODocumentPrintModal po={po} open={printOpen} onClose={() => setPrintOpen(false)} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { FileSpreadsheet, Search, Eye, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
+import { FileSpreadsheet, Search, Eye, Plus, RefreshCw, ShoppingBag, Printer } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { apiPost } from '../services/api';
 import {
@@ -12,6 +12,7 @@ import {
 import { EmptyState, ErrorState, Pagination, SkeletonTable } from '../components/ui/CommonUI';
 import { PODetailModal } from '../components/po/PODetailModal';
 import { POCreateModal } from '../components/po/POCreateModal';
+import { PODocumentPrintModal } from '../components/print/PODocumentPrintModal';
 
 const MONITORING_FILTERS = [
   { id: 'ALL', label: 'Semua Pengajuan' },
@@ -51,6 +52,7 @@ export function POMonitoringPage() {
   const [page, setPage] = useState(1);
 
   const [selectedPoId, setSelectedPoId] = useState(pageParams?.openPoId || '');
+  const [printPo, setPrintPo] = useState(null);
   const [createOpen, setCreateOpen] = useState(Boolean(pageParams?.openCreate));
 
   useEffect(() => {
@@ -249,9 +251,21 @@ export function POMonitoringPage() {
                       <span className={`badge text-[10px] ${getPOStatusBadgeClass(po.status)}`}>{po.status}</span>
                     </td>
                     <td className="text-right">
-                      <button type="button" onClick={() => setSelectedPoId(po.id)} className="btn-secondary btn-sm">
-                        <Eye className="w-3.5 h-3.5" /> Detail
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        {(po.status === 'Selesai' || po.dh_status === 'Disetujui') && (
+                          <button
+                            type="button"
+                            onClick={() => setPrintPo(po)}
+                            title="Cetak / Simpan PDF Bukti Fisik PO"
+                            className={po.status === 'Selesai' ? 'btn-success btn-sm' : 'btn-secondary btn-sm'}
+                          >
+                            <Printer className="w-3.5 h-3.5" /> Bukti PO
+                          </button>
+                        )}
+                        <button type="button" onClick={() => setSelectedPoId(po.id)} className="btn-secondary btn-sm">
+                          <Eye className="w-3.5 h-3.5" /> Detail
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -292,11 +306,18 @@ export function POMonitoringPage() {
                     <span className={`badge mt-0.5 text-[10px] ${getPOSubStatusBadgeClass(po.handover_status)}`}>{po.handover_status}</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-[var(--color-border)]">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)]">
                   <span className="text-xs font-bold text-[var(--color-primary)]">{formatRupiah(po.estimasi_total)}</span>
-                  <button type="button" onClick={() => setSelectedPoId(po.id)} className="btn-primary btn-sm">
-                    <Eye className="w-3.5 h-3.5" /> Detail & Proses
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {(po.status === 'Selesai' || po.dh_status === 'Disetujui') && (
+                      <button type="button" onClick={() => setPrintPo(po)} className="btn-success btn-sm">
+                        <Printer className="w-3.5 h-3.5" /> Bukti PO
+                      </button>
+                    )}
+                    <button type="button" onClick={() => setSelectedPoId(po.id)} className="btn-primary btn-sm">
+                      <Eye className="w-3.5 h-3.5" /> Detail
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -313,6 +334,12 @@ export function POMonitoringPage() {
         open={Boolean(selectedPoId)}
         onClose={() => setSelectedPoId('')}
         onUpdated={() => loadData(true)}
+      />
+
+      <PODocumentPrintModal
+        po={printPo}
+        open={Boolean(printPo)}
+        onClose={() => setPrintPo(null)}
       />
 
       {!isDeptHead && (
