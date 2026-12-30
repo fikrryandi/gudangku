@@ -203,6 +203,90 @@ export function RequestsPage() {
   const pageSize = 12;
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
+  const renderStatusBadge = (status) => {
+    const iconMap = {
+      Menunggu: <Clock className="w-3 h-3 shrink-0" />,
+      Disetujui: <CheckCircle2 className="w-3 h-3 shrink-0" />,
+      'Disetujui Sebagian': <CheckCircle2 className="w-3 h-3 shrink-0" />,
+      Diserahkan: <PackageCheck className="w-3 h-3 shrink-0" />,
+      Ditolak: <XCircle className="w-3 h-3 shrink-0" />,
+      Dibatalkan: <Ban className="w-3 h-3 shrink-0" />
+    };
+    return (
+      <span className={`badge ${getRequestBadgeClass(status)} inline-flex items-center gap-1 whitespace-nowrap`}>
+        {iconMap[status] || null}
+        <span>{status}</span>
+      </span>
+    );
+  };
+
+  const renderActionIcons = (req) => {
+    const canProcess = isAdmin && req.can_manage !== false && req.status === 'Menunggu';
+    const canDeliver = isAdmin && req.can_manage !== false && (req.status === 'Disetujui' || req.status === 'Disetujui Sebagian');
+    const canPrint = req.status !== 'Dibatalkan';
+    const canCancel = req.status === 'Menunggu' && (req.pemohon_id === user?.id || isAdmin);
+
+    return (
+      <div className="inline-flex items-center justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={() => openDetail(req)}
+          title={canProcess ? 'Proses / Detail Permintaan' : 'Lihat Detail Permintaan'}
+          aria-label={canProcess ? 'Proses / Detail Permintaan' : 'Lihat Detail Permintaan'}
+          className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition border ${
+            canProcess
+              ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] border-[var(--color-primary)]/25 hover:bg-[var(--color-primary)] hover:text-white shadow-sm'
+              : 'bg-[var(--color-surface)] text-[var(--color-primary)] border-[var(--color-border)] hover:bg-[var(--color-primary-soft)] hover:border-[var(--color-primary)]/30'
+          }`}
+        >
+          <Eye className="w-4 h-4" />
+        </button>
+
+        {canDeliver && (
+          <button
+            type="button"
+            onClick={() => openDeliver(req)}
+            title="Tandai Sudah Diserahkan"
+            aria-label="Tandai Sudah Diserahkan"
+            className="w-8 h-8 rounded-lg inline-flex items-center justify-center transition border bg-[var(--color-success-soft)] text-[var(--color-success)] border-[var(--color-success)]/25 hover:bg-[var(--color-success)] hover:text-white"
+          >
+            <PackageCheck className="w-4 h-4" />
+          </button>
+        )}
+
+        {canPrint && (
+          <button
+            type="button"
+            onClick={() => setBastReq(req)}
+            title="Cetak Form Tanda Terima (A5)"
+            aria-label="Cetak Form Tanda Terima (A5)"
+            className="w-8 h-8 rounded-lg inline-flex items-center justify-center transition border bg-[var(--color-surface)] text-slate-600 dark:text-slate-300 border-[var(--color-border)] hover:bg-[var(--color-info-soft)] hover:text-[var(--color-info)] hover:border-[var(--color-info)]/30"
+          >
+            <Printer className="w-4 h-4" />
+          </button>
+        )}
+
+        {canCancel && (
+          <button
+            type="button"
+            onClick={() => setCancelTarget(req)}
+            title="Batalkan Permintaan"
+            aria-label="Batalkan Permintaan"
+            className="w-8 h-8 rounded-lg inline-flex items-center justify-center transition border bg-[var(--color-surface)] text-[var(--color-danger)] border-[var(--color-border)] hover:bg-[var(--color-danger-soft)] hover:border-[var(--color-danger)]/30"
+          >
+            <Ban className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const getInitials = (name) => {
+    const parts = String(name || '?').trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return String(name || '?').slice(0, 2).toUpperCase();
+  };
+
   const renderTimeline = (req) => {
     const steps = [
       { label: 'Diajukan', time: req.created_at, done: true },
@@ -316,7 +400,7 @@ export function RequestsPage() {
         </div>
       </div>
 
-      {/* Request List */}
+      {/* Request Table (Desktop) & Cards (Mobile) */}
       {loading ? (
         <SkeletonTable rows={6} />
       ) : error ? (
@@ -333,85 +417,204 @@ export function RequestsPage() {
           }
         />
       ) : (
-        <div className="space-y-3">
-          {paginated.map((req) => {
-            const statusAccent =
-              req.status === 'Menunggu'
-                ? 'border-l-[#D97706]'
-                : req.status === 'Disetujui' || req.status === 'Disetujui Sebagian'
-                ? 'border-l-[#0284C7]'
-                : req.status === 'Diserahkan'
-                ? 'border-l-[#059669]'
-                : req.status === 'Ditolak'
-                ? 'border-l-[#DC2626]'
-                : 'border-l-[#64748B]';
-            return (
-            <div key={req.id} className={`card border-l-4 ${statusAccent} p-4 sm:p-5 hover:shadow-card transition`}>
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-base font-extrabold text-slate-900 dark:text-white">{req.no_request}</span>
-                    <span className={`badge ${getRequestBadgeClass(req.status)}`}>{req.status}</span>
-                    <span className="text-xs text-slate-400 flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" /> {formatDateID(req.tanggal)}
-                    </span>
+        <div className="space-y-4">
+          {/* Desktop Aesthetic Table */}
+          <div className="hidden lg:block card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--color-border)] text-[11px] font-extrabold uppercase tracking-wider">
+                    <th className="py-3.5 pl-5 pr-3 whitespace-nowrap">No. Request &amp; Tanggal</th>
+                    <th className="py-3.5 px-3 whitespace-nowrap">Pemohon</th>
+                    <th className="py-3.5 px-3">Barang Diminta</th>
+                    <th className="py-3.5 px-3">Keperluan</th>
+                    <th className="py-3.5 px-3 whitespace-nowrap">Status</th>
+                    <th className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border)]">
+                  {paginated.map((req) => {
+                    const statusDot =
+                      req.status === 'Menunggu'
+                        ? 'bg-[#D97706]'
+                        : req.status === 'Disetujui' || req.status === 'Disetujui Sebagian'
+                        ? 'bg-[#0284C7]'
+                        : req.status === 'Diserahkan'
+                        ? 'bg-[#059669]'
+                        : req.status === 'Ditolak'
+                        ? 'bg-[#DC2626]'
+                        : 'bg-[#64748B]';
+
+                    const items = req.items || [];
+                    return (
+                      <tr key={req.id} className="group transition-colors">
+                        {/* No. Request & Tanggal */}
+                        <td className="py-3.5 pl-5 pr-3 align-middle whitespace-nowrap">
+                          <div className="flex items-center gap-2.5">
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${statusDot}`} />
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => openDetail(req)}
+                                className="font-extrabold text-[13px] text-[var(--color-text)] hover:text-[var(--color-primary)] transition text-left"
+                              >
+                                {req.no_request}
+                              </button>
+                              <div className="text-[11px] text-[var(--color-text-secondary)] flex items-center gap-1 mt-0.5">
+                                <Clock className="w-3 h-3 opacity-75" />
+                                <span>{formatDateID(req.tanggal)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Pemohon & Departemen */}
+                        <td className="py-3.5 px-3 align-middle whitespace-nowrap">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] font-extrabold text-[11px] flex items-center justify-center shrink-0 border border-[var(--color-primary)]/15">
+                              {getInitials(req.nama_pemohon)}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-[13px] font-bold text-[var(--color-text)] truncate max-w-[170px]">
+                                {req.nama_pemohon}
+                              </div>
+                              <div className="text-[11px] text-[var(--color-text-secondary)] truncate max-w-[170px]">
+                                {req.nama_departemen}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Barang Diminta */}
+                        <td className="py-3.5 px-3 align-middle">
+                          <div className="flex flex-wrap items-center gap-1.5 max-w-[290px]">
+                            {items.slice(0, 2).map((it) => (
+                              <span
+                                key={it.id}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)]"
+                              >
+                                <span className="truncate max-w-[145px]" title={it.nama_barang}>{it.nama_barang}</span>
+                                <span className="px-1.5 py-0.5 rounded-md bg-[var(--color-primary-soft)] text-[var(--color-primary)] font-extrabold text-[10px] whitespace-nowrap">
+                                  {it.qty_diminta}
+                                  {it.qty_disetujui > 0 && it.qty_disetujui !== it.qty_diminta ? ` → ${it.qty_disetujui}` : ''} {it.nama_satuan}
+                                </span>
+                              </span>
+                            ))}
+                            {items.length > 2 && (
+                              <span className="px-2 py-1 rounded-lg text-[11px] font-bold bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
+                                +{items.length - 2} lainnya
+                              </span>
+                            )}
+                          </div>
+                        </td>
+
+                        {/* Keperluan */}
+                        <td className="py-3.5 px-3 align-middle">
+                          <p
+                            className="text-xs text-[var(--color-text-secondary)] line-clamp-2 max-w-[220px] leading-relaxed"
+                            title={req.keperluan}
+                          >
+                            {req.keperluan || '-'}
+                          </p>
+                        </td>
+
+                        {/* Status */}
+                        <td className="py-3.5 px-3 align-middle whitespace-nowrap">
+                          {renderStatusBadge(req.status)}
+                        </td>
+
+                        {/* Aksi (Ikon saja) */}
+                        <td className="py-3.5 pl-3 pr-5 align-middle text-right whitespace-nowrap">
+                          {renderActionIcons(req)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Footer Tabel + Pagination */}
+            {filtered.length > pageSize ? (
+              <div className="px-5 pb-4 bg-[var(--color-surface-subtle)]/40">
+                <Pagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
+              </div>
+            ) : (
+              <div className="px-5 py-3 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)]/40 flex items-center justify-between gap-3">
+                <div className="text-xs font-medium text-[var(--color-text-secondary)]">
+                  Menampilkan <b className="text-[var(--color-text)]">{paginated.length}</b> dari <b className="text-[var(--color-text)]">{filtered.length}</b> permintaan
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Mobile & Tablet Compact Card View */}
+          <div className="lg:hidden space-y-3">
+            {paginated.map((req) => {
+              const statusAccent =
+                req.status === 'Menunggu'
+                  ? 'border-l-[#D97706]'
+                  : req.status === 'Disetujui' || req.status === 'Disetujui Sebagian'
+                  ? 'border-l-[#0284C7]'
+                  : req.status === 'Diserahkan'
+                  ? 'border-l-[#059669]'
+                  : req.status === 'Ditolak'
+                  ? 'border-l-[#DC2626]'
+                  : 'border-l-[#64748B]';
+              return (
+                <div key={req.id} className={`card border-l-4 ${statusAccent} p-4 space-y-3`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => openDetail(req)}
+                        className="text-sm font-extrabold text-[var(--color-text)] hover:text-[var(--color-primary)] text-left"
+                      >
+                        {req.no_request}
+                      </button>
+                      <div className="text-[11px] text-[var(--color-text-secondary)] flex items-center gap-1 mt-0.5">
+                        <Clock className="w-3 h-3" /> {formatDateID(req.tanggal)}
+                      </div>
+                    </div>
+                    {renderStatusBadge(req.status)}
                   </div>
-                  <div className="text-xs text-slate-600 dark:text-slate-300">
-                    Pemohon: <b className="text-slate-900 dark:text-white">{req.nama_pemohon}</b> • Departemen: <b>{req.nama_departemen}</b>
+
+                  <div className="text-xs text-[var(--color-text-secondary)]">
+                    <b className="text-[var(--color-text)]">{req.nama_pemohon}</b> • {req.nama_departemen}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Keperluan: {req.keperluan}
+
+                  <p className="text-xs text-[var(--color-text-secondary)] line-clamp-2">
+                    {req.keperluan}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {(req.items || []).slice(0, 4).map((it) => (
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {(req.items || []).slice(0, 3).map((it) => (
                       <span
                         key={it.id}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                        className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)]"
                       >
                         {it.nama_barang} ({it.qty_diminta}{it.qty_disetujui > 0 && it.qty_disetujui !== it.qty_diminta ? ` → ${it.qty_disetujui}` : ''} {it.nama_satuan})
                       </span>
                     ))}
-                    {(req.items || []).length > 4 && (
-                      <span className="px-2 py-1 text-[11px] font-semibold text-slate-400">
-                        +{req.items.length - 4} lainnya
+                    {(req.items || []).length > 3 && (
+                      <span className="px-2 py-1 text-[11px] font-semibold text-[var(--color-text-secondary)]">
+                        +{req.items.length - 3} lainnya
                       </span>
                     )}
                   </div>
+
+                  <div className="pt-2.5 border-t border-[var(--color-border)] flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-[var(--color-text-secondary)]">
+                      {(req.items || []).length} jenis barang
+                    </span>
+                    {renderActionIcons(req)}
+                  </div>
                 </div>
+              );
+            })}
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button type="button" onClick={() => openDetail(req)} className="btn-secondary btn-sm">
-                    <Eye className="w-4 h-4" /> {isAdmin && req.can_manage !== false && req.status === 'Menunggu' ? 'Proses / Detail' : 'Detail'}
-                  </button>
-
-                  {isAdmin && req.can_manage !== false && (req.status === 'Disetujui' || req.status === 'Disetujui Sebagian') && (
-                    <button type="button" onClick={() => openDeliver(req)} className="btn-success btn-sm">
-                      <PackageCheck className="w-4 h-4" /> Tandai Diserahkan
-                    </button>
-                  )}
-
-                  {req.status !== 'Dibatalkan' && (
-                    <button type="button" onClick={() => setBastReq(req)} className="btn-secondary btn-sm">
-                      <Printer className="w-4 h-4" /> Cetak Form Tanda Terima
-                    </button>
-                  )}
-
-                  {req.status === 'Menunggu' && (req.pemohon_id === user?.id || isAdmin) && (
-                    <button
-                      type="button"
-                      onClick={() => setCancelTarget(req)}
-                      className="btn-ghost btn-sm text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]"
-                    >
-                      <Ban className="w-4 h-4" /> Batalkan
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-            );
-          })}
-
-          <Pagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
+            <Pagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
+          </div>
         </div>
       )}
 
