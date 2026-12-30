@@ -18,6 +18,11 @@ import { UsersPage } from './pages/UsersPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AuditLogPage } from './pages/AuditLogPage';
+import { DeptHeadDashboardPage } from './pages/DeptHeadDashboardPage';
+import { POApprovalsPage } from './pages/POApprovalsPage';
+import { POMonitoringPage } from './pages/POMonitoringPage';
+import { POHistoryPage } from './pages/POHistoryPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 
 function MainRouter() {
   const { user, authLoading, activePage } = useApp();
@@ -41,8 +46,29 @@ function MainRouter() {
 
   const isSuper = user.role === 'SUPER_ADMIN';
   const isAdmin = isSuper || user.role === 'ADMIN_GA';
+  const isDeptHead = user.role === 'DEPT_HEAD';
 
   const renderPage = () => {
+    // Route guard khusus DEPT HEAD: hanya boleh mengakses 6 menu resminya
+    if (isDeptHead) {
+      switch (activePage) {
+        case 'dashboard':
+          return <DeptHeadDashboardPage />;
+        case 'po_approvals':
+          return <POApprovalsPage />;
+        case 'po_monitoring':
+          return <POMonitoringPage />;
+        case 'po_history':
+          return <POHistoryPage />;
+        case 'notifications':
+          return <NotificationsPage />;
+        case 'profile':
+          return <ProfilePage />;
+        default:
+          return <DeptHeadDashboardPage />;
+      }
+    }
+
     switch (activePage) {
       case 'dashboard':
         return <DashboardPage />;
@@ -50,6 +76,14 @@ function MainRouter() {
         return <CatalogPage />;
       case 'requests':
         return <RequestsPage />;
+      case 'po_monitoring':
+        return <POMonitoringPage />;
+      case 'po_approvals':
+        return isSuper ? <POApprovalsPage /> : <POMonitoringPage />;
+      case 'po_history':
+        return isSuper ? <POHistoryPage /> : <POMonitoringPage />;
+      case 'notifications':
+        return <NotificationsPage />;
       case 'profile':
         return <ProfilePage />;
       case 'items':

@@ -4,7 +4,8 @@ import {
   ClipboardCheck, ClipboardList, FileBarChart2, Database, Users,
   Settings, ShieldAlert, ShoppingCart, ShoppingBag, Bell, Sun, Moon,
   Menu, X, LogOut, UserCircle, CheckCheck, Plus, CalendarClock,
-  Volume2, VolumeX, Radio, AlertTriangle, BellRing
+  Volume2, VolumeX, Radio, AlertTriangle, BellRing, FileCheck2,
+  FileSpreadsheet, History
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
@@ -16,6 +17,10 @@ const PAGE_META = {
   dashboard: { title: 'Dashboard', subtitle: 'Ringkasan & Analitik Gudang', icon: LayoutDashboard, grad: 'from-[#2563EB] to-[#1D4ED8]', iconColor: 'text-[#60A5FA]' },
   catalog: { title: 'Katalog Barang', subtitle: 'Pilih Barang & Keranjang Permintaan', icon: ShoppingBag, grad: 'from-[#0284C7] to-[#0EA5E9]', iconColor: 'text-[#38BDF8]' },
   requests: { title: 'Permintaan Barang', subtitle: 'Pengajuan, Persetujuan & Tanda Terima', icon: ClipboardList, grad: 'from-[#D97706] to-[#F59E0B]', iconColor: 'text-[#FBBF24]' },
+  po_approvals: { title: 'Persetujuan PO', subtitle: 'Pemeriksaan & Keputusan Approval Purchase Order', icon: FileCheck2, grad: 'from-[#EA580C] to-[#F59E0B]', iconColor: 'text-[#FBBF24]' },
+  po_monitoring: { title: 'Monitoring Pengajuan PO', subtitle: 'Pengajuan, Verifikasi, Pembelian & Penyerahan PO', icon: FileSpreadsheet, grad: 'from-[#2563EB] to-[#0EA5E9]', iconColor: 'text-[#38BDF8]' },
+  po_history: { title: 'Riwayat Approval', subtitle: 'Rekam Keputusan Persetujuan & Penolakan PO', icon: History, grad: 'from-[#059669] to-[#10B981]', iconColor: 'text-[#34D399]' },
+  notifications: { title: 'Notifikasi', subtitle: 'Pemberitahuan & Update Status Real-Time', icon: Bell, grad: 'from-[#0369A1] to-[#2563EB]', iconColor: 'text-[#60A5FA]' },
   items: { title: 'Data Barang', subtitle: 'Inventaris, Stok & Label QR', icon: Package, grad: 'from-[#1D4ED8] to-[#2563EB]', iconColor: 'text-[#60A5FA]' },
   categories: { title: 'Kategori Barang', subtitle: 'Pengelompokan Dinamis', icon: Tags, grad: 'from-[#0D9488] to-[#14B8A6]', iconColor: 'text-[#2DD4BF]' },
   stock_in: { title: 'Barang Masuk', subtitle: 'Penerimaan & Restock Real-Time', icon: ArrowDownToLine, grad: 'from-[#059669] to-[#10B981]', iconColor: 'text-[#34D399]' },
@@ -96,21 +101,57 @@ export function AppLayout({ children }) {
 
   const isSuper = user?.role === 'SUPER_ADMIN';
   const isPemohon = user?.role === 'PEMOHON';
+  const isDeptHead = user?.role === 'DEPT_HEAD';
+  const isInventoryAdmin = isSuper || user?.role === 'ADMIN_GA';
 
   useEffect(() => {
-    if (isPemohon || lowStockSummary.count === 0) return;
+    if (!isInventoryAdmin || lowStockSummary.count === 0) return;
     const sig = lowStockSummary.items.map((i) => `${i.id}:${i.stok_saat_ini}`).join('|');
     if (sig && sig !== prevLowStockSigRef.current) {
       prevLowStockSigRef.current = sig;
       setLowStockPopupOpen(true);
     }
-  }, [isPemohon, lowStockSummary]);
+  }, [isInventoryAdmin, lowStockSummary]);
 
   const currentPage = PAGE_META[activePage] || PAGE_META.dashboard;
   const ActivePageIcon = currentPage.icon;
-  const headerTitle = activePage === 'requests' && isPemohon ? 'Permintaan Saya' : currentPage.title;
+  const headerTitle =
+    activePage === 'requests' && isPemohon
+      ? 'Permintaan Saya'
+      : activePage === 'po_monitoring' && isPemohon
+      ? 'Pengajuan PO Saya'
+      : activePage === 'po_monitoring' && isInventoryAdmin
+      ? 'Purchase Order (PO)'
+      : activePage === 'dashboard' && isDeptHead
+      ? 'Dashboard Dept Head'
+      : currentPage.title;
+  const headerSubtitle =
+    activePage === 'dashboard' && isDeptHead
+      ? 'Ringkasan Approval & Monitoring Purchase Order'
+      : currentPage.subtitle;
 
   const navGroups = useMemo(() => {
+    if (isDeptHead) {
+      return [
+        {
+          label: 'Menu Utama',
+          items: [
+            { id: 'dashboard', label: 'Dashboard' },
+            { id: 'po_approvals', label: 'Persetujuan PO' },
+            { id: 'po_monitoring', label: 'Monitoring Pengajuan PO' },
+            { id: 'po_history', label: 'Riwayat Approval' }
+          ]
+        },
+        {
+          label: 'Menu Pendukung',
+          items: [
+            { id: 'notifications', label: 'Notifikasi', badge: unreadCount > 0 ? unreadCount : null },
+            { id: 'profile', label: 'Profil Saya' }
+          ]
+        }
+      ];
+    }
+
     if (isPemohon) {
       return [
         {
@@ -118,12 +159,16 @@ export function AppLayout({ children }) {
           items: [
             { id: 'dashboard', label: 'Dashboard' },
             { id: 'catalog', label: 'Katalog Barang', badge: cartCount > 0 ? cartCount : null },
-            { id: 'requests', label: 'Permintaan Saya' }
+            { id: 'requests', label: 'Permintaan Saya' },
+            { id: 'po_monitoring', label: 'Pengajuan PO' }
           ]
         },
         {
           label: 'Akun',
-          items: [{ id: 'profile', label: 'Profil Saya' }]
+          items: [
+            { id: 'notifications', label: 'Notifikasi', badge: unreadCount > 0 ? unreadCount : null },
+            { id: 'profile', label: 'Profil Saya' }
+          ]
         }
       ];
     }
@@ -134,6 +179,7 @@ export function AppLayout({ children }) {
         items: [
           { id: 'dashboard', label: 'Dashboard' },
           { id: 'requests', label: 'Permintaan Barang' },
+          { id: 'po_monitoring', label: 'Purchase Order (PO)' },
           { id: 'catalog', label: 'Katalog & Buat Minta', badge: cartCount > 0 ? cartCount : null }
         ]
       },
@@ -169,29 +215,42 @@ export function AppLayout({ children }) {
 
     groups.push({
       label: 'Akun',
-      items: [{ id: 'profile', label: 'Profil Saya' }]
+      items: [
+        { id: 'notifications', label: 'Notifikasi', badge: unreadCount > 0 ? unreadCount : null },
+        { id: 'profile', label: 'Profil Saya' }
+      ]
     });
 
     return groups;
-  }, [isPemohon, isSuper, cartCount, lowStockSummary.count]);
+  }, [isDeptHead, isPemohon, isSuper, cartCount, lowStockSummary.count, unreadCount]);
 
   const mobileBottomNav = useMemo(() => {
+    if (isDeptHead) {
+      return [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'po_approvals', label: 'Approval', icon: FileCheck2 },
+        { id: 'po_monitoring', label: 'Monitoring', icon: FileSpreadsheet },
+        { id: 'po_history', label: 'Riwayat', icon: History },
+        { id: 'notifications', label: 'Notif', icon: Bell, badge: unreadCount }
+      ];
+    }
     if (isPemohon) {
       return [
         { id: 'dashboard', label: 'Beranda', icon: LayoutDashboard },
         { id: 'catalog', label: 'Katalog', icon: ShoppingBag, badge: cartCount },
-        { id: 'requests', label: 'Permintaan', icon: ClipboardList },
+        { id: 'requests', label: 'Minta', icon: ClipboardList },
+        { id: 'po_monitoring', label: 'PO', icon: FileSpreadsheet },
         { id: 'profile', label: 'Profil', icon: UserCircle }
       ];
     }
     return [
       { id: 'dashboard', label: 'Beranda', icon: LayoutDashboard },
       { id: 'items', label: 'Barang', icon: Package },
-      { id: 'requests', label: 'Permintaan', icon: ClipboardList },
-      { id: 'stock_in', label: 'Masuk', icon: ArrowDownToLine },
+      { id: 'requests', label: 'Minta', icon: ClipboardList },
+      { id: 'po_monitoring', label: 'PO', icon: FileSpreadsheet },
       { id: 'reports', label: 'Laporan', icon: FileBarChart2 }
     ];
-  }, [isPemohon, cartCount]);
+  }, [isDeptHead, isPemohon, cartCount, unreadCount]);
 
   const handleNavClick = (pageId) => {
     navigate(pageId);
@@ -212,6 +271,24 @@ export function AppLayout({ children }) {
       refreshNotifications(false);
     } catch {
       // Abaikan
+    }
+  };
+
+  const handleOpenNotification = async (n) => {
+    setNotifOpen(false);
+    if (!n.is_read) {
+      try {
+        await apiPost('mark_notification_read', { id: n.id });
+        refreshNotifications(false);
+      } catch {
+        // Abaikan
+      }
+    }
+    if (n.ref_type === 'PO' && n.ref_id) {
+      const targetPage = isDeptHead && /menunggu approval po/i.test(n.judul || '') ? 'po_approvals' : 'po_monitoring';
+      navigate(targetPage, { openPoId: n.ref_id });
+    } else if (/permintaan/i.test(n.judul || '') && !isDeptHead) {
+      navigate('requests');
     }
   };
 
@@ -424,7 +501,7 @@ export function AppLayout({ children }) {
                   {headerTitle}
                 </h2>
                 <p className="hidden sm:block text-[11px] text-[var(--color-text-secondary)] truncate">
-                  {currentPage.subtitle}
+                  {headerSubtitle}
                 </p>
               </div>
             </div>
@@ -473,20 +550,22 @@ export function AppLayout({ children }) {
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
 
-            {/* Cart button */}
-            <button
-              type="button"
-              onClick={() => navigate('catalog', { openCart: true })}
-              aria-label="Keranjang permintaan"
-              className="relative p-2 rounded-xl text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] min-w-[40px] min-h-[40px] flex items-center justify-center transition"
-            >
-              <ShoppingCart className="w-4 h-4" />
-              {cartCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-[10px] font-bold flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+            {/* Cart button (tidak ditampilkan untuk Dept Head) */}
+            {!isDeptHead && (
+              <button
+                type="button"
+                onClick={() => navigate('catalog', { openCart: true })}
+                aria-label="Keranjang permintaan"
+                className="relative p-2 rounded-xl text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] min-w-[40px] min-h-[40px] flex items-center justify-center transition"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                {cartCount > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-[10px] font-bold flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+            )}
 
             {/* Theme toggle */}
             <button
@@ -498,8 +577,8 @@ export function AppLayout({ children }) {
               {theme === 'dark' ? <Sun className="w-4 h-4 text-[#FBBF24]" /> : <Moon className="w-4 h-4 text-[var(--color-text-secondary)]" />}
             </button>
 
-            {/* Low-Stock Alert Dropdown di Pojok Kanan Atas (Badge Amber) */}
-            {!isPemohon && (
+            {/* Low-Stock Alert Dropdown di Pojok Kanan Atas (hanya Admin GA & Super Admin) */}
+            {isInventoryAdmin && (
               <div className="relative">
                 <button
                   type="button"
@@ -636,16 +715,25 @@ export function AppLayout({ children }) {
                         <div className="py-8 text-center text-xs text-[var(--color-text-secondary)]">Belum ada notifikasi.</div>
                       ) : (
                         notifications.map((n) => (
-                          <div
+                          <button
                             key={n.id}
-                            className={`px-4 py-3 text-xs ${
+                            type="button"
+                            onClick={() => handleOpenNotification(n)}
+                            className={`w-full text-left px-4 py-3 text-xs transition hover:bg-[var(--color-surface-hover)] ${
                               n.is_read ? 'opacity-70' : 'bg-[var(--color-primary-soft)]'
                             }`}
                           >
-                            <div className="font-bold text-[var(--color-text)]">{n.judul}</div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-[var(--color-text)]">{n.judul}</span>
+                              {n.ref_type === 'PO' && (
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-[9px] font-bold shrink-0">
+                                  Buka PO
+                                </span>
+                              )}
+                            </div>
                             <p className="text-[var(--color-text-secondary)] mt-0.5 leading-relaxed">{n.pesan}</p>
                             <div className="text-[10px] text-[var(--color-text-muted)] mt-1">{formatDateTimeID(n.created_at)}</div>
-                          </div>
+                          </button>
                         ))
                       )}
                     </div>
@@ -686,8 +774,8 @@ export function AppLayout({ children }) {
           <MobileRealtimeClock />
         </div>
 
-        {/* Floating Popup Notif Stok Menipis di Pojok Kanan Atas (dengan List Barang) */}
-        {!isPemohon && lowStockSummary.count > 0 && lowStockPopupOpen && (
+        {/* Floating Popup Notif Stok Menipis di Pojok Kanan Atas (hanya Admin GA & Super Admin) */}
+        {isInventoryAdmin && lowStockSummary.count > 0 && lowStockPopupOpen && (
           <div className="fixed top-[72px] right-4 z-40 w-80 sm:w-96 max-w-[calc(100vw-2rem)] card shadow-elevated overflow-hidden no-print">
             <div className="px-4 py-2.5 bg-[#B45309] text-white flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-extrabold">
@@ -752,24 +840,26 @@ export function AppLayout({ children }) {
         </main>
       </div>
 
-      {/* Mobile Floating Action Button (FAB) */}
-      <button
-        type="button"
-        onClick={() => navigate(isPemohon ? 'catalog' : 'stock_in', isPemohon ? { openCart: cartCount > 0 } : { openForm: true })}
-        aria-label={isPemohon ? 'Buat Permintaan Barang' : 'Catat Barang Masuk'}
-        className="md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-fg)] shadow-elevated flex items-center justify-center active:scale-95 transition no-print"
-      >
-        {isPemohon && cartCount > 0 ? (
-          <div className="relative">
-            <ShoppingCart className="w-6 h-6" />
-            <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#B45309] text-white text-[10px] font-extrabold flex items-center justify-center">
-              {cartCount}
-            </span>
-          </div>
-        ) : (
-          <Plus className="w-6 h-6" />
-        )}
-      </button>
+      {/* Mobile Floating Action Button (FAB — tidak untuk Dept Head) */}
+      {!isDeptHead && (
+        <button
+          type="button"
+          onClick={() => navigate(isPemohon ? 'catalog' : 'stock_in', isPemohon ? { openCart: cartCount > 0 } : { openForm: true })}
+          aria-label={isPemohon ? 'Buat Permintaan Barang' : 'Catat Barang Masuk'}
+          className="md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-fg)] shadow-elevated flex items-center justify-center active:scale-95 transition no-print"
+        >
+          {isPemohon && cartCount > 0 ? (
+            <div className="relative">
+              <ShoppingCart className="w-6 h-6" />
+              <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#B45309] text-white text-[10px] font-extrabold flex items-center justify-center">
+                {cartCount}
+              </span>
+            </div>
+          ) : (
+            <Plus className="w-6 h-6" />
+          )}
+        </button>
+      )}
 
       {/* Mobile Bottom Navigation */}
       <nav

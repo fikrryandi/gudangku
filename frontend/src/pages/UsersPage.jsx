@@ -16,10 +16,13 @@ const EMPTY_USER = {
   email: '',
   password: '',
   role: 'PEMOHON',
+  nip: '',
+  jabatan: '',
   departemen_id: '',
   no_hp: '',
   status: 'Aktif',
   allowed_category_ids: [],
+  allowed_department_ids: [],
   must_change_password: true
 };
 
@@ -67,7 +70,8 @@ export function UsersPage() {
       const action = form.id ? 'update_user' : 'create_user';
       const payload = {
         ...form,
-        allowed_category_ids: form.role === 'ADMIN_GA' ? (form.allowed_category_ids || []) : []
+        allowed_category_ids: form.role === 'ADMIN_GA' ? (form.allowed_category_ids || []) : [],
+        allowed_department_ids: form.role === 'DEPT_HEAD' ? (form.allowed_department_ids || []) : []
       };
       await apiPost(action, payload);
       toast.success(form.id ? 'Data pengguna diperbarui.' : 'Pengguna baru berhasil ditambahkan.');
@@ -90,6 +94,28 @@ export function UsersPage() {
       };
     });
   };
+
+  const toggleDepartmentId = (deptId) => {
+    setForm((prev) => {
+      const current = Array.isArray(prev.allowed_department_ids) ? prev.allowed_department_ids : [];
+      const exists = current.includes(deptId);
+      return {
+        ...prev,
+        allowed_department_ids: exists ? current.filter((id) => id !== deptId) : [...current, deptId]
+      };
+    });
+  };
+
+  const activeDepartments = useMemo(
+    () => (master.departments || []).filter((d) => d.status === 'Aktif'),
+    [master.departments]
+  );
+
+  const deptMap = useMemo(() => {
+    const map = {};
+    (master.departments || []).forEach((d) => { map[d.id] = d.nama_departemen; });
+    return map;
+  }, [master.departments]);
 
   const activeCategories = useMemo(
     () => (master.categories || []).filter((c) => c.status === 'Aktif'),
@@ -192,7 +218,7 @@ export function UsersPage() {
                 <tr>
                   <th className="px-4 py-3">Pengguna</th>
                   <th className="px-4 py-3">Role & Departemen</th>
-                  <th className="px-4 py-3">PIC Kategori (Admin GA)</th>
+                  <th className="px-4 py-3">Lingkup Kewenangan</th>
                   <th className="px-4 py-3 text-center">Status</th>
                   <th className="px-4 py-3">Login Terakhir</th>
                   <th className="px-4 py-3 text-right">Aksi</th>
@@ -205,7 +231,11 @@ export function UsersPage() {
                     <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                       <td className="px-4 py-3">
                         <div className="font-bold text-slate-900 dark:text-white">{u.nama_lengkap}</div>
-                        <div className="text-xs text-slate-400">@{u.username} • {u.email}</div>
+                        <div className="text-xs text-slate-400">
+                          @{u.username} • {u.email}
+                          {u.nip ? ` • NIP: ${u.nip}` : ''}
+                        </div>
+                        {u.jabatan && <div className="text-[11px] text-[var(--color-text-secondary)]">{u.jabatan}</div>}
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <span
@@ -214,6 +244,8 @@ export function UsersPage() {
                               ? 'bg-[#0F2A4A] text-white dark:bg-[#1E3A8A] dark:text-[#E2E8F0]'
                               : u.role === 'ADMIN_GA'
                               ? 'bg-[var(--color-info-soft)] text-[var(--color-info)]'
+                              : u.role === 'DEPT_HEAD'
+                              ? 'bg-[#FEF3C7] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300'
                               : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'
                           }`}
                         >
@@ -244,6 +276,24 @@ export function UsersPage() {
                           ) : (
                             <span className="badge bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
                               Semua Kategori
+                            </span>
+                          )
+                        ) : u.role === 'DEPT_HEAD' ? (
+                          (u.allowed_department_ids || []).length > 0 ? (
+                            <div className="flex flex-wrap gap-1 max-w-[240px]">
+                              {u.allowed_department_ids.map((did) => (
+                                <span key={did} className="badge bg-[#FEF3C7] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300">
+                                  {deptMap[did] || did}
+                                </span>
+                              ))}
+                            </div>
+                          ) : u.nama_departemen ? (
+                            <span className="badge bg-[#FEF3C7] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300">
+                              Dept: {u.nama_departemen}
+                            </span>
+                          ) : (
+                            <span className="badge bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+                              Semua Departemen
                             </span>
                           )
                         ) : u.role === 'SUPER_ADMIN' ? (
@@ -281,7 +331,10 @@ export function UsersPage() {
                               setForm({
                                 ...u,
                                 password: '',
-                                allowed_category_ids: Array.isArray(u.allowed_category_ids) ? u.allowed_category_ids : []
+                                nip: u.nip || '',
+                                jabatan: u.jabatan || '',
+                                allowed_category_ids: Array.isArray(u.allowed_category_ids) ? u.allowed_category_ids : [],
+                                allowed_department_ids: Array.isArray(u.allowed_department_ids) ? u.allowed_department_ids : []
                               });
                               setFormOpen(true);
                             }}
@@ -357,18 +410,27 @@ export function UsersPage() {
               <label className="label">Role *</label>
               <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="input">
                 <option value="PEMOHON">Pemohon (Karyawan)</option>
+                <option value="DEPT_HEAD">Dept Head (Approval PO)</option>
                 <option value="ADMIN_GA">Admin GA</option>
                 <option value="SUPER_ADMIN">Super Admin</option>
               </select>
             </div>
             <div>
-              <label className="label">Departemen</label>
+              <label className="label">Departemen Utama</label>
               <select value={form.departemen_id || ''} onChange={(e) => setForm({ ...form, departemen_id: e.target.value })} className="input">
                 <option value="">-- Pilih Departemen --</option>
                 {(master.departments || []).map((d) => (
                   <option key={d.id} value={d.id}>{d.nama_departemen}</option>
                 ))}
               </select>
+            </div>
+            <div>
+              <label className="label">NIP (Nomor Induk Pegawai)</label>
+              <input type="text" value={form.nip || ''} onChange={(e) => setForm({ ...form, nip: e.target.value })} placeholder="misal: HIM-PRD-105" className="input" />
+            </div>
+            <div>
+              <label className="label">Jabatan</label>
+              <input type="text" value={form.jabatan || ''} onChange={(e) => setForm({ ...form, jabatan: e.target.value })} placeholder="misal: Supervisor / Dept Head" className="input" />
             </div>
             <div>
               <label className="label">No. HP / WhatsApp</label>
@@ -454,6 +516,61 @@ export function UsersPage() {
                   ? 'Mode aktif: Semua Kategori (Admin ini menerima notifikasi dan dapat mengelola seluruh kategori).'
                   : `Dipilih ${(form.allowed_category_ids || []).length} kategori. Jika pemohon mengajukan barang dari beberapa kategori berbeda, sistem otomatis memisahkan permintaan ke masing-masing Admin PIC.`}
               </p>
+            </div>
+          )}
+
+          {/* Pengaturan Wewenang Departemen khusus untuk role DEPT_HEAD */}
+          {form.role === 'DEPT_HEAD' && (
+            <div className="p-4 rounded-2xl bg-[var(--color-warning-soft)] border border-[#D97706]/30 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold text-[var(--color-text)]">
+                    Kewenangan Approval Departemen (Dept Head)
+                  </div>
+                  <div className="text-[11px] text-[var(--color-text-secondary)]">
+                    Opsional: pilih beberapa departemen bila Dept Head membawahi lebih dari 1 departemen. Jika kosong, otomatis mengikuti Departemen Utama (atau Semua Departemen jika Departemen Utama kosong).
+                  </div>
+                </div>
+                {(form.allowed_department_ids || []).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, allowed_department_ids: [] })}
+                    className="text-[11px] font-bold text-[var(--color-warning)] hover:underline"
+                  >
+                    Reset Pilihan
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {activeDepartments.map((dept) => {
+                  const checked = (form.allowed_department_ids || []).includes(dept.id);
+                  return (
+                    <button
+                      key={dept.id}
+                      type="button"
+                      onClick={() => toggleDepartmentId(dept.id)}
+                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${
+                        checked
+                          ? 'bg-[var(--color-surface)] border-[#D97706] ring-1 ring-[#D97706] shadow-sm'
+                          : 'bg-[var(--color-surface)]/80 border-[var(--color-border)] hover:border-[#D97706]/50'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition ${
+                          checked
+                            ? 'bg-[#D97706] border-[#D97706] text-white'
+                            : 'border-[var(--color-border-strong)] bg-[var(--color-surface)]'
+                        }`}
+                      >
+                        {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--color-text)] truncate">
+                        {dept.nama_departemen}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 

@@ -11,6 +11,8 @@ export function ProfilePage() {
   const toast = useToast();
 
   const [nama, setNama] = useState(user?.nama_lengkap || '');
+  const [nip, setNip] = useState(user?.nip || '');
+  const [jabatan, setJabatan] = useState(user?.jabatan || '');
   const [noHp, setNoHp] = useState(user?.no_hp || '');
   const [photoUpload, setPhotoUpload] = useState(null);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -24,7 +26,7 @@ export function ProfilePage() {
     e.preventDefault();
     setSavingProfile(true);
     try {
-      const payload = { nama_lengkap: nama.trim(), no_hp: noHp.trim() };
+      const payload = { nama_lengkap: nama.trim(), nip: nip.trim(), jabatan: jabatan.trim(), no_hp: noHp.trim() };
       if (photoUpload) {
         payload.foto_base64 = photoUpload.base64;
         payload.foto_mime = photoUpload.mime;
@@ -74,6 +76,16 @@ export function ProfilePage() {
           <div>
             <label className="label">Nama Lengkap *</label>
             <input type="text" required value={nama} onChange={(e) => setNama(e.target.value)} className="input" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="label">NIP (Nomor Induk Pegawai)</label>
+              <input type="text" value={nip} onChange={(e) => setNip(e.target.value)} placeholder="misal: HIM-PRD-105" className="input" />
+            </div>
+            <div>
+              <label className="label">Jabatan</label>
+              <input type="text" value={jabatan} onChange={(e) => setJabatan(e.target.value)} placeholder="misal: Staff / Supervisor" className="input" />
+            </div>
           </div>
           <div>
             <label className="label">No. HP / WhatsApp</label>

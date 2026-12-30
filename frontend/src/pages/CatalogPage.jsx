@@ -128,19 +128,28 @@ export function CatalogPage() {
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => setCartOpen(true)}
-          className="btn-primary btn-sm relative shrink-0"
-        >
-          <ShoppingCart className="w-4 h-4" />
-          Keranjang Permintaan
-          {cartCount > 0 && (
-            <span className="ml-1 px-2 py-0.5 rounded-full bg-white/25 text-current text-xs font-extrabold">
-              {cartCount}
-            </span>
-          )}
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('po_monitoring', { openCreate: true })}
+            className="btn-secondary btn-sm"
+          >
+            <Plus className="w-4 h-4 text-[var(--color-primary)]" /> Barang Tidak Ada? Ajukan PO
+          </button>
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="btn-primary btn-sm relative shrink-0"
+          >
+            <ShoppingCart className="w-4 h-4" />
+            Keranjang Permintaan
+            {cartCount > 0 && (
+              <span className="ml-1 px-2 py-0.5 rounded-full bg-white/25 text-current text-xs font-extrabold">
+                {cartCount}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Search + Category Pills */}

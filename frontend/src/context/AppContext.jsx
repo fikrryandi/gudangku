@@ -183,7 +183,7 @@ export function AppProvider({ children }) {
       if (freshUnread.length > 0) {
         freshUnread.forEach((n) => seenNotifIdsRef.current.add(n.id));
 
-        const hasNewRequest = freshUnread.some((n) => /permintaan baru/i.test(n.judul || ''));
+        const hasNewRequest = freshUnread.some((n) => /permintaan baru|pengajuan po baru|menunggu approval po/i.test(n.judul || ''));
         const hasLowStock = freshUnread.some((n) => /stok menipis|stok habis/i.test(n.judul || ''));
 
         if (soundEnabledRef.current) {
@@ -196,7 +196,7 @@ export function AppProvider({ children }) {
         freshUnread.slice(0, 2).forEach((n) => {
           if (/stok menipis|stok habis/i.test(n.judul || '')) {
             toast.warning(`${n.judul}: ${n.pesan}`);
-          } else if (/permintaan baru/i.test(n.judul || '')) {
+          } else if (/permintaan baru|pengajuan po baru|menunggu approval po/i.test(n.judul || '')) {
             toast.info(`🔔 ${n.judul} — ${n.pesan}`);
           } else {
             toast.success(`${n.judul} — ${n.pesan}`);
@@ -219,7 +219,7 @@ export function AppProvider({ children }) {
   const checkLowStockLive = useCallback(async (isLivePoll = false) => {
     if (!getStoredToken()) return;
     const currentUser = getStoredUser();
-    if (!currentUser || currentUser.role === 'PEMOHON') return;
+    if (!currentUser || currentUser.role === 'PEMOHON' || currentUser.role === 'DEPT_HEAD') return;
 
     try {
       const res = await apiPost('list_items', { status: 'Aktif' }, { timeoutMs: 25000 });
@@ -289,8 +289,8 @@ export function AppProvider({ children }) {
       await refreshNotifications(true);
       setLiveTick((t) => t + 1);
       setLastSyncedAt(new Date());
-      // Cek stok menipis setiap 2 siklus polling (~24 detik) untuk hemat kuota Apps Script
-      if (user.role !== 'PEMOHON') {
+      // Cek stok menipis hanya untuk Admin GA & Super Admin
+      if (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN_GA') {
         checkLowStockLive(true);
       }
     };
@@ -311,7 +311,7 @@ export function AppProvider({ children }) {
 
   const triggerLiveRefreshNow = useCallback(async () => {
     await refreshNotifications(true);
-    if (user && user.role !== 'PEMOHON') {
+    if (user && (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN_GA')) {
       await checkLowStockLive(true);
     }
     setLiveTick((t) => t + 1);
