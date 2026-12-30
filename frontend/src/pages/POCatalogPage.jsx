@@ -335,7 +335,7 @@ export function POCatalogPage() {
   };
 
   return (
-    <div className={`space-y-4 ${poCartCount > 0 ? 'pb-20' : ''}`}>
+    <div className={`space-y-4 ${poCartCount > 0 ? 'md:pb-20' : ''}`}>
       {/* ==================== MARKETPLACE TOP SEARCH & ACTION BAR ==================== */}
       <div className="card p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
@@ -636,9 +636,9 @@ export function POCatalogPage() {
         </div>
       )}
 
-      {/* ==================== STICKY FLOATING CHECKOUT PO BAR ALA SHOPEE / TOKOPEDIA ==================== */}
+      {/* ==================== STICKY FLOATING CHECKOUT PO BAR (DESKTOP SAJA — MOBILE PAKAI IKON KERANJANG) ==================== */}
       {poCartCount > 0 && !cartOpen && (
-        <div className="fixed bottom-16 md:bottom-4 left-3 right-3 md:left-auto md:right-6 md:w-[440px] z-30 no-print">
+        <div className="hidden md:block fixed bottom-4 right-6 w-[440px] z-30 no-print">
           <div className="rounded-2xl bg-[#0F2A4A] text-white shadow-elevated border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative w-10 h-10 rounded-xl bg-[#2563EB] flex items-center justify-center shrink-0">

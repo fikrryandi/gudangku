@@ -844,20 +844,39 @@ export function AppLayout({ children }) {
         </main>
       </div>
 
-      {/* Mobile Floating Action Button (FAB — tidak untuk Dept Head) */}
+      {/* Mobile Floating Action Button (FAB — ikon keranjang otomatis sesuai Katalog / Katalog PO) */}
       {!isDeptHead && (
         <button
           type="button"
-          onClick={() => navigate(isPemohon ? 'catalog' : 'stock_in', isPemohon ? { openCart: cartCount > 0 } : { openForm: true })}
-          aria-label={isPemohon ? 'Buat Permintaan Barang' : 'Catat Barang Masuk'}
+          onClick={() => {
+            if (activePage === 'po_catalog') {
+              navigate('po_catalog', { openCart: true });
+            } else if (activePage === 'catalog' || isPemohon) {
+              navigate('catalog', { openCart: cartCount > 0 || activePage === 'catalog' });
+            } else {
+              navigate('stock_in', { openForm: true });
+            }
+          }}
+          aria-label={activePage === 'po_catalog' ? 'Buka Keranjang PO' : isPemohon || activePage === 'catalog' ? 'Buka Keranjang Permintaan' : 'Catat Barang Masuk'}
           className="md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-fg)] shadow-elevated flex items-center justify-center active:scale-95 transition no-print"
         >
-          {isPemohon && cartCount > 0 ? (
+          {activePage === 'po_catalog' ? (
             <div className="relative">
               <ShoppingCart className="w-6 h-6" />
-              <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#B45309] text-white text-[10px] font-extrabold flex items-center justify-center">
-                {cartCount}
-              </span>
+              {poCartCount > 0 && (
+                <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#B45309] text-white text-[10px] font-extrabold flex items-center justify-center">
+                  {poCartCount}
+                </span>
+              )}
+            </div>
+          ) : (activePage === 'catalog' || (isPemohon && cartCount > 0)) ? (
+            <div className="relative">
+              <ShoppingCart className="w-6 h-6" />
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#B45309] text-white text-[10px] font-extrabold flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
             </div>
           ) : (
             <Plus className="w-6 h-6" />
