@@ -65,8 +65,42 @@ export function ItemsPage() {
   // Modal states
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_ITEM);
+  const [manualCodeEdited, setManualCodeEdited] = useState(false);
   const [photoUpload, setPhotoUpload] = useState(null);
   const [saving, setSaving] = useState(false);
+
+  /**
+   * Menghitung kode barang otomatis berikutnya berdasarkan kategori (mis. terakhir 9 -> 0010).
+   */
+  const computeNextItemCode = useCallback((categoryId, itemList = items) => {
+    if (!categoryId) return '';
+    const cat = (master.categories || []).find((c) => c.id === categoryId);
+    if (!cat || !cat.kode_kategori) return '';
+    const prefix = String(cat.kode_kategori).trim().toUpperCase() + '-';
+    const usedCodes = new Set();
+    let maxNum = 0;
+
+    (itemList || []).forEach((it) => {
+      const code = String(it.kode_barang || '').trim().toUpperCase();
+      if (!code) return;
+      usedCodes.add(code);
+      if (code.startsWith(prefix)) {
+        const suffix = code.slice(prefix.length);
+        const num = parseInt(suffix, 10);
+        if (!Number.isNaN(num) && num > maxNum) {
+          maxNum = num;
+        }
+      }
+    });
+
+    let nextNum = maxNum + 1;
+    let candidate = `${prefix}${String(nextNum).padStart(4, '0')}`;
+    while (usedCodes.has(candidate)) {
+      nextNum += 1;
+      candidate = `${prefix}${String(nextNum).padStart(4, '0')}`;
+    }
+    return candidate;
+  }, [items, master.categories]);
 
   const [detailItem, setDetailItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -154,13 +188,20 @@ export function ItemsPage() {
   };
 
   const openCreate = () => {
+    const defaultCatId =
+      (filterCat && managedCategories.some((c) => c.id === filterCat && c.status === 'Aktif') ? filterCat : '') ||
+      managedCategories.find((c) => c.status === 'Aktif')?.id ||
+      '';
+    const autoCode = computeNextItemCode(defaultCatId, items);
     setForm({
       ...EMPTY_ITEM,
+      kode_barang: autoCode,
       stok_minimum: Number(settings?.default_stok_minimum || 5),
-      kategori_id: managedCategories.find((c) => c.status === 'Aktif')?.id || '',
+      kategori_id: defaultCatId,
       satuan_id: master.units?.find((u) => u.status === 'Aktif')?.id || '',
       lokasi_id: master.locations?.find((l) => l.status === 'Aktif')?.id || ''
     });
+    setManualCodeEdited(false);
     setPhotoUpload(null);
     setFormOpen(true);
   };
@@ -181,6 +222,7 @@ export function ItemsPage() {
       status: item.status,
       foto_url: item.foto_url || ''
     });
+    setManualCodeEdited(true);
     setPhotoUpload(null);
     setFormOpen(true);
   };
@@ -190,13 +232,22 @@ export function ItemsPage() {
     setSaving(true);
     try {
       const payload = { ...form };
+      // Saat tambah baru & pakai mode otomatis, serahkan ke backend (LockService) agar selalu aman dari bentrok kode
+      if (!form.id && !manualCodeEdited) {
+        payload.kode_barang = '';
+      }
       if (photoUpload) {
         payload.foto_base64 = photoUpload.base64;
         payload.foto_mime = photoUpload.mime;
       }
       const action = form.id ? 'update_item' : 'create_item';
-      await apiPost(action, payload);
-      toast.success(form.id ? 'Data barang berhasil diperbarui.' : 'Barang baru berhasil ditambahkan.');
+      const res = await apiPost(action, payload);
+      const savedCode = res?.data?.kode_barang ? ` (${res.data.kode_barang})` : '';
+      toast.success(
+        form.id
+          ? `Data barang${savedCode} berhasil diperbarui.`
+          : `Barang baru${savedCode} berhasil ditambahkan.`
+      );
       setFormOpen(false);
       await Promise.all([loadItems(), refreshMaster()]);
     } catch (err) {
@@ -609,19 +660,46 @@ export function ItemsPage() {
         open={formOpen}
         onClose={() => !saving && setFormOpen(false)}
         title={form.id ? `Edit Barang (${form.kode_barang})` : 'Tambah Barang Baru'}
-        subtitle={form.id ? 'Untuk mengubah jumlah stok, gunakan menu Barang Masuk, Barang Keluar, atau Stock Opname.' : 'Kosongkan kode barang agar dibuat otomatis berdasarkan kategori (mis. ATK-0001).'}
+        subtitle={
+          form.id
+            ? 'Untuk mengubah jumlah stok, gunakan menu Barang Masuk, Barang Keluar, atau Stock Opname.'
+            : 'Kode barang terisi otomatis melanjutkan nomor terakhir yang belum dipakai sesuai kategori.'
+        }
         size="lg"
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="label">Kode Barang (Opsional/Auto)</label>
+              <div className="flex items-center justify-between gap-1 mb-1">
+                <label className="label mb-0">Kode Barang</label>
+                {!form.id && (
+                  manualCodeEdited ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setManualCodeEdited(false);
+                        setForm((prev) => ({ ...prev, kode_barang: computeNextItemCode(prev.kategori_id, items) }));
+                      }}
+                      className="text-[11px] font-bold text-[var(--color-primary)] hover:underline"
+                    >
+                      Gunakan Auto
+                    </button>
+                  ) : (
+                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+                      Otomatis
+                    </span>
+                  )
+                )}
+              </div>
               <input
                 type="text"
                 value={form.kode_barang}
-                onChange={(e) => setForm({ ...form, kode_barang: e.target.value.toUpperCase() })}
-                placeholder="Otomatis, mis. ATK-0006"
-                className="input uppercase font-semibold"
+                onChange={(e) => {
+                  setManualCodeEdited(true);
+                  setForm({ ...form, kode_barang: e.target.value.toUpperCase() });
+                }}
+                placeholder={computeNextItemCode(form.kategori_id, items) || 'Otomatis sesuai kategori'}
+                className="input uppercase font-bold tracking-wide"
               />
             </div>
             <div className="sm:col-span-2">
@@ -643,7 +721,16 @@ export function ItemsPage() {
               <select
                 required
                 value={form.kategori_id}
-                onChange={(e) => setForm({ ...form, kategori_id: e.target.value })}
+                onChange={(e) => {
+                  const newCatId = e.target.value;
+                  setForm((prev) => ({
+                    ...prev,
+                    kategori_id: newCatId,
+                    kode_barang: !prev.id && !manualCodeEdited
+                      ? computeNextItemCode(newCatId, items)
+                      : prev.kode_barang
+                  }));
+                }}
                 className="input"
               >
                 <option value="">-- Pilih Kategori --</option>
